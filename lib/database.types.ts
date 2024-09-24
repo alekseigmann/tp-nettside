@@ -9,23 +9,147 @@ export type Json =
 export type Database = {
   public: {
     Tables: {
-      students: {
+      companies: {
+        Row: {
+          class: string | null
+          company_name: string
+          contact_person: string | null
+          created_at: string
+          description: string | null
+          key_account: boolean | null
+          status: string | null
+        }
+        Insert: {
+          class?: string | null
+          company_name: string
+          contact_person?: string | null
+          created_at?: string
+          description?: string | null
+          key_account?: boolean | null
+          status?: string | null
+        }
+        Update: {
+          class?: string | null
+          company_name?: string
+          contact_person?: string | null
+          created_at?: string
+          description?: string | null
+          key_account?: boolean | null
+          status?: string | null
+        }
+        Relationships: []
+      }
+      jobads: {
         Row: {
           created_at: string
+          deadline: string | null
+          description: string | null
           id: number
-          Name: string | null
+          location: string | null
+          position: string | null
         }
         Insert: {
           created_at?: string
+          deadline?: string | null
+          description?: string | null
           id?: number
-          Name?: string | null
+          location?: string | null
+          position?: string | null
         }
         Update: {
           created_at?: string
+          deadline?: string | null
+          description?: string | null
           id?: number
-          Name?: string | null
+          location?: string | null
+          position?: string | null
         }
         Relationships: []
+      }
+      role: {
+        Row: {
+          admin: boolean
+          basic: boolean
+          board: boolean
+          role: string
+        }
+        Insert: {
+          admin: boolean
+          basic: boolean
+          board: boolean
+          role: string
+        }
+        Update: {
+          admin?: boolean
+          basic?: boolean
+          board?: boolean
+          role?: string
+        }
+        Relationships: []
+      }
+      students: {
+        Row: {
+          created_at: string
+          id: string
+          Name: string | null
+          role: string | null
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          Name?: string | null
+          role?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          Name?: string | null
+          role?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "students_role_fkey"
+            columns: ["role"]
+            isOneToOne: false
+            referencedRelation: "role"
+            referencedColumns: ["role"]
+          },
+        ]
+      }
+      tp_members: {
+        Row: {
+          created_at: string
+          id: string
+          name: string | null
+          phone: number | null
+          position: string
+          tp_mail: string | null
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          name?: string | null
+          phone?: number | null
+          position: string
+          tp_mail?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string | null
+          phone?: number | null
+          position?: string
+          tp_mail?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tp_members_id_fkey"
+            columns: ["id"]
+            isOneToOne: true
+            referencedRelation: "students"
+            referencedColumns: ["id"]
+          },
+        ]
       }
     }
     Views: {
