@@ -21,6 +21,7 @@ export async function login(formData: FormData) {
     redirect('/error')
   }
 
+  console.log("Logged in successfully")
   revalidatePath('/', 'layout')
   redirect('/')
 }

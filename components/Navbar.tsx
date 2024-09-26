@@ -11,6 +11,7 @@ import {
     DropdownMenuSeparator,
     DropdownMenuTrigger,
   } from "@/components/ui/dropdown-menu"
+import Login from "./login";
   
 
 
@@ -110,6 +111,8 @@ const Navbar = ({student}: navbarprops) => {
                     <Link href={"/login"}>Logg inn</Link>
                 )}
             </div>
+
+            {/* <Login></Login> */}
                 
         </nav>
     )
