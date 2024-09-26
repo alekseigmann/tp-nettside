@@ -26,7 +26,11 @@ export default async function RootLayout({
   // }
 
   const {data: student, error: studentError} = await supabase.from('students').select('*').eq('id', data.user ? data.user.id : null ).single()
-  console.log("dette er student" ,student)
+
+  if(student.role !== 'admin') {
+    redirect('/')
+  }
+
   return (
     <html>
       <body>
