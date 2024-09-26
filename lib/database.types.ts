@@ -11,33 +11,38 @@ export type Database = {
     Tables: {
       companies: {
         Row: {
-          class: string | null
           company_name: string
           contact_person: string | null
           created_at: string
           description: string | null
           key_account: boolean | null
-          status: string | null
+          responsible: string | null
         }
         Insert: {
-          class?: string | null
           company_name: string
           contact_person?: string | null
           created_at?: string
           description?: string | null
           key_account?: boolean | null
-          status?: string | null
+          responsible?: string | null
         }
         Update: {
-          class?: string | null
           company_name?: string
           contact_person?: string | null
           created_at?: string
           description?: string | null
           key_account?: boolean | null
-          status?: string | null
+          responsible?: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "companies_responsible_fkey"
+            columns: ["responsible"]
+            isOneToOne: false
+            referencedRelation: "students"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       jobads: {
         Row: {
