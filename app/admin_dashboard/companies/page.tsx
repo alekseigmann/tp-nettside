@@ -20,7 +20,7 @@ export default async function Companies() {
         <div className="flex flex-col min-h-screen">
 
             <CompanyFilter companies={data}></CompanyFilter>
-
+            
         </div>
     )
 }
