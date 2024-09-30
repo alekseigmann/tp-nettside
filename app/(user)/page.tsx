@@ -16,11 +16,15 @@ export default async function Home() {
   if(studenterror) {
     console.log("eroorrrr")
   }
-  console.log(student)
   
   return (
-  <div className="min-h-screen">
+  <div className="flex flex-col space-y-4 min-h-screen">
+    <p>
     {data.user ? data.user.id : null}
+    </p>
+    <p>
+    {student ? student.role : ""}
+    </p>
   </div>
   );
 }

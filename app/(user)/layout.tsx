@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
-import '../style/globals.css';
+import '@/style/globals.css';
 import { Footer } from "@/components/Footer";
 import { createClient } from "@/utils/supabase/server";
 import Navbar from "@/components/Navbar";
@@ -8,12 +8,12 @@ import { redirect } from "next/navigation";
 
 
 const geistSans = localFont({
-  src: "./fonts/GeistVF.woff",
+  src: "../fonts/GeistVF.woff",
   variable: "--font-geist-sans",
   weight: "100 900",
 });
 const geistMono = localFont({
-  src: "./fonts/GeistMonoVF.woff",
+  src: "../fonts/GeistMonoVF.woff",
   variable: "--font-geist-mono",
   weight: "100 900",
 });
@@ -32,13 +32,16 @@ export default async function RootLayout({
   // if (!data?.user?.id) {
   //   redirect('/login');
   // }
-  
+
+  const {data: student, error: studentError} = await supabase.from('students').select('*').eq('id', data.user ? data.user.id : null ).single()
+  console.log("dette er student" ,student)
+
   return (
     <html lang="en">
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
-        <Navbar student={data}/>
+        <Navbar student={student}/>
         {children}
         <Footer/>
       </body>

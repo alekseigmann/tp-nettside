@@ -7,8 +7,8 @@ export default function Arrangementer() {
     return (
         <div className="flex flex-col items-center m-8 border-2 rounded-lg min-h-screen">
             <div className="flex flex-row space-x-4 mt-4">
-                {linjer.map(l => (
-                    <button className="rounded-full p-4 border-4 hover:bg-slate-100">
+                {linjer.map((l, key) => (
+                    <button key={key} className="rounded-full p-4 border-4 hover:bg-slate-100">
                         {l}
                     </button>
                 ))}
