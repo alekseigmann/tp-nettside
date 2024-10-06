@@ -16,6 +16,7 @@ export type Database = {
           created_at: string
           description: string | null
           key_account: boolean | null
+          phone: number | null
           responsible: string | null
         }
         Insert: {
@@ -24,6 +25,7 @@ export type Database = {
           created_at?: string
           description?: string | null
           key_account?: boolean | null
+          phone?: number | null
           responsible?: string | null
         }
         Update: {
@@ -32,6 +34,7 @@ export type Database = {
           created_at?: string
           description?: string | null
           key_account?: boolean | null
+          phone?: number | null
           responsible?: string | null
         }
         Relationships: [
@@ -92,6 +95,42 @@ export type Database = {
         }
         Relationships: []
       }
+      student_in_study: {
+        Row: {
+          specialization: string | null
+          student_id: string
+          study: string
+          year: number | null
+        }
+        Insert: {
+          specialization?: string | null
+          student_id?: string
+          study: string
+          year?: number | null
+        }
+        Update: {
+          specialization?: string | null
+          student_id?: string
+          study?: string
+          year?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "student_in_study_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "students"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "student_in_study_study_fkey"
+            columns: ["study"]
+            isOneToOne: false
+            referencedRelation: "study"
+            referencedColumns: ["name"]
+          },
+        ]
+      }
       students: {
         Row: {
           created_at: string
@@ -120,6 +159,24 @@ export type Database = {
             referencedColumns: ["role"]
           },
         ]
+      }
+      study: {
+        Row: {
+          name: string
+          specialization: string | null
+          type: string
+        }
+        Insert: {
+          name: string
+          specialization?: string | null
+          type: string
+        }
+        Update: {
+          name?: string
+          specialization?: string | null
+          type?: string
+        }
+        Relationships: []
       }
       tp_members: {
         Row: {
