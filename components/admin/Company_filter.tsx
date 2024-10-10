@@ -1,35 +1,35 @@
 'use client'
 
-import { Company } from "@/app/global";
+import { Company, Tpmember } from "@/app/global";
 import { Input } from "../ui/input";
 import { Button } from "../ui/button";
 import { useEffect, useState } from "react";
 import CompanyListItem from "./CompanyListItem";
 import Link from "next/link";
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+  } from "@/components/ui/select"
+import Tpmembers from "@/app/admin_dashboard/tpmembers/page";
+import router from "next/router";
 
 
 type companylistitemprops = {
-    companies: Company[]
+    companies: Company[],
+    tpmembers: Tpmember[]
 }
 
 
-const CompanyFilter = ({companies}: companylistitemprops) => {
+const CompanyFilter = ({companies, tpmembers}: companylistitemprops) => {
     const [searchTerm, setSearchTerm] = useState("");
-    const [displayedCompanies, setdisplayedCompanies] = useState(companies)
+    const [selectedResponsible, setSelectedResponsible] = useState("")
 
-    const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        setSearchTerm(e.target.value);
-      };
-      
-      useEffect(() => {
-        const filtered = companies.filter((company) => {
-            const companyname = company.company_name.toLowerCase()
-            return (
-                (searchTerm == "" || companyname.includes(searchTerm.toLowerCase()))
-            );
-        });
-        setdisplayedCompanies(filtered)
-      }, [searchTerm])
+    const filteredcompanies = companies.filter(company => 
+        company.company_name.toLowerCase().includes(searchTerm.toLowerCase()) && 
+        (selectedResponsible === "" || company.responsible === selectedResponsible))
 
 
     return (
@@ -39,17 +39,26 @@ const CompanyFilter = ({companies}: companylistitemprops) => {
                 Bedrifter
             </h1>
         
-            <div className="flex flex-row w-2/3 justify-between border-4 rounded-lg px-10 py-4 space-x-8">
+            <div className="flex flex-row w-2/3 justify-between items-center border-4 rounded-lg px-10 py-4 space-x-8">
                 <Input 
                     className="w-1/3" 
-                    placeholder="Søk etter bedrift"
+                    placeholder="Søk bedrift..."
                     value={searchTerm}
-                    onChange={handleSearchChange}
+                    onChange={(e) => setSearchTerm(e.target.value)}
                     />
                     
-                <Button className="w-1/3">
-                    Ansvarlig
-                </Button>
+                
+                <Select onValueChange={setSelectedResponsible}>
+                    <SelectTrigger>
+                        <SelectValue placeholder="Ansvarlig"/>
+                    </SelectTrigger>
+                    <SelectContent>
+                        <SelectItem key={"alle"} value={"alle"}>Alle</SelectItem>
+                        {tpmembers.map(member => (
+                            <SelectItem key={member.id} value={member.id}>{member.name}</SelectItem>
+                        ))}
+                    </SelectContent>
+                </Select>
 
                <Link href={"newcompany"}>
                <Button className="w-full">
@@ -57,7 +66,7 @@ const CompanyFilter = ({companies}: companylistitemprops) => {
                 </Button>
                 </Link>
 
-
+            
             </div>
 
             <div className="flex flex-col items-center justify-center w-full mt-20">
@@ -81,7 +90,7 @@ const CompanyFilter = ({companies}: companylistitemprops) => {
             </div>
 
             <div className="flex flex-col items-center justify-center w-full mt-2">
-                    {displayedCompanies.map((company, key) => (
+                    {filteredcompanies.map((company, key) => (
                         <CompanyListItem key={key} company={company}></CompanyListItem>
                     ))}
             </div>
