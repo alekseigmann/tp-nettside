@@ -16,6 +16,8 @@ export type Database = {
           created_at: string
           description: string | null
           key_account: boolean | null
+          logo_url: string | null
+          org_number: number
           phone: number | null
           responsible: string | null
         }
@@ -25,6 +27,8 @@ export type Database = {
           created_at?: string
           description?: string | null
           key_account?: boolean | null
+          logo_url?: string | null
+          org_number: number
           phone?: number | null
           responsible?: string | null
         }
@@ -34,6 +38,8 @@ export type Database = {
           created_at?: string
           description?: string | null
           key_account?: boolean | null
+          logo_url?: string | null
+          org_number?: number
           phone?: number | null
           responsible?: string | null
         }
@@ -46,6 +52,33 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      company_contact_person: {
+        Row: {
+          created_at: string
+          email: string | null
+          id: number
+          iscurrent: boolean | null
+          name: string | null
+          phone: string | null
+        }
+        Insert: {
+          created_at?: string
+          email?: string | null
+          id?: number
+          iscurrent?: boolean | null
+          name?: string | null
+          phone?: string | null
+        }
+        Update: {
+          created_at?: string
+          email?: string | null
+          id?: number
+          iscurrent?: boolean | null
+          name?: string | null
+          phone?: string | null
+        }
+        Relationships: []
       }
       jobads: {
         Row: {
@@ -135,19 +168,19 @@ export type Database = {
         Row: {
           created_at: string
           id: string
-          Name: string | null
+          name: string | null
           role: string | null
         }
         Insert: {
           created_at?: string
           id?: string
-          Name?: string | null
+          name?: string | null
           role?: string | null
         }
         Update: {
           created_at?: string
           id?: string
-          Name?: string | null
+          name?: string | null
           role?: string | null
         }
         Relationships: [
@@ -177,6 +210,44 @@ export type Database = {
           type?: string
         }
         Relationships: []
+      }
+      support_cases: {
+        Row: {
+          created_at: string
+          id: number
+          inquiry: string | null
+          last_response: string | null
+          status: boolean | null
+          student: string | null
+          type: string | null
+        }
+        Insert: {
+          created_at?: string
+          id?: number
+          inquiry?: string | null
+          last_response?: string | null
+          status?: boolean | null
+          student?: string | null
+          type?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: number
+          inquiry?: string | null
+          last_response?: string | null
+          status?: boolean | null
+          student?: string | null
+          type?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "support_cases_student_fkey"
+            columns: ["student"]
+            isOneToOne: false
+            referencedRelation: "students"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       tp_members: {
         Row: {
@@ -309,4 +380,19 @@ export type Enums<
   ? Database[PublicEnumNameOrOptions["schema"]]["Enums"][EnumName]
   : PublicEnumNameOrOptions extends keyof PublicSchema["Enums"]
     ? PublicSchema["Enums"][PublicEnumNameOrOptions]
+    : never
+
+export type CompositeTypes<
+  PublicCompositeTypeNameOrOptions extends
+    | keyof PublicSchema["CompositeTypes"]
+    | { schema: keyof Database },
+  CompositeTypeName extends PublicCompositeTypeNameOrOptions extends {
+    schema: keyof Database
+  }
+    ? keyof Database[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
+    : never = never,
+> = PublicCompositeTypeNameOrOptions extends { schema: keyof Database }
+  ? Database[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
+  : PublicCompositeTypeNameOrOptions extends keyof PublicSchema["CompositeTypes"]
+    ? PublicSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
     : never

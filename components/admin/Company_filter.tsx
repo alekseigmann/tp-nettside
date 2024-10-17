@@ -35,13 +35,13 @@ const CompanyFilter = ({companies, tpmembers}: companylistitemprops) => {
     return (
         <div className="flex flex-col min-h-screen items-center">
 
-            <h1 className="flex flex-row w-full items-center justify-center text-3xl font-semi m-10">
+            <h1 className="flex flex-row w-full items-center justify-center text-3xl md:text-4xl lg:text-5xl font-semi m-10">
                 Bedrifter
             </h1>
         
-            <div className="flex flex-row w-2/3 justify-between items-center border-4 rounded-lg px-10 py-4 space-x-8">
+            <div className="flex flex-col md:flex-row space-y-4 w-2/3 justify-between items-center border-4 rounded-lg px-8 pb-4 md:space-x-8">
                 <Input 
-                    className="w-1/3" 
+                    className="w-full md:w-1/3 mt-4" 
                     placeholder="Søk bedrift..."
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
@@ -49,7 +49,7 @@ const CompanyFilter = ({companies, tpmembers}: companylistitemprops) => {
                     
                 
                 <Select onValueChange={setSelectedResponsible}>
-                    <SelectTrigger>
+                    <SelectTrigger className="w-full md:w-1/3">
                         <SelectValue placeholder="Ansvarlig"/>
                     </SelectTrigger>
                     <SelectContent>
@@ -60,38 +60,19 @@ const CompanyFilter = ({companies, tpmembers}: companylistitemprops) => {
                     </SelectContent>
                 </Select>
 
-               <Link href={"newcompany"}>
-               <Button className="w-full">
+               <Link className=" flex justify-center w-full md:w-1/3" href={"newcompany"}>
+                    <Button >
                         Legg til ny bedrift +
-                </Button>
+                    </Button>
                 </Link>
 
             
             </div>
 
-            <div className="flex flex-col items-center justify-center w-full mt-20">
-                <div className="flex flex-row border-2 rounded-t-md w-5/6 m-2 bg-slate-100">
-                    <div className="flex flex-row items-center justify-center w-1/5 border-r-4 py-2 h-ful">
-                        <p className="font-bold">Bedrift</p>
-                    </div>
-                    <div className="flex flex-row items-center justify-center w-1/5 border-r-4 py-2 h-full">
-                        <p className="font-bold">Ansvarlig</p>
-                    </div>
-                    <div className="flex flex-row items-center justify-center w-1/5 border-r-4 py-2 h-full">
-                        <p className="font-bold">Kontaktperson</p>
-                    </div>
-                    <div className="flex flex-row items-center justify-center w-1/5 border-r-4 py-2 h-full">
-                        <p className="font-bold">Ny kommentar</p>
-                    </div>
-                    <div className="flex flex-row items-center justify-center w-1/5 py-2 h-full">
-                        <p className="font-bold">Status</p>
-                    </div>
-                </div>
-            </div>
 
-            <div className="flex flex-col items-center justify-center w-full mt-2">
+            <div className="flex flex-col items-center justify-center w-full mt-10">
                     {filteredcompanies.map((company, key) => (
-                        <CompanyListItem key={key} company={company}></CompanyListItem>
+                        <CompanyListItem key={key} company={company} responsible={tpmembers.find((member) => member.id === company.responsible)?.name}></CompanyListItem>
                     ))}
             </div>
 
