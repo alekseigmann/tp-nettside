@@ -12,7 +12,6 @@ export type Database = {
       companies: {
         Row: {
           company_name: string
-          contact_person: string | null
           created_at: string
           description: string | null
           key_account: boolean | null
@@ -23,7 +22,6 @@ export type Database = {
         }
         Insert: {
           company_name: string
-          contact_person?: string | null
           created_at?: string
           description?: string | null
           key_account?: boolean | null
@@ -34,7 +32,6 @@ export type Database = {
         }
         Update: {
           company_name?: string
-          contact_person?: string | null
           created_at?: string
           description?: string | null
           key_account?: boolean | null
