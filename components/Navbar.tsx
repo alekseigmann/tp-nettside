@@ -12,6 +12,7 @@ import {
     DropdownMenuTrigger,
   } from "@/components/ui/dropdown-menu"
 import Login from "./login";
+import MenuIcon from '@mui/icons-material/Menu';
   
 
 
@@ -39,56 +40,65 @@ const Navbar = ({student}: navbarprops) => {
             <div className='flex items-center justify-center w-1/5'>
                 <Link href={"/"}><img className='h-16' src="/logo/teknologiporten.png"/></Link>
             </div>
-            <div className='flex items-center justify-center w-3/5'>
+            <div className='hidden lg:flex items-center justify-center w-3/5'>
                 <ul className='flex flex-row space-x-20 font-semibold text-sm text-white'>
                     <li className='group relative'>
                         <Link href={"/arrangementer"}>
                             Arrangementer
                         </Link>
-                        <span className='block max-w-0 group-hover:max-w-full transition-all duration-500 h-0.5 bg-white'></span>
+                        <span className='block max-w-0 group-hover:max-w-full transition-all duration-500 h-0.5 bg-tpPink'></span>
                     </li>
                     <li className='group relative'>
                         <Link href={"/stillingsannonser"}>
                             Stillingsannonser
                         </Link>
-                        <span className='block max-w-0 group-hover:max-w-full transition-all duration-500 h-0.5 bg-white'></span>
+                        <span className='block max-w-0 group-hover:max-w-full transition-all duration-500 h-0.5 bg-tpPink'></span>
                     </li>
                     <li className='group relative'>
                         <Link href={"/"}>
                             Kalender
                         </Link>
-                        <span className='block max-w-0 group-hover:max-w-full transition-all duration-500 h-0.5 bg-white'></span>
+                        <span className='block max-w-0 group-hover:max-w-full transition-all duration-500 h-0.5 bg-tpPink'></span>
                     </li>
                     <li className='group relative'>
                         <Link href={"/"}>
                             Om oss
                         </Link>
-                        <span className='block max-w-0 group-hover:max-w-full transition-all duration-500 h-0.5 bg-white'></span>
+                        <span className='block max-w-0 group-hover:max-w-full transition-all duration-500 h-0.5 bg-tpPink'></span>
                     </li>
                 </ul>
             </div>
-            {/* <div className='flex items-center justify-center w-1/5 text-sm text-white'>
-                {student.user && (
-                    <div className="flex flex-col space-x-4">
-                        <form action="/auth/signout" method="post">
-                            <button className="button block" type="submit">
-                                Sign out
-                            </button>
-                            <p> Hei {currentstudent.user.email}!</p>
-                        </form>    
-                    </div>
-                )}
-
-                {!student.user && (
-                    <Link href={"/login"}>Logg inn</Link>
-                )} 
-            </div> */}
-
             
-            <div className="flex flex-row items-center justify-center w-1/5">
+            <div className="flex flex-row w-full items-center justify-end mr-8 lg:hidden">
+                <DropdownMenu>
+                    <DropdownMenuTrigger>
+                        <MenuIcon fontSize="large" className="text-white"/>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent className=" bg-tpBlue z-1 px-4 text-white lg:hidden">
+                        <Link href={"/arrangementer"}>
+                            <DropdownMenuItem>Arrangementer</DropdownMenuItem>
+                        </Link>
+                        <Link href={"/stillingsannonser"}>
+                            <DropdownMenuItem>Stillingsannonser</DropdownMenuItem>
+                        </Link>
+                        <Link href={"/"}>
+                            <DropdownMenuItem>Kalender</DropdownMenuItem>
+                        </Link>
+                        <Link href={"/"}>
+                            <DropdownMenuItem>Om oss</DropdownMenuItem>
+                        </Link>
+                    </DropdownMenuContent>
+                </DropdownMenu>
+            </div>
+
+            <div className="flex flex-row items-center justify-center w-1/5 mr-8">
                 {student && (
                     <DropdownMenu>
-                        <DropdownMenuTrigger>Hei {currentstudent.Name}!</DropdownMenuTrigger>
+                        <DropdownMenuTrigger>
+                            <p className="hidden lg:block 2xl:block ">Hei {currentstudent.name}!</p>
+                            <img className="lg:hidden" src="/icons/user_icon.png"/>
+                        
+                        </DropdownMenuTrigger>
                         <DropdownMenuContent>
                         <DropdownMenuItem onClick={() => handleNavigation('/')}>Endre profil</DropdownMenuItem>
                         <DropdownMenuItem onClick={() => handleNavigation('/')}>Brukerinformasjon</DropdownMenuItem>
@@ -111,8 +121,6 @@ const Navbar = ({student}: navbarprops) => {
                     <Link href={"/login"}>Logg inn</Link>
                 )}
             </div>
-
-            {/* <Login></Login> */}
                 
         </nav>
     )

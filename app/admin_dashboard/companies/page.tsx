@@ -15,11 +15,17 @@ export default async function Companies() {
     if(error) {
         return error
     }
+
+    const {data: tpmembers, error: tpmembersError} = await supabase.from('tp_members').select('*')
+
+    if(tpmembersError) {
+        return tpmembersError
+    }
     
     return (
-        <div className="flex flex-col min-h-screen">
+        <div className="flex flex-col min-h-screen max-w-screen">
 
-            <CompanyFilter companies={data}></CompanyFilter>
+            <CompanyFilter companies={data} tpmembers={tpmembers}></CompanyFilter>
             
         </div>
     )
