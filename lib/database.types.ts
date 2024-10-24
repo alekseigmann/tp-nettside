@@ -178,6 +178,44 @@ export type Database = {
         }
         Relationships: []
       }
+      support_cases: {
+        Row: {
+          created_at: string
+          id: number
+          inquiry: string | null
+          last_response: string | null
+          status: boolean | null
+          student: string | null
+          type: string | null
+        }
+        Insert: {
+          created_at?: string
+          id?: number
+          inquiry?: string | null
+          last_response?: string | null
+          status?: boolean | null
+          student?: string | null
+          type?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: number
+          inquiry?: string | null
+          last_response?: string | null
+          status?: boolean | null
+          student?: string | null
+          type?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "support_cases_student_fkey"
+            columns: ["student"]
+            isOneToOne: false
+            referencedRelation: "students"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       tp_members: {
         Row: {
           created_at: string
