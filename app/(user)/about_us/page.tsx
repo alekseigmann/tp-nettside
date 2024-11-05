@@ -7,6 +7,7 @@ import Undergrupper from "@/app/(user)/about_us/knapper/Undergrupper/page";
 import Vor_Broskyre from "./knapper/page";
 import Prospective from "./knapper/Prospective/page";
 import Linjeforeninger from "./knapper/Linjeforeninger/page";
+import Partnere from "@/app/(user)/about_us/knapper/Partnere/page";
 
 export default function About_us() {
 
@@ -15,6 +16,7 @@ export default function About_us() {
     const buttons = [
         { label: "Generelt", content: <OmOss /> },
         { label: "Medarbeidere", content: <Medarbeidere /> },
+        { label: "Partnere", content: <Partnere /> },
         { label: "Linjeforeninger", content: <Linjeforeninger /> },
         { label: "Undergrupper", content: <Undergrupper /> },
         { label: "Prospective", content: <Prospective /> },
