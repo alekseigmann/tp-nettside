@@ -40,7 +40,7 @@ export default function About_us() {
                     ))}
                 </div>
             </div>
-            <div className="flex flex-col w-2/3 mt-10 bg-blue-100 h-full overflow-y-auto">
+            <div className="flex flex-col w-2/3 mt-10 bg-blue-100 min-h-screengit overflow-y-auto">
                 
                 <div>{content}</div>
             </div>

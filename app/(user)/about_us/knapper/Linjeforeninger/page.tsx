@@ -46,8 +46,8 @@ export default function Linjeforeninger() {
             <p>Piss piss piss</p>
         </div>
     </div>
-    <div className="flex flex-row justify-center w-1/2 space-x-2">
-        <div className="bg-gray-100 min-h-[30vh] text-center">
+    <div className="flex flex-row justify-center w-1/2">
+        <div className="bg-gray-100 min-h-[30vh] w-full  text-center">
             <h4 className="text-2xl">Bilde</h4>
             <p>Hybrida</p>
             <p>Piss piss piss</p>
