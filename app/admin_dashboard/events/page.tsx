@@ -54,7 +54,7 @@ export default function Arrangementer() {
             {/* Top section with the 'Create Event' button */}
             <div className="w-full flex justify-center mb-8">
                 <button className="rounded-full bg-tpPink text-white px-6 py-3 hover:bg-red-500">
-                    <Link href="/newevent">Opprett arrangement</Link>
+                    <Link href="/admin_dashboard/newevent">Opprett arrangement</Link>
                 </button>
             </div>
 
@@ -77,9 +77,7 @@ export default function Arrangementer() {
 
                         <div className="flex-shrink-0">
                             <button className="rounded-full bg-tpPink text-white px-4 py-2 hover:bg-red-500">
-                                <Link href={`/admin_dashboard/editevent/${event.id}`}>
-                                    Endre arrangement
-                                </Link>
+                                <Link href={`/admin_dashboard/editevent/${event.id}`}>Endre arrangement</Link>
                             </button>
                         </div>
                     </div>

@@ -56,8 +56,8 @@ const EventForm: React.FC<EventFormProps> = ({
 
   return (
     <form className="bg-white shadow-md rounded px-8 pt-6 pb-8 mb-4" onSubmit={handleSubmit}>
-      <div className="mb-4 relative">
-        <label className="block text-gray-700 text-sm font-bold mb-2">Bedrift</label>
+      <div className="mb-4">
+        <label className="text-gray-700 text-sm font-bold mb-2">Bedrift</label>
         <input
           type="text"
           value={company}
@@ -172,7 +172,7 @@ const EventForm: React.FC<EventFormProps> = ({
           disabled={loading}
           className={`bg-red-500 hover:bg-red-700 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline ${loading ? 'opacity-50 cursor-not-allowed' : ''}`}
         >
-          {loading ? 'Oppretter...' : 'Opprett'}
+          {loading ? 'Oppretter...' : 'Opprett'} 
         </button>
       </div>
       {error && <p className="text-red-500 text-xs mt-4">{error}</p>}
