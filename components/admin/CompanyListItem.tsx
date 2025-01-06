@@ -16,37 +16,8 @@ type companylistitemprops = {
 
 const CompanyListItem = ({company, responsible}: companylistitemprops) => {
 
-    const handleCompanyClick = (companyId: string) => {
-        router.push(`/admin_dashboard/company/${companyId}`); // Navigate to the new page with company.id
-        };
-
-        useEffect
-
     return (
         <Link className="flex flex-col sm:flex-row lg:flex-row xl:flex-row hover:shadow-xl 2xl:flex-row border-2 rounded-md w-5/6 m-4 shadow-lg" href={`/admin_dashboard/companies/${encodeURIComponent(company.org_number)}`}>
-
-            {/* <Link className="flex flex-row items-center justify-center w-1/5 border-r-4 py-8 h-full hover:bg-slate-200 bg-slate-100 hover:cursor-pointer" href={`/admin_dashboard/companies/${encodeURIComponent(company.company_name)}`}>
-                <h1 className="font-medium">{company.company_name}</h1>  
-            </Link>
-
-            <div className="flex flex-row items-center justify-center w-1/5 border-r-4 py-8 h-full">
-                <h1 className="font-medium hidden md:block">{company.contact_person}</h1>
-                <h1 className="font-medium md:hidden">-</h1>
-            </div>
-
-            <div className="flex flex-row items-center justify-center w-1/5 border-r-4 py-8 h-full">
-                <h1 className="font-medium hidden md:block">Ingen kommentarer</h1>
-                <h1 className="font-medium md:hidden">-</h1>
-            </div>
-
-            <div className="flex flex-row items-center justify-center w-1/5 border-r-4 py-4 h-full">
-                <Textarea></Textarea>
-            </div>
-
-            <div className="flex flex-row items-center justify-center w-1/5 py-8 h-full">
-                <h1 className="font-medium">...</h1>
-            </div> */}
-
 
             <h1 className="font-semibold text-lg md:text-2xl md:m-8 lg:text-3xl m-4 ">{company.company_name}</h1>
 

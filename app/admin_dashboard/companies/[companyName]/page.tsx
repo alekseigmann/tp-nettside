@@ -13,7 +13,12 @@ export default async function CompanyDetails({ params }: { params: { companyName
         .from("companies")
         .select("*")
         .eq("org_number", orgNumber)
-        .single(); 
+        .single();
+        
+    const { data: contacts, error: contacterror } = await supabase
+        .from("company_contact_person")
+        .select("*")
+        .eq("company", orgNumber)
 
     if (error || !company) {
         notFound();
@@ -21,8 +26,7 @@ export default async function CompanyDetails({ params }: { params: { companyName
 
     return (
         <div className="flex flex-col min-h-screen m-4">
-            <Companycard company={company} contacts={[]}></Companycard>
-
+            <Companycard company={company} contacts={contacts ? contacts : []}></Companycard>
         </div>
     );
 }
