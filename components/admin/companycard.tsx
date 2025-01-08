@@ -1,10 +1,10 @@
 'use client'
 
-import { Company, CompanyContact } from "@/app/global";
+import { Company, CompanyContact, Tpmember, Comment} from "@/app/global";
 import { Button } from "../ui/button";
 import { Separator } from "../ui/separator";
 import { Input } from "../ui/input";
-import { useState } from "react";
+import { use, useState } from "react";
 import {
     Sheet,
     SheetContent,
@@ -13,7 +13,20 @@ import {
     SheetTitle,
     SheetTrigger,
   } from "@/components/ui/sheet"
-  import { Textarea } from "@/components/ui/textarea"
+import { Textarea } from "@/components/ui/textarea"
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+  } from "@/components/ui/select"
+import { Checkbox } from "../ui/checkbox";
+import { ContactForm } from "../forms/ContactForm";
+import { ScrollArea } from "@/components/ui/scroll-area"
+import { createClient } from "@/utils/supabase/client";
+import { User } from "@supabase/supabase-js";
+
 
 
 
@@ -22,13 +35,63 @@ import {
 type companycardprops = {
     company: Company,
     contacts: CompanyContact[], 
+    tpmembers: Tpmember[],
+    comments: Comment[],
+    user: User | null,
 }
 
 
-const Companycard = ({company, contacts}: companycardprops) => {
+const Companycard = ({company, contacts, tpmembers, comments, user}: companycardprops) => {
     const [edit, setEdit] = useState(false)
+    const [isOpen, setIsOpen] = useState(false)
+    const supabase = createClient()
 
-    const current_contact = contacts.filter(c => c.iscurrent == true)
+    const [current_contact, setCurrent_contact] = useState(contacts.filter(c => c.iscurrent == true))
+    const [displayedContacts, setdisplayedContacts] = useState(contacts)
+    const [displayedcomments, setDisplayedComments] = useState(comments)
+
+    const [commentText, setcommentText] = useState("")
+
+    function setCurrent(id: number) {
+        const updatedContacts = contacts.map(c =>
+            c.id === id
+              ? { ...c, iscurrent: true } // Set true for the selected contact
+              : { ...c, iscurrent: false } // Set false for all others
+          );
+        setdisplayedContacts(updatedContacts)
+        setCurrent_contact(updatedContacts.filter(c => c.iscurrent == true))
+    }
+
+    function handleSheetClose() {
+        console.log("Kontaktinfo endret")
+    }
+
+    async function addcomment() {
+        if(commentText.length == 0) {
+            return;
+        }
+
+        const newComment: Comment = {
+            comment: commentText,                                 
+            company: company.org_number,
+            created_at: new Date().toISOString(),
+            written_by: user?.id                   
+        };
+
+        // Insert the new comment into the database
+        const { error } = await supabase
+            .from('comments') 
+            .insert(newComment); 
+
+        if (error) {
+            console.error('Error inserting comment:', error.message);
+            return;
+        }
+        
+        setDisplayedComments((prevComments) => [...prevComments, newComment]);
+        setcommentText("")
+        
+    }
 
     return (
         <div className="flex flex-col ">
@@ -41,7 +104,7 @@ const Companycard = ({company, contacts}: companycardprops) => {
                 </div>
                 <div className="flex flex-row space-x-2">
                     <p className="font-semibold">Org.nr:</p>
-                    <p>{company.org_number}</p>
+                    <p>{company.org_number}</p> 
                 </div>
             </div>
 
@@ -49,22 +112,37 @@ const Companycard = ({company, contacts}: companycardprops) => {
                 <Button className={edit ? "" : "bg-tpPink"} onClick={() => setEdit(!edit)}>{edit ? "Ferdig" : "Endre bedrift"}</Button>
                 <Button className="bg-tpPink">Legg ut annonse</Button>
                 <Button className="bg-tpPink">Slett</Button>
-                <Sheet>
-                    <SheetTrigger className="flex flex-row items-center px-4 rounded-sm bg-tpPink text-white">Endre Kontaktinformasjon</SheetTrigger>
+
+                {/* Sheet to handle the contact information on the company */}
+                <Sheet open={isOpen} onOpenChange={(open) => {
+                    setIsOpen(open);
+                    if (!open) {
+                        handleSheetClose();
+                    }
+                }}>
+                    <SheetTrigger className="flex flex-row items-center px-4 rounded-sm bg-tpPink text-white">{contacts.length == 0 ? "Legg til Kontaktperson +": "Endre Kontaktperson"}</SheetTrigger>
                     <SheetContent>
+
                         <SheetHeader>
-                        <SheetTitle>Endre nåverende kontaktperson</SheetTitle>
-                        <SheetDescription>
+                            <SheetTitle>Endre nåverende kontaktperson</SheetTitle>
+                        </SheetHeader>
+                        <SheetDescription className="mb-4">
                             Marker den personen som er kontaktpersonen vår i bedriften
                         </SheetDescription>
-                        <div>
+                        {displayedContacts.map(contact => (
+                            <div key={contact.id} className="flex flex-row space-x-2 items-center my-2">
+                                <Checkbox className="p-2" id={contact.id} checked={contact.iscurrent} onClick={e => setCurrent(contact.id)}/>
+                                <p>
+                                    {contact.name}
+                                </p>
+                            </div>
+                        ))}
 
-                        </div>
+                        <Separator className="my-8" />
+                        <SheetTitle className="mb-8">Legg til ny Kontaktperson</SheetTitle>
 
-                        <Separator />
-                        <SheetTitle>Legg til ny Kontaktperson</SheetTitle>
+                        <ContactForm></ContactForm>
                         
-                        </SheetHeader>
                     </SheetContent>
                 </Sheet>
             </div>
@@ -84,27 +162,48 @@ const Companycard = ({company, contacts}: companycardprops) => {
 
                     <div className="flex flex-row items-center space-x-4">
                         <p className="w-1/4">Adresse:</p>
-                        <Input disabled={!edit} className={`w-2/3 cursor-text ${!edit ? "border-none" : ""}`}></Input>
+                        <Input disabled={!edit} className={`w-2/3 cursor-text ${!edit ? "border-none shadow-none" : ""}`}></Input>
                     </div>
 
                     <div className="flex flex-row items-center space-x-4">
                         <p className="w-1/4 h-full items-start">Beskrivelse:</p>
-                        <Textarea disabled={!edit} className={`w-2/3 min-h-20 cursor-text ${!edit ? "border-none" : ""}`}></Textarea>
+                        <Textarea disabled={!edit} className={`w-2/3 min-h-20 cursor-text ${!edit ? "border-none shadow-none resize-none" : ""}`}></Textarea>
                     </div>
 
                     <div className="flex flex-row items-center space-x-4">
                         <p className="w-1/4">Tp ansvarlig:</p>
-                        <Input disabled={!edit} className={`w-2/3 cursor-text ${!edit ? "border-none" : ""}`}></Input>
+                        {/* <Input disabled={!edit} className={`w-2/3 cursor-text ${!edit ? "border-none" : ""}`}></Input> */}
+                        <Select disabled={!edit}>
+                            <SelectTrigger className={`w-2/3 cursor-text ${!edit ? "border-none shadow-none" : ""}`}>
+                                <SelectValue placeholder="Ansvarlig"/>
+                            </SelectTrigger>
+                            <SelectContent>
+                                {tpmembers.map((member, key) => (
+                                <SelectItem id={member.id} key={key} value={member.id}>{member.name}</SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
                     </div>
-
-                    
-
+            
                 </div>
 
+                {/* divider on the page */}
                 <div className="mt-4 bg-tpPink w-[2px] text-tpPink"/>
 
-                <div className="flex flex-col w-1/2 bg-white ml-4">
-                        <h1 className="text-2xl font-semibold">Kontaktperson</h1>
+                {displayedContacts.length == 0 ? (
+                    <div className="flex flex-col w-1/2 bg-white ml-4">
+                        <div className="flex flex-row items-center space-x-8">
+                            <h1 className="text-2xl font-semibold">Kontaktperson</h1>
+                        </div>
+                        <p className="pl-4 pt-8">Ingen kontaktperson</p>
+                    </div>
+                ) : (
+                    <div className="flex flex-col w-1/2 bg-white ml-4">
+
+                        <div className="flex flex-row items-center space-x-8">
+                            <h1 className="text-2xl font-semibold">Kontaktperson</h1>
+                        </div>
+
 
                         <div className="flex flex-row items-center space-x-4 mt-8">
                             <p className="w-1/4 bg-white">Navn:</p>
@@ -121,23 +220,59 @@ const Companycard = ({company, contacts}: companycardprops) => {
                             <p className="font-semibold">{current_contact[0].email}</p>
                         </div>
 
-                        <div className="flex items-center justify-center w-full mt-4">
+                        {/* <div className="flex items-center justify-center w-full mt-4">
                             <p>Lagt inn: {new Date(current_contact[0].created_at).toLocaleDateString('en-GB')}</p>
-                        </div>
+                        </div> */}
 
                         <h2 className="text-xl font-semibold mt-10"> Tidligere kontaktpersoner:</h2>
                         <ul>
-                            {contacts.filter(c => c.iscurrent == false).map((contact, key) => (
-                                <li key={key}>{contact.name}</li>
+                            {displayedContacts.filter(c => c.iscurrent == false).map((contact, key) => (
+                                <div className="flex flex-col border-2 ml-4 rounded-md  w-full md:flex-row md:space-x-8 2xl:w-3/4 p-2 my-2" key={key}>
+                                    <p className="flex items-center">
+                                        Navn: {contact.name}
+                                    </p>
+                                    <p className="flex items-center ">
+                                        Tlf: {contact.phone}
+                                    </p>
+                                    <p className="flex items-center">
+                                        Email: {contact.email}
+                                    </p>                    
+                                </div>
                             ))}
                         </ul>
 
-                </div>
+                    </div>
+                )
+                
+                }
+                                
 
             </div>
 
             <div className="flex flex-col w-full mt-16">
-                    <h1 className="text-2xl font-semibold">Kommentarfelt</h1>
+                <h1 className="text-2xl font-semibold">Kommentarfelt</h1>
+                <div className="flex flex-row p-4 items-center space-x-4">
+                    <Textarea value={commentText} onChange={e => setcommentText(e.target.value)} className="max-h-28 max-w-96 resize-none p-2"></Textarea>
+                    <Button onClick={addcomment}>Legg til</Button>
+                </div>
+                <ScrollArea className=" w-full rounded-md p-2">
+                    {displayedcomments.map((comment, key) => (
+                        <div className="flex flex-col m-2" key={key}>
+                            <div className="flex flex-row">
+                                <h1 className="flex flex-row items-center space-x-4">
+                                    <p className="font-bold text-lg">{tpmembers.filter(mem => mem.id == comment.written_by).map(m => m.name)}</p>
+                                    <p className="text-slate-500 text-sm">
+                                        {new Date(comment.created_at).toLocaleDateString('nb-NO', {day: '2-digit',month: '2-digit',year: 'numeric',})}
+                                    </p>
+                                </h1>
+                            </div>
+                            <div>
+                                {comment.comment}
+                            </div>
+                        </div>
+                    ))}
+                </ScrollArea>
+
             </div>
 
         </div>
