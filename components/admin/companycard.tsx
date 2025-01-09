@@ -27,6 +27,7 @@ import { ScrollArea } from "@/components/ui/scroll-area"
 import { createClient } from "@/utils/supabase/client";
 import { User } from "@supabase/supabase-js";
 import ArrowRightIcon from '@mui/icons-material/ArrowRight';
+import { Dialog, DialogTrigger, DialogContent, DialogTitle, DialogDescription } from "@radix-ui/react-dialog";
 
 
 type companycardprops = {
@@ -44,12 +45,16 @@ const Companycard = ({company, contacts, tpmembers, comments, user}: companycard
     const supabase = createClient()
 
     const [current_contact, setCurrent_contact] = useState(contacts.filter(c => c.iscurrent == true))
-    const [displayedContacts, setdisplayedContacts] = useState(contacts)
+    const [displayedContacts, setDisplayedContacts] = useState(contacts)
     const [displayedcomments, setDisplayedComments] = useState(comments)
 
     const [companydescription, setcompanydescription] = useState(company.description)
 
     const [commentText, setcommentText] = useState("")
+
+    // State for deletion confirmation
+    const [isDeleteConfirmOpen, setIsDeleteConfirmOpen] = useState(false);
+    const [isDeleting, setIsDeleting] = useState(false);
 
     //Updates the current contact person for the company
     function setCurrent(id: number) {
@@ -58,7 +63,7 @@ const Companycard = ({company, contacts, tpmembers, comments, user}: companycard
               ? { ...c, iscurrent: true }
               : { ...c, iscurrent: false } 
           );
-        setdisplayedContacts(updatedContacts)
+        setDisplayedContacts(updatedContacts)
         setCurrent_contact(updatedContacts.filter(c => c.iscurrent == true))
     }
 
@@ -99,13 +104,39 @@ const Companycard = ({company, contacts, tpmembers, comments, user}: companycard
         
     }
 
-    //Handles the successfull adding of a contactperson, defect because of the delay on states
     // Callback function to handle successful contact addition
     const handleContactSuccess = useCallback((newContact: CompanyContact) => {
         console.log("Kontaktperson lagt til!", newContact);
+        setDisplayedContacts((prevContacts) => [...prevContacts, newContact]);
+        //setCurrent_contact(newContact.id)
         setIsOpen(false); // Close the Sheet
-        setdisplayedContacts(prevContacts => [...prevContacts, newContact]); // Update the contacts list
       }, []);
+
+
+    // Handles deletion of the company
+    const handleDelete = async () => {
+        setIsDeleting(true);
+
+        try {
+        const { error } = await supabase
+            .from("companies")
+            .delete()
+            .eq("org_number", company.org_number);
+
+        if (error) {
+            throw error;
+        }
+
+        // Optional: Redirect to another page or update parent component/state
+        
+        } catch (error: any) {
+        console.error("Error deleting company:", error.message);
+        
+        } finally {
+        setIsDeleting(false);
+        setIsDeleteConfirmOpen(false);
+        }
+    };
 
     return (
         <div className="flex flex-col ">
@@ -126,7 +157,37 @@ const Companycard = ({company, contacts, tpmembers, comments, user}: companycard
             <div className="flex flex-row rounded-2xl mt-8 px-8 py-4 space-x-8 w-full lg:w-3/4 xl:w-2/3">
                 <Button className={edit ? "" : "bg-tpPink"} onClick={() => setEdit(!edit)}>{edit ? "Ferdig" : "Endre bedrift"}</Button>
                 <Button className="bg-tpPink">Legg ut annonse</Button>
-                <Button className="bg-tpPink">Slett</Button>
+                
+                {/* Deletion of company Dialog */}
+                <Dialog open={isDeleteConfirmOpen} onOpenChange={setIsDeleteConfirmOpen}>
+                    <DialogTrigger asChild>
+                        <Button className="bg-tpPink">Slett</Button>
+                    </DialogTrigger>
+                    <DialogContent className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+                        <div className="bg-white p-6 rounded-lg shadow-lg w-full max-w-md">
+                        <DialogTitle className="text-lg font-bold">Slett Bedrift</DialogTitle>
+                        <DialogDescription className="mt-2 text-gray-600">
+                            Er du sikker på at du vil slette bedriften? Denne handlingen kan ikke angres.
+                        </DialogDescription>
+                        <div className="mt-4 flex justify-end gap-2">
+                            <Button
+                            variant="outline"
+                            onClick={() => setIsDeleteConfirmOpen(false)}
+                            >
+                            Nei
+                            </Button>
+                            <Button
+                            className="bg-red-500 hover:bg-red-600"
+                            onClick={handleDelete}
+                            disabled={isDeleting}
+                            >
+                            {isDeleting ? "Sletter..." : "Ja"}
+                            </Button>
+                        </div>
+                        </div>
+                    </DialogContent>
+                </Dialog>
+
 
                 {/* Sheet to handle the contact information on the company */}
                 <Sheet open={isOpen} onOpenChange={(open) => {
