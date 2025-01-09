@@ -4,7 +4,7 @@ import { Company, CompanyContact, Tpmember, Comment} from "@/app/global";
 import { Button } from "../ui/button";
 import { Separator } from "../ui/separator";
 import { Input } from "../ui/input";
-import { use, useState } from "react";
+import { useCallback, useState } from "react";
 import {
     Sheet,
     SheetContent,
@@ -27,10 +27,6 @@ import { ScrollArea } from "@/components/ui/scroll-area"
 import { createClient } from "@/utils/supabase/client";
 import { User } from "@supabase/supabase-js";
 import ArrowRightIcon from '@mui/icons-material/ArrowRight';
-
-
-
-
 
 
 type companycardprops = {
@@ -69,6 +65,11 @@ const Companycard = ({company, contacts, tpmembers, comments, user}: companycard
     //Updates the person of contact or adds a new contact person to the DB
     function handleSheetClose() {
         console.log("Kontaktinfo endret")
+        // displayedContacts.map(contact => (
+        //     const {error} = await supabase
+        //         .from("company_contact_person")
+        //         .update(contact)
+        // ))
     }
 
     //Adds new comment to the database
@@ -83,7 +84,7 @@ const Companycard = ({company, contacts, tpmembers, comments, user}: companycard
             created_at: new Date().toISOString(),
             written_by: user?.id                   
         };
-        
+
         const { error } = await supabase
             .from('comments') 
             .insert(newComment); 
@@ -97,6 +98,14 @@ const Companycard = ({company, contacts, tpmembers, comments, user}: companycard
         setcommentText("")
         
     }
+
+    //Handles the successfull adding of a contactperson, defect because of the delay on states
+    // Callback function to handle successful contact addition
+    const handleContactSuccess = useCallback((newContact: CompanyContact) => {
+        console.log("Kontaktperson lagt til!", newContact);
+        setIsOpen(false); // Close the Sheet
+        setdisplayedContacts(prevContacts => [...prevContacts, newContact]); // Update the contacts list
+      }, []);
 
     return (
         <div className="flex flex-col ">
@@ -151,7 +160,7 @@ const Companycard = ({company, contacts, tpmembers, comments, user}: companycard
                         
                         <SheetTitle className="mb-8">Legg til ny Kontaktperson</SheetTitle>
 
-                        <ContactForm></ContactForm>
+                        <ContactForm companyId={company.org_number} onSuccess={handleContactSuccess}></ContactForm>
 
                         <div className="mt-8">Slette kontaktperson funksjon?</div>
                         

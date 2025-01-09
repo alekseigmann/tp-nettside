@@ -8,13 +8,14 @@ import { Button } from "@/components/ui/button"
 import {
   Form,
   FormControl,
-  FormDescription,
   FormField,
   FormItem,
   FormLabel,
   FormMessage,
 } from "@/components/ui/form"
 import { Input } from "@/components/ui/input"
+import { createClient } from "@/utils/supabase/client"
+import { CompanyContact } from "@/app/global"
 
 const formSchema = z.object({
     name: z
@@ -32,7 +33,14 @@ const formSchema = z.object({
     .regex(/^[0-9]+$/, { message: "Telefonnummer kan bare inneholde tall" }),
 })
 
-export function ContactForm() {
+interface ContactFormProps {
+  companyId: number;
+  onSuccess: (newContact: CompanyContact) => void;
+  // onError?: (error: Error) => void; 
+}
+
+export function ContactForm({companyId, onSuccess}: ContactFormProps) {
+  const supabase = createClient()
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -44,9 +52,30 @@ export function ContactForm() {
     },
   })
 
-  function onSubmit(values: z.infer<typeof formSchema>) {
+  async function onSubmit(values: z.infer<typeof formSchema>) {
+
+    const newContact: CompanyContact = {
+      name: values.name,                                 
+      email: values.email,
+      phone: values.phone,
+      company: companyId,
+      iscurrent: false                   
+  };
     
-    console.log(values)
+    const { error } = await supabase
+      .from("company_contact_person")
+      .insert(newContact)
+
+    if (error) {
+      console.error('Error inserting contact:', error.message);
+      return;
+    }
+
+    console.log("New contact successfully put into database")
+
+    onSuccess(newContact);
+    form.reset()
+    
   }
 
   return (
