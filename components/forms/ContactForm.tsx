@@ -59,8 +59,19 @@ export function ContactForm({companyId, onSuccess}: ContactFormProps) {
       email: values.email,
       phone: values.phone,
       company: companyId,
-      iscurrent: false                   
+      iscurrent: true,
+      created_at: new Date().toISOString(),                    
   };
+
+    const {data: current, error: currenterror} = await supabase
+      .from("company_contact_person")
+      .select("*")
+      .eq("iscurrent", true)
+
+    const { error: inserterror} = await supabase
+      .from("company_contact_person")
+      .update({ iscurrent: false })
+      .eq("id", current ? current[0].id : null)
     
     const { error } = await supabase
       .from("company_contact_person")
