@@ -20,7 +20,6 @@ import { CompanyContact } from "@/app/global"
 const formSchema = z.object({
     name: z
     .string()
-    .min(12, { message: "Navn kan maks inneholde 12 tegn" })
     .regex(/^[A-Za-z\s]+$/, { message: "Navn kan bare inneholde bokstaver" }),
     
     email: z
@@ -66,12 +65,15 @@ export function ContactForm({companyId, onSuccess}: ContactFormProps) {
     const {data: current, error: currenterror} = await supabase
       .from("company_contact_person")
       .select("*")
+      .eq("company", companyId)
       .eq("iscurrent", true)
 
-    const { error: inserterror} = await supabase
+    if(current && current.length != 0) {
+      const { error: inserterror} = await supabase
       .from("company_contact_person")
       .update({ iscurrent: false })
-      .eq("id", current ? current[0].id : null)
+      .eq("id", current[0].id)
+    }
     
     const { error } = await supabase
       .from("company_contact_person")
