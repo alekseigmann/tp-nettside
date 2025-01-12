@@ -1,6 +1,6 @@
 'use client'
 
-import { Company, Tpmember } from "@/app/global";
+import { Company, CompanyContact, Tpmember } from "@/app/global";
 import { Input } from "../ui/input";
 import { Button } from "../ui/button";
 import { useEffect, useState } from "react";
@@ -13,17 +13,17 @@ import {
     SelectTrigger,
     SelectValue,
   } from "@/components/ui/select"
-import Tpmembers from "@/app/admin_dashboard/tpmembers/page";
-import router from "next/router";
+
 
 
 type companylistitemprops = {
     companies: Company[],
-    tpmembers: Tpmember[]
+    tpmembers: Tpmember[],
+    contacts: CompanyContact[],
 }
 
 
-const CompanyFilter = ({companies, tpmembers}: companylistitemprops) => {
+const CompanyFilter = ({companies, tpmembers, contacts}: companylistitemprops) => {
     const [searchTerm, setSearchTerm] = useState("");
     const [selectedResponsible, setSelectedResponsible] = useState("")
 
@@ -72,7 +72,7 @@ const CompanyFilter = ({companies, tpmembers}: companylistitemprops) => {
 
             <div className="flex flex-col items-center justify-center w-full mt-10">
                     {filteredcompanies.map((company, key) => (
-                        <CompanyListItem key={key} company={company} responsible={tpmembers.find((member) => member.id === company.responsible)?.name}></CompanyListItem>
+                        <CompanyListItem key={key} company={company} responsible={tpmembers.find((member) => member.id === company.responsible)?.name} currentcontact={contacts.find(e => (e.company == company.org_number || e.iscurrent == true))}></CompanyListItem>
                     ))}
             </div>
 
