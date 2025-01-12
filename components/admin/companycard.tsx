@@ -48,7 +48,9 @@ const Companycard = ({company, contacts, tpmembers, comments, user}: companycard
     const [displayedContacts, setDisplayedContacts] = useState(contacts)
     const [displayedcomments, setDisplayedComments] = useState(comments)
 
+    const [lastcontacted, setLastContacted] = useState("")
     const [companydescription, setcompanydescription] = useState(company.description)
+    const [responsible, setResponsible] = useState(company.responsible)
 
     const [commentText, setcommentText] = useState("")
 
@@ -107,8 +109,7 @@ const Companycard = ({company, contacts, tpmembers, comments, user}: companycard
     // Callback function to handle successful contact addition
     const handleContactSuccess = useCallback((newContact: CompanyContact) => {
         console.log("Kontaktperson lagt til!", newContact);
-        setDisplayedContacts((prevContacts) => [...prevContacts, newContact]);
-        //setCurrent_contact(newContact.id)
+        setDisplayedContacts([...displayedContacts, newContact]);
         setIsOpen(false); // Close the Sheet
       }, []);
 
@@ -138,6 +139,34 @@ const Companycard = ({company, contacts, tpmembers, comments, user}: companycard
         }
     };
 
+
+    function editResponsible() {
+        
+    }
+
+    function editCompanyText() {
+
+    }
+
+    function editLastContacted() {
+
+    }
+
+    async function handleCompanyEdit() {
+        if(company.responsible != responsible || company.description != companydescription) {
+            const { error } = await supabase
+                .from("companies")
+                .update({
+                    description: companydescription,
+                    responsible: responsible,
+                  })
+                .eq("org_number", company.org_number)
+            setEdit(!edit)
+        }
+        setEdit(!edit)
+        
+    }
+
     return (
         <div className="flex flex-col ">
             {/* Card for the company displaying the logo */}
@@ -155,8 +184,8 @@ const Companycard = ({company, contacts, tpmembers, comments, user}: companycard
 
             {/* Buttons for handling the information */}
             <div className="flex flex-row rounded-2xl mt-8 px-8 py-4 space-x-8 w-full lg:w-3/4 xl:w-2/3">
-                <Button className={edit ? "" : "bg-tpPink"} onClick={() => setEdit(!edit)}>{edit ? "Ferdig" : "Endre bedrift"}</Button>
-                <Button className="bg-tpPink">Legg ut annonse</Button>
+                <Button className={edit ? "" : "bg-tpPink"} onClick={handleCompanyEdit}>{edit ? "Ferdig" : "Endre bedrift"}</Button>
+                <Button className="">Legg ut annonse</Button>
                 
                 {/* Deletion of company Dialog */}
                 <Dialog open={isDeleteConfirmOpen} onOpenChange={setIsDeleteConfirmOpen}>
@@ -206,8 +235,8 @@ const Companycard = ({company, contacts, tpmembers, comments, user}: companycard
                                     <SheetDescription className="mb-4">
                                         Marker den personen som er kontaktpersonen vår i bedriften
                                     </SheetDescription>
-                                    {displayedContacts.map(contact => (
-                                        <div key={contact.id} className="flex flex-row space-x-2 items-center my-2">
+                                    {displayedContacts.map((contact, key) => (
+                                        <div key={key} className="flex flex-row space-x-2 items-center my-2">
                                             <Checkbox className="p-2" id={contact.id} checked={contact.iscurrent} onClick={e => setCurrent(contact.id)}/>
                                             <p>
                                                 {contact.name}
@@ -223,10 +252,12 @@ const Companycard = ({company, contacts, tpmembers, comments, user}: companycard
 
                         <ContactForm companyId={company.org_number} onSuccess={handleContactSuccess}></ContactForm>
 
-                        <div className="mt-8">Slette kontaktperson funksjon?</div>
+                        <div className="mt-8">Slette og/eller redigere kontaktperson funksjon?</div>
                         
                     </SheetContent>
                 </Sheet>
+
+                <Button className="">Mediebank</Button>
             </div>
 
 
@@ -245,12 +276,12 @@ const Companycard = ({company, contacts, tpmembers, comments, user}: companycard
 
                     <div className="flex flex-row items-center space-x-4">
                         <p className="w-1/4 h-full items-start">Beskrivelse:</p>
-                        <Textarea value={companydescription} disabled={!edit} className={`w-2/3 min-h-60 cursor-text ${!edit ? "border-none shadow-none resize-none" : ""}`}></Textarea>
+                        <Textarea value={companydescription} onChange={e => setcompanydescription(e.target.value)} disabled={!edit} className={`w-2/3 min-h-60 cursor-text ${!edit ? "border-none shadow-none resize-none" : ""}`}></Textarea>
                     </div>
 
                     <div className="flex flex-row items-center space-x-4">
                         <p className="w-1/4">Tp ansvarlig:</p>
-                        <Select disabled={!edit}>
+                        <Select onValueChange={setResponsible} value={responsible} disabled={!edit}>
                             <SelectTrigger className={`w-2/3 cursor-text ${!edit ? "border-none shadow-none" : ""}`}>
                                 <SelectValue placeholder={tpmembers.filter(mem => mem.id == company.responsible).map(mem => mem.name)}/>
                             </SelectTrigger>
@@ -268,7 +299,7 @@ const Companycard = ({company, contacts, tpmembers, comments, user}: companycard
                 <div className="mt-4 bg-tpPink w-[2px] text-tpPink"/>
 
                 {/* Contact information on the company */}
-                {displayedContacts.length == 0 ? (
+                {current_contact.length == 0 ? (
                     <div className="flex flex-col w-1/2 bg-white ml-4">
                         <div className="flex flex-row items-center space-x-8">
                             <h1 className="text-2xl font-semibold">Kontaktperson</h1>
@@ -299,23 +330,25 @@ const Companycard = ({company, contacts, tpmembers, comments, user}: companycard
                             <p className="font-semibold">{current_contact[0].email}</p>
                         </div>
 
-                        <h2 className="text-xl font-semibold mt-10"> Tidligere kontaktpersoner:</h2>
-                        <ul>
-                            {displayedContacts.filter(c => c.iscurrent == false).map((contact, key) => (
-                                <div className="flex flex-col ml-4 rounded-md  w-full md:flex-row md:space-x-8 2xl:w-3/4 p-2 my-2" key={key}>
-                                    <p className="flex items-center">
-                                        <ArrowRightIcon/>
-                                        Navn: {contact.name}
-                                    </p>
-                                    <p className="flex items-center ">
-                                        Tlf: {contact.phone}
-                                    </p>
-                                    <p className="flex items-center">
-                                        Email: {contact.email}
-                                    </p>                    
-                                </div>
-                            ))}
-                        </ul>
+                        {displayedContacts.length > 1 && (
+                            <div>
+                                <h2 className="text-xl font-semibold mt-10"> Tidligere kontaktpersoner:</h2>
+                                    {displayedContacts.filter(c => c.iscurrent == false).map((contact, key) => (
+                                        <div className="flex flex-col ml-4 rounded-md  w-full md:flex-row md:space-x-8 2xl:w-3/4 p-2 my-2" key={key}>
+                                            <p className="flex items-center">
+                                                <ArrowRightIcon/>
+                                                Navn: {contact.name}
+                                            </p>
+                                            <p className="flex items-center ">
+                                                Tlf: {contact.phone}
+                                            </p>
+                                            <p className="flex items-center">
+                                                Email: {contact.email}
+                                            </p>                    
+                                        </div>
+                                    ))}                        
+                            </div>
+                        )}
 
                     </div>
                 )
