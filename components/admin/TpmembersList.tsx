@@ -23,7 +23,7 @@ const TpmembersList = ({ tpmembers, students, user }: Tpmembersprops) => {
     const [currentTpmembers, setCurrentTpmembers] = useState(tpmembers);
 
     const [position, setPostion] = useState("");
-    const [phone, setPhone] = useState<number | undefined>();
+    const [phone, setPhone] = useState("");
     const [tpmail, setTpmail] = useState("");
     const positions = ["Leder", "Nestleder", "IT sjef", "IT", "Bedriftsjef", "Bedrift", "Planleggingssjef", "Planlegging", "MF sjef", "MF", "Prosjektsjef", "Prosjekt", "HR"];
 
@@ -70,7 +70,7 @@ const TpmembersList = ({ tpmembers, students, user }: Tpmembersprops) => {
         const newMember: Tpmember = {
             id: selectedStudent.id,
             name: selectedStudent.name,
-            phone: phone,
+            phone: parseInt(phone),
             position: position,
             tp_mail: tpmail,
         };
@@ -85,6 +85,11 @@ const TpmembersList = ({ tpmembers, students, user }: Tpmembersprops) => {
         }
 
         setCurrentTpmembers((prevMembers) => [...prevMembers, newMember]);
+        setSelectedStudent(null)
+        setStudentSearch("")
+        setTpmail("")
+        setPostion("")
+        setPhone("")
     };
 
     return (
@@ -124,17 +129,19 @@ const TpmembersList = ({ tpmembers, students, user }: Tpmembersprops) => {
                     </div>
 
                     <Input
+                        value={tpmail}
                         placeholder="Tp mail"
                         onChange={(e) => setTpmail(e.target.value)}
                         className="flex m-8"
                     />
 
                     <Input
+                        value={phone}
                         placeholder="Telefonnummer"
-                        onChange={(e) => setPhone(parseInt(e.target.value))}
+                        onChange={(e) => setPhone(e.target.value)}
                     />
 
-                    <Select onValueChange={setPostion}>
+                    <Select value={position} onValueChange={setPostion}>
                         <SelectTrigger className="w-full md:w-1/3">
                             <SelectValue placeholder="Posisjon" />
                         </SelectTrigger>
