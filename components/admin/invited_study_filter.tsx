@@ -6,9 +6,13 @@ interface StudyProgram {
   subprograms: string[];
 }
 
+interface InvitedStudyFilterProps {
+  readOnly?: boolean; // New prop
+}
+
 const supabase = createClient();
 
-const InvitedStudyFilter: React.FC = () => {
+const InvitedStudyFilter: React.FC<InvitedStudyFilterProps> = ({ readOnly = false }) => {
   const [studyProgramsData, setStudyProgramsData] = useState<StudyProgram[]>([]);
   const [selectedPrograms, setSelectedPrograms] = useState<StudyProgram[]>([]);  // Initially empty list
   const [checkedStates, setCheckedStates] = useState<{ [key: string]: { all: boolean; [key: number]: boolean } }>({});
@@ -78,27 +82,30 @@ const InvitedStudyFilter: React.FC = () => {
       <h2 className="text-sm font-bold mb-2">Velg studieprogram</h2>
 
       {/* Dropdown to add study programs */}
-      <div className="mb-2 w-1/3">
-        <select
-          value={selectedProgramName} // Reset dropdown after selection
-          onChange={(e) => {
-            const selectedProgram = studyProgramsData.find((p) => p.name === e.target.value);
-            if (selectedProgram) handleAddProgram(selectedProgram);
-          }}
-          className="border px-2 py-1 rounded text-xs w-full"
-        >
-          <option value="" disabled>Legg til studieprogram</option>
-          {studyProgramsData.map((program, index) => (
-            <option
-              key={index}
-              value={program.name}
-              disabled={selectedPrograms.some(p => p.name === program.name)} // Disable if already added
-            >
-              {program.name}
-            </option>
-          ))}
-        </select>
-      </div>
+      {!readOnly && (
+        <div className="mb-2 w-1/3">
+          <select
+            value={selectedProgramName} // Reset dropdown after selection
+            disabled={readOnly}
+            onChange={(e) => {
+              const selectedProgram = studyProgramsData.find((p) => p.name === e.target.value);
+              if (selectedProgram) handleAddProgram(selectedProgram);
+            }}
+            className="border px-2 py-1 rounded text-xs w-full"
+          >
+            <option value="" disabled>Legg til studieprogram</option>
+            {studyProgramsData.map((program, index) => (
+              <option
+                key={index}
+                value={program.name}
+                disabled={selectedPrograms.some(p => p.name === program.name)} // Disable if already added
+              >
+                {program.name}
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
 
       <table className="min-w-full bg-white shadow-md rounded mb-2 text-xs">
         <thead>
@@ -182,6 +189,13 @@ const InvitedStudyFilter: React.FC = () => {
           ))}
         </tbody>
       </table>
+      {/* Lagre-knapp */}
+      {!readOnly && (
+        <button className=' p-2 bg-green-500 hover:bg-green-600 rounded-lg mt-8 text-white text-start ' 
+        type='submit'
+        >
+          Lagre</button>
+      )}
     </div>
   );
 };

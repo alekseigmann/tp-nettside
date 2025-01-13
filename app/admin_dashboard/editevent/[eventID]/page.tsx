@@ -1,4 +1,5 @@
 'use client'
+
 import React, { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation'; 
 import EventForm from '@/components/admin/EventForm';
@@ -14,6 +15,25 @@ const EditEvent: React.FC = () => {
   const [companies, setCompanies] = useState<string[]>([]); 
   const [filteredCompanies, setFilteredCompanies] = useState<string[]>([]); 
   const [error, setError] = useState('');
+  const [success, setSuccess] = useState('');
+
+  const deleteEvent = async (eventId: string) => {
+    try {
+      const { error } = await supabase
+        .from('events')  // Make sure this matches your table name
+        .delete()
+        .eq('id', eventId);
+  
+      if (error) {
+        console.error('Error deleting event:', error.message);
+        return false;
+      }
+      return true;
+    } catch (err) {
+      console.error('Error deleting event:', err);
+      return false;
+    }
+  };
   
   useEffect(() => {
     const fetchEventData = async () => {
@@ -61,30 +81,46 @@ const EditEvent: React.FC = () => {
     setLoading(false);
 
     if (error) {
-      setError('Failed to update event');
+      setError('Kunne ikke oppdatere');
       console.error(error);
     } else {
+      setSuccess('Arrangementet ble oppdatert!')
     }
   };
 
   return (
     <div className="flex flex-col items-center justify-center min-h-screen p-4">
-      <h1 className="text-3xl font-bold mb-8">Endre arrangement </h1>
+      <h1 className="text-3xl font-bold my-8">Endre arrangement </h1>
+      <button
+          type="submit"
+          disabled={loading}
+          className={`bg-red-500 hover:bg-red-700 text-white font-bold mb-6 py-2 px-4 rounded focus:outline-none focus:shadow-outline ${
+            loading ? 'opacity-50 cursor-not-allowed' : ''
+          }`}
+        >
+          Slett arrangement
+        </button>
 
       <div className="flex flex-row space-x-8 w-full">
-        <EventForm
-          onSubmit={handleSubmit}
-          initialEventData={eventData} 
-          companies={companies}
-          handleCompanySearch={() => {}}
-          filteredCompanies={filteredCompanies}
-          setDropdownVisible={() => {}}
-          setCompany={() => {}}
-          loading={loading}
-          error={error}
-          success={''} 
-        />
+        
         <div className="w-1/2">
+        
+          <EventForm
+            onSubmit={handleSubmit}
+            initialEventData={eventData} 
+            companies={companies}
+            handleCompanySearch={() => {}}
+            filteredCompanies={filteredCompanies}
+            setDropdownVisible={() => {}}
+            setCompany={() => {}}
+            loading={loading}
+            error={error}
+            success={success} 
+          />
+        </div>
+        
+        <div className="w-1/2">
+        
           <InvitedStudyFilter />
         </div>
       </div>

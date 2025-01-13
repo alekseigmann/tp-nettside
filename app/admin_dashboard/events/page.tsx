@@ -16,6 +16,18 @@ type Event = {
     posted: boolean;
 };
 
+function formatEventDate(dateString: string | number | Date) {
+    const date = new Date(dateString);
+  
+    const day = String(date.getDate()).padStart(2, '0');
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const year = date.getFullYear();
+    const hour = String(date.getHours()).padStart(2, '0');
+    const minute = String(date.getMinutes()).padStart(2, '0');
+  
+    return `${day}.${month}.${year}, ${hour}:${minute}`;
+  }
+
 export default function Arrangementer() {
     const [events, setEvents] = useState<Event[]>([]);
     const [loading, setLoading] = useState(true);
@@ -44,21 +56,19 @@ export default function Arrangementer() {
     }
 
     if (events.length === 0) {
-        return <p>INGEN ARRANGEMENT UTE</p>;
+        return <p>INGEN ARRANGEMENTER UTE</p>;
     }
 
     console.log('Rendering events:', events);  // Log the events that will be rendered
 
     return (
         <div className="flex flex-col items-center m-8 min-h-screen">
-            {/* Top section with the 'Create Event' button */}
             <div className="w-full flex justify-center mb-8">
                 <button className="rounded-full bg-tpPink text-white px-6 py-3 hover:bg-red-500">
                     <Link href="/admin_dashboard/newevent">Opprett arrangement</Link>
                 </button>
             </div>
 
-            {/* Event cards */}
             <div className="w-full flex flex-col space-y-6">
                 {events.map((event) => (
                     <div
@@ -69,13 +79,16 @@ export default function Arrangementer() {
                         </div>
 
                         <div className="text-left w-2/4">
-                            <p className="font-bold text-lg">
-                                Dato: {new Date(event.date).toLocaleString()}
-                            </p>
+                        <p className="font-bold text-lg">
+                            Dato: {formatEventDate(event.date)}
+                        </p>
                             <p className="text-md">Ansvarlig: {event.responsible}</p>
                         </div>
 
                         <div className="flex-shrink-0">
+                            <button className="mr-3 rounded-full bg-green-600 text-white px-4 py-2 hover:bg-green-700"> 
+                                <Link href={`/admin_dashboard/events_info/${event.id}`}> Informasjon </Link>
+                                </button>
                             <button className="rounded-full bg-tpPink text-white px-4 py-2 hover:bg-red-500">
                                 <Link href={`/admin_dashboard/editevent/${event.id}`}>Endre arrangement</Link>
                             </button>
@@ -86,3 +99,4 @@ export default function Arrangementer() {
         </div>
     );
 }
+
