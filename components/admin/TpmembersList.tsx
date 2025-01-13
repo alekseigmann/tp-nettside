@@ -100,6 +100,7 @@ const TpmembersList = ({ tpmembers, students, user }: Tpmembersprops) => {
 
             <div className="flex flex-col w-1/3">
                 <div className="flex w-full flex-col items-center space-y-4 mt-8 p-4 border-2 rounded-lg">
+                    <h1>Legg til nytt medlem: </h1>
                     <div className="w-full relative">
                         <Input
                             value={studentSearch}
@@ -141,20 +142,22 @@ const TpmembersList = ({ tpmembers, students, user }: Tpmembersprops) => {
                         onChange={(e) => setPhone(e.target.value)}
                     />
 
-                    <Select value={position} onValueChange={setPostion}>
-                        <SelectTrigger className="w-full md:w-1/3">
-                            <SelectValue placeholder="Posisjon" />
-                        </SelectTrigger>
-                        <SelectContent>
-                            {positions.map((position, key) => (
-                                <SelectItem key={key} value={position}>
-                                    {position}
-                                </SelectItem>
-                            ))}
-                        </SelectContent>
-                    </Select>
+                    <div className="flex flex-row w-full items-center justify-center space-x-8">
+                        <Select value={position} onValueChange={setPostion}>
+                            <SelectTrigger className="w-full md:w-1/3">
+                                <SelectValue placeholder="Posisjon" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                {positions.map((position, key) => (
+                                    <SelectItem key={key} value={position}>
+                                        {position}
+                                    </SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
 
-                    <Button onClick={addTpMember}>Legg til</Button>
+                        <Button onClick={addTpMember}>Legg til</Button>
+                    </div>
                 </div>
 
                 <Input
