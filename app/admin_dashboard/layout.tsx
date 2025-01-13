@@ -23,8 +23,8 @@ export default async function RootLayout({
 
   const {data: student, error: studentError} = await supabase.from('students').select('*').eq('id', data.user ? data.user.id : null ).single()
 
-  //Students that is not admin will not have access to the admin pages, this needs to change if tp or something in that lane 
-  if(student.role !== 'admin') {
+  //Students that are only users will not have access to all the urls in this 
+  if(student.role == 'user' ) {
     redirect('/')
   }
 
