@@ -20,9 +20,9 @@ const CompanyListItem = ({company, responsible, currentcontact}: companylistitem
     return (
         <Link className="flex flex-col sm:flex-row lg:flex-row xl:flex-row hover:shadow-xl 2xl:flex-row border-2 rounded-md w-5/6 m-4 shadow-lg" href={`/admin_dashboard/companies/${encodeURIComponent(company.org_number)}`}>
 
-            <h1 className="font-semibold w-1/5 text-lg md:text-2xl md:m-8 lg:text-3xl m-4 ">{company.company_name}</h1>
+            <h1 className="font-semibold w-1/5 text-3xl md:m-8 lg:text-3xl m-4 ">{company.company_name}</h1>
 
-            <div className="flex flex-row justify-between w-full sm:ml-10">
+            <div className="flex flex-col justify-between w-full sm:flex-row sm:ml-10">
 
                 {/* Responsible tp and last comment */}
                 <div className="flex flex-col w-2/3 m-4 md:m-8">
@@ -34,7 +34,7 @@ const CompanyListItem = ({company, responsible, currentcontact}: companylistitem
                 </div>
 
                 {/* Last contact person added and the date */}
-                <div className="flex flex-col w-1/3 mr-12 mt-4 md:mr-16 md:mt-8">
+                <div className="flex flex-col w-1/3 mr-12 mt-4 m-4 md:mr-16 md:mt-8">
                     <p className="font-medium text-md md:text-lg lg:text-2xl">Kontaktperson:</p>
                     <p className="text-sm md:text-md lg:text-xl ml-1">{currentcontact.name}</p>
                     <p className="text-sm md:text-md lg:text-xl ml-1">{currentcontact.email}</p>

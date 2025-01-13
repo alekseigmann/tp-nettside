@@ -183,7 +183,7 @@ const Companycard = ({company, contacts, tpmembers, comments, user}: companycard
             </div>
 
             {/* Buttons for handling the information */}
-            <div className="flex flex-row rounded-2xl mt-8 px-8 py-4 space-x-8 w-full lg:w-3/4 xl:w-2/3">
+            <div className="flex flex-col rounded-2xl space-y-4 mt-8 px-8 py-4 sm:flex-row sm:space-y-0 sm:space-x-8 w-full lg:w-4/5 xl:w-2/3">
                 <Button className={edit ? "" : "bg-tpPink"} onClick={handleCompanyEdit}>{edit ? "Ferdig" : "Endre bedrift"}</Button>
                 <Button className="">Legg ut annonse</Button>
                 
@@ -225,8 +225,8 @@ const Companycard = ({company, contacts, tpmembers, comments, user}: companycard
                         handleSheetClose();
                     }
                 }}>
-                    <SheetTrigger className="flex flex-row items-center px-4 rounded-sm bg-tpPink text-white">{contacts.length == 0 ? "Legg til Kontaktperson +": "Endre Kontaktperson"}</SheetTrigger>
-                    <SheetContent>
+                    <SheetTrigger className="flex flex-row items-center justify-center px-4 py-2 rounded-sm bg-tpPink text-white">{contacts.length == 0 ? "Legg til Kontaktperson +": "Endre Kontaktperson"}</SheetTrigger>
+                    <SheetContent className="z-[1000]">
                         {displayedContacts.length != 0  && (
                             <div>
                                 <SheetHeader>
@@ -262,9 +262,9 @@ const Companycard = ({company, contacts, tpmembers, comments, user}: companycard
 
 
             {/* Company information and contactpersons */}
-            <div className="flex flex-row w-full h-4/3 p-2 space-x-4 mt-8">
+            <div className="flex flex-col md:flex-row w-full h-4/3 p-2 space-x-4 mt-8">
 
-                <div className="flex flex-col w-1/2 space-y-8 bg-white">
+                <div className="flex flex-col w-full md:w-1/2 space-y-8 bg-white">
 
                     <h1 className="text-2xl font-semibold">Bedriftsinfo</h1>
 
@@ -300,14 +300,14 @@ const Companycard = ({company, contacts, tpmembers, comments, user}: companycard
 
                 {/* Contact information on the company */}
                 {current_contact.length == 0 ? (
-                    <div className="flex flex-col w-1/2 bg-white ml-4">
+                    <div className="flex flex-col w-full mt-10 md:w-1/2 md:mt-0 bg-white md:ml-4">
                         <div className="flex flex-row items-center space-x-8">
                             <h1 className="text-2xl font-semibold">Kontaktperson</h1>
                         </div>
                         <p className="pl-4 pt-8">Ingen kontaktperson</p>
                     </div>
                 ) : (
-                    <div className="flex flex-col w-1/2 bg-white ml-4">
+                    <div className="flex flex-col w-full mt-10 md:mt-0 md:w-1/2 bg-white md:ml-4">
 
                         <div className="flex flex-row items-center space-x-8">
                             <h1 className="text-2xl font-semibold">Kontaktperson</h1>
@@ -331,7 +331,7 @@ const Companycard = ({company, contacts, tpmembers, comments, user}: companycard
                         </div>
 
                         {displayedContacts.length > 1 && (
-                            <div>
+                            <div className="w-full md:w-1/2">
                                 <h2 className="text-xl font-semibold mt-10"> Tidligere kontaktpersoner:</h2>
                                     {displayedContacts.filter(c => c.iscurrent == false).map((contact, key) => (
                                         <div className="flex flex-col ml-4 rounded-md  w-full md:flex-row md:space-x-8 2xl:w-3/4 p-2 my-2" key={key}>
@@ -360,14 +360,14 @@ const Companycard = ({company, contacts, tpmembers, comments, user}: companycard
             {/* The field for comments and discussion and previous events*/}
             <div className="flex flex-col md:flex-row w-full mt-16">
 
-                <div className="flex flex-col w-1/2 ">
+                <div className="flex flex-col w-full md:w-1/2 ">
                     <h1 className="text-2xl font-semibold">Kommentarfelt</h1>
                     <div className="flex flex-row p-4 items-center space-x-4">
                         <Textarea value={commentText} onChange={e => setcommentText(e.target.value)} className="max-h-28 max-w-96 resize-none p-2"></Textarea>
                         <Button onClick={addcomment}>Legg til</Button>
                     </div>
-                    <ScrollArea className=" w-full rounded-md p-2">
-                        {displayedcomments.map((comment, key) => (
+                    <ScrollArea className=" w-full max-h-96 rounded-md p-2 overflow-y-scroll">
+                        {[...displayedcomments].reverse().map((comment, key) => (
                             <div className="flex flex-col m-2" key={key}>
                                 <div className="flex flex-row">
                                     <h1 className="flex flex-row items-center space-x-4">
@@ -385,7 +385,7 @@ const Companycard = ({company, contacts, tpmembers, comments, user}: companycard
                     </ScrollArea>
                 </div>
 
-                <div className="flex flex-col border-2 w-1/2 shadow-md rounded-[30px] items-center">
+                <div className="flex flex-col border-2 w-full md:w-1/2 shadow-md rounded-[30px] p-10 md:p-0 items-center">
                     <h1 className="text-2xl font-semibold mt-4">Tidligere arrangementer</h1>
                     <p>Kommer når du minst venter det...</p>
                 </div>
