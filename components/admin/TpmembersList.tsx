@@ -98,7 +98,7 @@ const TpmembersList = ({ tpmembers, students, user }: Tpmembersprops) => {
                 TP Medlemmer
             </h1>
 
-            <div className="flex flex-col w-1/3">
+            <div className="flex flex-col w-full px-4 sm:w-2/3 md:w-1/2">
                 <div className="flex w-full flex-col items-center space-y-4 mt-8 p-4 border-2 rounded-lg">
                     <h1>Legg til nytt medlem: </h1>
                     <div className="w-full relative">
@@ -168,13 +168,13 @@ const TpmembersList = ({ tpmembers, students, user }: Tpmembersprops) => {
                 />
             </div>
 
-            <div className="flex flex-col w-5/6 mt-8 space-y-4">
+            <div className="flex flex-col w-full px-2 md:px-6 mt-8 space-y-4">
                 {displayedMembers.map((member, key) => (
-                    <div key={key} className="flex flex-row p-4 border-2 rounded-2xl">
-                        <p className="w-1/4">{member.name}</p>
-                        <p className="w-1/4">{member.position}</p>
-                        <p className="w-1/4">{member.phone}</p>
-                        <p className="w-1/4">{member.tp_mail}</p>
+                    <div key={key} className="flex flex-col sm:flex-row p-4 border-2 rounded-2xl">
+                        <p className="w-full sm:w-1/4 lg:w-1/4">{member.name}</p>
+                        <p className="w-full sm:w-1/6 lg:w-1/4">{member.position}</p>
+                        <p className="w-full sm:w-1/6 lg:">{member.phone}</p>
+                        <p className="w-full sm:w-1/3 lg:w-1/3">{member.tp_mail}</p>
                     </div>
                 ))}
             </div>

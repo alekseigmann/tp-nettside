@@ -29,7 +29,7 @@ const CompanyFilter = ({companies, tpmembers, contacts}: companylistitemprops) =
 
     const filteredcompanies = companies.filter(company => 
         company.company_name.toLowerCase().includes(searchTerm.toLowerCase()) && 
-        (selectedResponsible === "" || company.responsible === selectedResponsible))
+        (selectedResponsible === "alle" || selectedResponsible === "" || company.responsible === selectedResponsible))
 
 
     return (
@@ -61,7 +61,7 @@ const CompanyFilter = ({companies, tpmembers, contacts}: companylistitemprops) =
                 </Select>
 
                <Link className=" flex justify-center w-full md:w-1/3" href={"newcompany"}>
-                    <Button >
+                    <Button className="mt-4 sm:mt-0">
                         Legg til ny bedrift +
                     </Button>
                 </Link>
