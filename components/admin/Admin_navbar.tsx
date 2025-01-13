@@ -23,7 +23,7 @@ const Admin_navbar = ({student}: adminnavbarprops) => {
 
 
     return (
-        <nav className='flex flex-row z-99 bg-tpBlue h-24 sticky top-0 text-white'>
+        <nav className='flex flex-row z-[1000] bg-tpBlue h-24 sticky top-0 text-white'>
             <div className='flex flex-row justify-start ml-8 items-center  w-1/5 '>
                 <Link href={"/"}><img className='h-16' src="/logo/teknologiporten_rod.png"/></Link>
             </div>
