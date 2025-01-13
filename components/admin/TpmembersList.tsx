@@ -1,88 +1,91 @@
-'use client'
+'use client';
 
-import { Student, Tpmember } from "@/app/global"
-import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from "@/components/ui/select"
-import { createClient } from "@/utils/supabase/client"
-import { User } from "@supabase/supabase-js"
-import { useState } from "react"
-import { Button } from "../ui/button"
-import { Input } from "../ui/input"
-import { number } from "zod"
-
-
-
+import { Student, Tpmember } from "@/app/global";
+import { createClient } from "@/utils/supabase/client";
+import { User } from "@supabase/supabase-js";
+import { useEffect, useState } from "react";
+import { Button } from "../ui/button";
+import { Input } from "../ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 type Tpmembersprops = {
-    tpmembers: Tpmember[],
-    students: Student[],
-    user: User,
-}
+    tpmembers: Tpmember[];
+    students: Student[];
+    user: User;
+};
 
-const TpmembersList = ({tpmembers, students, user}: Tpmembersprops) => {
-    const supabase = createClient()
+const TpmembersList = ({ tpmembers, students, user }: Tpmembersprops) => {
+    const supabase = createClient();
 
-    const [selectedStudent, setSelectedStudent] = useState<Student>()
-    
+    const [selectedStudent, setSelectedStudent] = useState<Student | null>(null);
     const [studentSearch, setStudentSearch] = useState("");
-    const [filteredStudents, setFilteredStudents] = useState(students);
-    const [currentTpmembers, setCurrentTpmembers] = useState(tpmembers)
+    const [filteredStudents, setFilteredStudents] = useState<Student[]>([]);
+    const [currentTpmembers, setCurrentTpmembers] = useState(tpmembers);
 
-    const [position, setPostion] = useState("")
-    const [phone, setPhone] = useState<number>()
-    const [tpmail, setTpmail] = useState("")
-    const positions = ["Leder","Nestleder", "IT sjef","IT", "Bedriftsjef","Bedrift", "Planleggingssjef","Planlegging", "MF sjef","MF", "Prosjektsjef", "Prosjekt", "HR"]
-
+    const [position, setPostion] = useState("");
+    const [phone, setPhone] = useState<number | undefined>();
+    const [tpmail, setTpmail] = useState("");
+    const positions = ["Leder", "Nestleder", "IT sjef", "IT", "Bedriftsjef", "Bedrift", "Planleggingssjef", "Planlegging", "MF sjef", "MF", "Prosjektsjef", "Prosjekt", "HR"];
 
     const [searchTerm, setSearchTerm] = useState("");
 
+    const displayedMembers = currentTpmembers.filter((member) =>
+        member.name.toLowerCase().includes(searchTerm.toLowerCase())
+    );
 
-    const displayedMembers = currentTpmembers.filter(member => 
-        member.name.toLowerCase().includes(searchTerm.toLowerCase()))
-
-    async function addTpMember() {
-        if(!selectedStudent) {
-            return
+    // Function to fetch students from the database
+    const fetchStudents = async (query: string) => {
+        if (!query) {
+            setFilteredStudents([]);
+            setSelectedStudent(null)
+            return;
         }
+
+        const { data, error } = await supabase
+            .from("students") 
+            .select("*")
+            .ilike("name", `%${query}%`)
+            .limit(5); 
+
+        if (error) {
+            console.error("Error fetching students:", error);
+            setFilteredStudents([]);
+        } else {
+            setFilteredStudents(data || []);
+        }
+    };
+
+    useEffect(() => {
+        const timeout = setTimeout(() => {
+            fetchStudents(studentSearch);
+        }, 300); // 300ms debounce delay
+
+        return () => clearTimeout(timeout);
+    }, [studentSearch]);
+
+    // Add new TP member to the database
+    const addTpMember = async () => {
+        if (!selectedStudent) return;
+
         const newMember: Tpmember = {
             id: selectedStudent.id,
             name: selectedStudent.name,
             phone: phone,
             position: position,
-            tp_mail: tpmail,       
+            tp_mail: tpmail,
         };
 
-        console.log(newMember)
+        console.log(newMember);
 
-        const { error } = await supabase
-            .from("tp_members")  
-            .insert(newMember)
+        const { error } = await supabase.from("tp_members").insert(newMember);
 
-        if(error) {
-            return error
+        if (error) {
+            console.error("Error adding member:", error);
+            return;
         }
 
-        setCurrentTpmembers((prevMembers) => [...prevMembers, newMember])
-    }
-
-    const handleSearch = (e: { target: { value: string } }) => {
-        const term = e.target.value.toLowerCase();
-        setStudentSearch(term);
-
-        setSelectedStudent(null)
-    
-        const filtered = students.filter(student =>
-          student.name.toLowerCase().includes(term)
-        );
-        setFilteredStudents(filtered);
-      };
-
-
+        setCurrentTpmembers((prevMembers) => [...prevMembers, newMember]);
+    };
 
     return (
         <div className="flex flex-col min-h-screen items-center">
@@ -91,77 +94,73 @@ const TpmembersList = ({tpmembers, students, user}: Tpmembersprops) => {
             </h1>
 
             <div className="flex flex-col w-1/3">
-
-                {/* Mulig dette bør gjøres i en form for validering??? */}
                 <div className="flex w-full flex-col items-center space-y-4 mt-8 p-4 border-2 rounded-lg">
-                    <div className=" w-full">
+                    <div className="w-full relative">
                         <Input
-                            type="text"
                             value={studentSearch}
-                            onChange={handleSearch}
+                            onChange={(e) => setStudentSearch(e.target.value)}
                             placeholder="Search for a student"
-                            className="w-full px-3 py-2 border border-gray-300 rounded"
+                            className="w-full px-3 py-2"
                         />
-                        {(studentSearch.length != 0 && !selectedStudent) && (
+                        {(studentSearch.length !== 0 && !selectedStudent) && (
                             <div className="absolute w-full bg-white border border-gray-300 rounded shadow-md max-h-60 overflow-y-auto">
                                 {filteredStudents.map((student) => (
-                                <div
-                                    key={student.id}
-                                    className="px-3 py-2 hover:bg-gray-100 cursor-pointer"
-                                    onClick={() => {
-                                    setSelectedStudent(student);
-                                    setStudentSearch(student.name +", " + student.email); // Set the selected name in the input field
-                                    }}
-                                >
-                                    {student.name}, {student.email}
-                                </div>
+                                    <div
+                                        key={student.id}
+                                        className="px-3 py-2 hover:bg-gray-100 cursor-pointer"
+                                        onClick={() => {
+                                            setSelectedStudent(student);
+                                            setStudentSearch(student.name + ", " + student.email);
+                                        }}
+                                    >
+                                        {student.name}, {student.email}
+                                    </div>
                                 ))}
                                 {filteredStudents.length === 0 && (
-                                <div className="px-3 py-2 text-gray-500">No students found</div>
+                                    <div className="px-3 py-2 text-gray-500">No students found</div>
                                 )}
                             </div>
                         )}
-
                     </div>
 
                     <Input
                         placeholder="Tp mail"
-                        onChange={e => setTpmail(e.target.value)}
+                        onChange={(e) => setTpmail(e.target.value)}
                         className="flex m-8"
                     />
 
                     <Input
-                        placeholder="Telefonummer"
-                        onChange={e => setPhone(parseInt(e.target.value))}
+                        placeholder="Telefonnummer"
+                        onChange={(e) => setPhone(parseInt(e.target.value))}
                     />
 
-                        <Select onValueChange={setPostion}>
-                            <SelectTrigger className="w-full md:w-1/3">
-                                <SelectValue placeholder="Posisjon"/>
-                            </SelectTrigger>
-                            <SelectContent>
-                                {positions.map((position, key) => (
-                                    <SelectItem key={key} value={position}>{position}</SelectItem>
-                                ))}
-                            </SelectContent>
-                        </Select>
+                    <Select onValueChange={setPostion}>
+                        <SelectTrigger className="w-full md:w-1/3">
+                            <SelectValue placeholder="Posisjon" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            {positions.map((position, key) => (
+                                <SelectItem key={key} value={position}>
+                                    {position}
+                                </SelectItem>
+                            ))}
+                        </SelectContent>
+                    </Select>
 
                     <Button onClick={addTpMember}>Legg til</Button>
                 </div>
 
-                <Input 
-                    placeholder="Søk etter medlem" 
+                <Input
+                    placeholder="Søk etter medlem"
                     className="mt-8"
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
                 />
-
-
             </div>
 
-            <div className="flex flex-col w-5/6  mt-8 space-y-4">
+            <div className="flex flex-col w-5/6 mt-8 space-y-4">
                 {displayedMembers.map((member, key) => (
-                    <div className="flex flex-row p-4 border-2 rounded-2xl">
+                    <div key={key} className="flex flex-row p-4 border-2 rounded-2xl">
                         <p className="w-1/4">{member.name}</p>
                         <p className="w-1/4">{member.position}</p>
                         <p className="w-1/4">{member.phone}</p>
@@ -170,7 +169,7 @@ const TpmembersList = ({tpmembers, students, user}: Tpmembersprops) => {
                 ))}
             </div>
         </div>
-    )
-}
+    );
+};
 
 export default TpmembersList;
