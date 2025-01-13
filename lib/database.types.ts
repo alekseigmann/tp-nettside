@@ -56,7 +56,6 @@ export type Database = {
           key_account: boolean | null
           logo_url: string | null
           org_number: number
-          phone: number | null
           responsible: string | null
         }
         Insert: {
@@ -66,7 +65,6 @@ export type Database = {
           key_account?: boolean | null
           logo_url?: string | null
           org_number: number
-          phone?: number | null
           responsible?: string | null
         }
         Update: {
@@ -76,7 +74,6 @@ export type Database = {
           key_account?: boolean | null
           logo_url?: string | null
           org_number?: number
-          phone?: number | null
           responsible?: string | null
         }
         Relationships: [
@@ -256,18 +253,21 @@ export type Database = {
       students: {
         Row: {
           created_at: string
+          email: string | null
           id: string
           name: string | null
           role: string | null
         }
         Insert: {
           created_at?: string
+          email?: string | null
           id?: string
           name?: string | null
           role?: string | null
         }
         Update: {
           created_at?: string
+          email?: string | null
           id?: string
           name?: string | null
           role?: string | null
