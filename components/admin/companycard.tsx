@@ -183,9 +183,11 @@ const Companycard = ({company, contacts, tpmembers, comments, user}: companycard
             </div>
 
             {/* Buttons for handling the information */}
-            <div className="flex flex-col rounded-2xl space-y-4 mt-8 px-8 py-4 sm:flex-row sm:space-y-0 sm:space-x-8 w-full lg:w-4/5 xl:w-2/3">
+            <div className="flex flex-col rounded-2xl space-y-4 mt-8 px-8 py-4 md:flex-row md:space-y-0 md:space-x-8 w-full lg:w-4/5 xl:w-2/3">
+                
                 <Button className={edit ? "" : "bg-tpPink"} onClick={handleCompanyEdit}>{edit ? "Ferdig" : "Endre bedrift"}</Button>
                 <Button className="">Legg ut annonse</Button>
+                
                 
                 {/* Deletion of company Dialog */}
                 <Dialog open={isDeleteConfirmOpen} onOpenChange={setIsDeleteConfirmOpen}>
@@ -225,7 +227,7 @@ const Companycard = ({company, contacts, tpmembers, comments, user}: companycard
                         handleSheetClose();
                     }
                 }}>
-                    <SheetTrigger className="flex flex-row items-center justify-center px-4 py-2 rounded-sm bg-tpPink text-white">{contacts.length == 0 ? "Legg til Kontaktperson +": "Endre Kontaktperson"}</SheetTrigger>
+                    <SheetTrigger className="flex flex-row items-center justify-center px-2 py-2 rounded-sm bg-tpPink text-white">{contacts.length == 0 ? "Legg til Kontaktperson +": "Endre Kontaktperson"}</SheetTrigger>
                     <SheetContent className="z-[1000]">
                         {displayedContacts.length != 0  && (
                             <div>
@@ -334,7 +336,7 @@ const Companycard = ({company, contacts, tpmembers, comments, user}: companycard
                             <div className="w-full md:w-1/2">
                                 <h2 className="text-xl font-semibold mt-10"> Tidligere kontaktpersoner:</h2>
                                     {displayedContacts.filter(c => c.iscurrent == false).map((contact, key) => (
-                                        <div className="flex flex-col ml-4 rounded-md  w-full md:flex-row md:space-x-8 2xl:w-3/4 p-2 my-2" key={key}>
+                                        <div className="flex flex-col ml-4 rounded-md  w-full lg:flex-row md:space-x-8 2xl:w-3/4 p-2 my-2" key={key}>
                                             <p className="flex items-center">
                                                 <ArrowRightIcon/>
                                                 Navn: {contact.name}
