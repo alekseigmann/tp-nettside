@@ -87,6 +87,25 @@ export function CompanyForm({tpMembers}: CompanyFormProps) {
 
     if (values) {
       try {
+        //checks if the database already 
+        const { data: existingCompany, error: fetchError } = await supabase
+        .from("companies")
+        .select("*")
+        .eq("org_number", values.org_number)
+        .single(); 
+
+        if (fetchError && fetchError.code !== "PGRST116") {
+            console.error("Error checking for existing company:", fetchError.message);
+            return;
+        }
+    
+        if (existingCompany) {
+            console.log("Company already exists:", existingCompany);
+            alert("A company with this organizational number already exists.");
+            return;
+        }
+
+        //post logo to database
         const { data, error } = await supabase.storage
           .from('images')
           .upload(`company_logo/${values.logo.name}`, values.logo, {
@@ -98,12 +117,11 @@ export function CompanyForm({tpMembers}: CompanyFormProps) {
           console.error("Error uploading logo:", error)
           return
         }
-
+        
+        //extract the url for the company url
         const {data: publicURL} = supabase.storage
           .from('images')
           .getPublicUrl(`company_logo/${values.logo.name}`)
-
-        console.log("Logo URL:", publicURL)
 
 
         //Nå er URL hentet ut, så da kan det nye selskapet lages og legges til databasen
