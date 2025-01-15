@@ -24,6 +24,7 @@
     "@radix-ui/react-separator": "^1.1.0",
     "@radix-ui/react-slider": "^1.2.0",
     "@radix-ui/react-slot": "^1.1.1",
+    "@radix-ui/react-switch": "^1.1.2",
     "@supabase/node-fetch": "^2.6.13",
     "@supabase/ssr": "^0.5.1",
     "@supabase/supabase-js": "^2.45.4",
