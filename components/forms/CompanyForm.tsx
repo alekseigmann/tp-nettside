@@ -3,7 +3,7 @@
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
 import { z } from "zod"
-
+import { Terminal } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import {
     Form,
@@ -26,19 +26,20 @@ import {
   } from "@/components/ui/select"
 import { Switch } from "@/components/ui/switch"
 import React, { useCallback, useState } from "react";
-import { useDropzone } from "react-dropzone";
-import { Controller } from "react-hook-form";
 import FileUpload from "../FileUpload"
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
+
 
 const formSchema = z.object({
         org_number: z
-        .union([z.coerce.number(), z.literal("")]) // Accept empty string initially
-        .refine((value) => value === "" || value >= 0, {
-            message: "Organisasjonsnummer må være et positivt tall",
-        }),
+        .string()
+        .length(9, { message: "Organisasjonsnummer må være nøyaktig 9 sifre" }) // Exactly 9 characters
+        .regex(/^\d+$/, { message: "Organisasjonsnummer må bare inneholde tall" }) // Must be numeric
+        ,
         
         company_name: z
-        .string(),
+        .string()
+        .nonempty({ message: "Firmanavn er påkrevd" }), 
         
         description: z
         .string()
@@ -69,6 +70,8 @@ interface CompanyFormProps {
 
 export function CompanyForm({tpMembers}: CompanyFormProps) {
     const supabase = createClient()
+    const [alert, setAlert] = useState(false)
+    const [alertdescription, setAlertdescription] = useState("")
 
     const form = useForm<z.infer<typeof formSchema>>({
         resolver: zodResolver(formSchema),
@@ -101,7 +104,9 @@ export function CompanyForm({tpMembers}: CompanyFormProps) {
     
         if (existingCompany) {
             console.log("Company already exists:", existingCompany);
-            alert("A company with this organizational number already exists.");
+            setAlertdescription("Det finnes allerede et selskap med dette organisasjonsnummeret")
+            setAlert(true)
+
             return;
         }
 
@@ -127,7 +132,7 @@ export function CompanyForm({tpMembers}: CompanyFormProps) {
         //Nå er URL hentet ut, så da kan det nye selskapet lages og legges til databasen
 
         const newCompany: Company = {
-            org_number: values.org_number,
+            org_number: parseInt(values.org_number),
             company_name: values.company_name,
             description: values.description,
             key_account: values.key_account,
@@ -147,6 +152,7 @@ export function CompanyForm({tpMembers}: CompanyFormProps) {
         console.log(newCompany)
 
         form.reset()
+        setAlert(false)
 
       } catch (addcompanyerror) {
         console.error("An unexpected error occurred:", addcompanyerror)
@@ -156,8 +162,19 @@ export function CompanyForm({tpMembers}: CompanyFormProps) {
     }
 
     return (
-        <Form {...form}>
+        <Form {...form}>            
             <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col w-1/2 space-y-8 ">
+                {alert && (
+                    <div className="absolute right-10 top-32 shadow-lg z-[999]">
+                        <Alert className="bg-red-100 text-red-600 border border-red-600">
+                            <Terminal className="h-4 w-4" />
+                            <AlertTitle className="font-bold">Heads up!</AlertTitle>
+                            <AlertDescription>
+                                {alertdescription}
+                            </AlertDescription>
+                        </Alert>                    
+                    </div>
+                )}
                 <FormField
                     control={form.control}
                     name="org_number"
@@ -165,8 +182,9 @@ export function CompanyForm({tpMembers}: CompanyFormProps) {
                         <FormItem>
                             <FormLabel>Organisasjonsnummer</FormLabel>
                             <FormControl>
-                                <Input type="number" placeholder="" {...field}></Input>
+                                <Input type="string" placeholder="" {...field}></Input>
                             </FormControl>
+                            <FormMessage/>
                         </FormItem>
                     )}
                 />
@@ -179,6 +197,7 @@ export function CompanyForm({tpMembers}: CompanyFormProps) {
                             <FormControl>
                                 <Input placeholder="" {...field}></Input>
                             </FormControl>
+                            <FormMessage/>
                         </FormItem>
                     )}
                 />
@@ -191,6 +210,7 @@ export function CompanyForm({tpMembers}: CompanyFormProps) {
                             <FormControl>
                                 <Textarea placeholder="" {...field}></Textarea>
                             </FormControl>
+                            <FormMessage/>
                         </FormItem>
                     )}
                 />
@@ -226,6 +246,7 @@ export function CompanyForm({tpMembers}: CompanyFormProps) {
                                     </SelectContent>
                                 </Select>
                             </FormControl>
+                            <FormMessage/>
                         </FormItem>
                     )}
                 />
