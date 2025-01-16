@@ -2,7 +2,7 @@
 
 export default function Arrangementer() {
     const linjer = ["TP", "MH", "EMIL", "SK", "HYB"]
-    const arrangementer = ["Company A", "Company B", "Company C", "Company D", "Company E"];
+    const arrangementer = ["Company F", "Company B", "Company C", "Company D", "Company E"];
 
     return (
         <div className="flex flex-col items-center m-8 border-2 rounded-lg min-h-screen">

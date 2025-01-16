@@ -9,6 +9,45 @@ export type Json =
 export type Database = {
   public: {
     Tables: {
+      comments: {
+        Row: {
+          comment: string | null
+          company: number | null
+          created_at: string
+          id: number
+          written_by: string | null
+        }
+        Insert: {
+          comment?: string | null
+          company?: number | null
+          created_at?: string
+          id?: number
+          written_by?: string | null
+        }
+        Update: {
+          comment?: string | null
+          company?: number | null
+          created_at?: string
+          id?: number
+          written_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "comments_company_fkey"
+            columns: ["company"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["org_number"]
+          },
+          {
+            foreignKeyName: "comments_written_by_fkey"
+            columns: ["written_by"]
+            isOneToOne: false
+            referencedRelation: "tp_members"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       companies: {
         Row: {
           company_name: string
@@ -17,7 +56,6 @@ export type Database = {
           key_account: boolean | null
           logo_url: string | null
           org_number: number
-          phone: number | null
           responsible: string | null
         }
         Insert: {
@@ -27,7 +65,6 @@ export type Database = {
           key_account?: boolean | null
           logo_url?: string | null
           org_number: number
-          phone?: number | null
           responsible?: string | null
         }
         Update: {
@@ -37,7 +74,6 @@ export type Database = {
           key_account?: boolean | null
           logo_url?: string | null
           org_number?: number
-          phone?: number | null
           responsible?: string | null
         }
         Relationships: [
@@ -52,6 +88,7 @@ export type Database = {
       }
       company_contact_person: {
         Row: {
+          company: number | null
           created_at: string
           email: string | null
           id: number
@@ -60,6 +97,7 @@ export type Database = {
           phone: string | null
         }
         Insert: {
+          company?: number | null
           created_at?: string
           email?: string | null
           id?: number
@@ -68,12 +106,63 @@ export type Database = {
           phone?: string | null
         }
         Update: {
+          company?: number | null
           created_at?: string
           email?: string | null
           id?: number
           iscurrent?: boolean | null
           name?: string | null
           phone?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "company_contact_person_company_fkey"
+            columns: ["company"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["org_number"]
+          },
+        ]
+      }
+      events: {
+        Row: {
+          company: string | null
+          date: string | null
+          datePosted: string | null
+          description: string | null
+          id: number
+          place: string | null
+          places: number | null
+          posted: boolean | null
+          responsible: string | null
+          restaurant: string | null
+          title: string | null
+        }
+        Insert: {
+          company?: string | null
+          date?: string | null
+          datePosted?: string | null
+          description?: string | null
+          id?: number
+          place?: string | null
+          places?: number | null
+          posted?: boolean | null
+          responsible?: string | null
+          restaurant?: string | null
+          title?: string | null
+        }
+        Update: {
+          company?: string | null
+          date?: string | null
+          datePosted?: string | null
+          description?: string | null
+          id?: number
+          place?: string | null
+          places?: number | null
+          posted?: boolean | null
+          responsible?: string | null
+          restaurant?: string | null
+          title?: string | null
         }
         Relationships: []
       }
@@ -164,18 +253,21 @@ export type Database = {
       students: {
         Row: {
           created_at: string
+          email: string | null
           id: string
           name: string | null
           role: string | null
         }
         Insert: {
           created_at?: string
+          email?: string | null
           id?: string
           name?: string | null
           role?: string | null
         }
         Update: {
           created_at?: string
+          email?: string | null
           id?: string
           name?: string | null
           role?: string | null
@@ -194,19 +286,48 @@ export type Database = {
         Row: {
           name: string
           specialization: string | null
+          subprograms: string[] | null
           type: string
         }
         Insert: {
           name: string
           specialization?: string | null
+          subprograms?: string[] | null
           type: string
         }
         Update: {
           name?: string
           specialization?: string | null
+          subprograms?: string[] | null
           type?: string
         }
         Relationships: []
+      }
+      subPrograms: {
+        Row: {
+          name_subprogram: string
+          parentprogram: string | null
+          year: number[] | null
+        }
+        Insert: {
+          name_subprogram: string
+          parentprogram?: string | null
+          year?: number[] | null
+        }
+        Update: {
+          name_subprogram?: string
+          parentprogram?: string | null
+          year?: number[] | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "subPrograms_parentprogram_fkey"
+            columns: ["parentprogram"]
+            isOneToOne: false
+            referencedRelation: "study"
+            referencedColumns: ["name"]
+          },
+        ]
       }
       support_cases: {
         Row: {

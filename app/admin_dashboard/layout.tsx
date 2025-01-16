@@ -21,15 +21,12 @@ export default async function RootLayout({
 
   const { data, error } = await supabase.auth.getUser();
 
-  // if (!data?.user?.id) {
-  //   redirect('/login');
-  // }
-
   const {data: student, error: studentError} = await supabase.from('students').select('*').eq('id', data.user ? data.user.id : null ).single()
 
-  // if(student.role !== 'admin') {
-  //   redirect('/')
-  // }
+  //Students that are only users will not have access to all the urls in this 
+  if(student.role == 'user' ) {
+    redirect('/')
+  }
 
   return (
     <html>
