@@ -48,7 +48,7 @@ const CreateEvent: React.FC = () => {
             date: eventData.date,
             place: eventData.place,
             restaurant: eventData.restaurant,
-            places: eventData.places,
+            students: eventData.students,
             responsible: eventData.responsible,
             description: eventData.description,
             datePosted: new Date().toISOString(),

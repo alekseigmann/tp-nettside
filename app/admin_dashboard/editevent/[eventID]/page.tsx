@@ -5,6 +5,8 @@ import { useParams } from 'next/navigation';
 import EventForm from '@/components/admin/EventForm';
 import InvitedStudyFilter from '@/components/admin/invited_study_filter';
 import { createClient } from '@/utils/supabase/client'; 
+import { useRouter } from 'next/navigation'; 
+
 
 const supabase = createClient();
 
@@ -17,23 +19,30 @@ const EditEvent: React.FC = () => {
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
 
-  const deleteEvent = async (eventId: string) => {
+  const deleteEvent = async (eventId: string, setError: (msg: string) => void): Promise<boolean> => {
+    if (!eventId) {
+      setError("No event ID provided for deletion.");
+      return false;
+    }
+  
     try {
       const { error } = await supabase
-        .from('events')  // Make sure this matches your table name
+        .from('events')
         .delete()
         .eq('id', eventId);
   
       if (error) {
-        console.error('Error deleting event:', error.message);
+        setError(error.message);
         return false;
       }
+  
       return true;
     } catch (err) {
-      console.error('Error deleting event:', err);
+      setError("Unexpected error occurred.");
       return false;
     }
   };
+  
   
   useEffect(() => {
     const fetchEventData = async () => {
@@ -91,20 +100,8 @@ const EditEvent: React.FC = () => {
   return (
     <div className="flex flex-col items-center justify-center min-h-screen p-4">
       <h1 className="text-3xl font-bold my-8">Endre arrangement </h1>
-      <button
-          type="submit"
-          disabled={loading}
-          className={`bg-red-500 hover:bg-red-700 text-white font-bold mb-6 py-2 px-4 rounded focus:outline-none focus:shadow-outline ${
-            loading ? 'opacity-50 cursor-not-allowed' : ''
-          }`}
-        >
-          Slett arrangement
-        </button>
-
       <div className="flex flex-row space-x-8 w-full">
-        
         <div className="w-1/2">
-        
           <EventForm
             onSubmit={handleSubmit}
             initialEventData={eventData} 
@@ -121,7 +118,7 @@ const EditEvent: React.FC = () => {
         
         <div className="w-1/2">
         
-          <InvitedStudyFilter />
+          <InvitedStudyFilter/>
         </div>
       </div>
     </div>

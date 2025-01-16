@@ -37,25 +37,24 @@ const EventForm: React.FC<EventFormProps> = ({
   const [description, setDescription] = useState('');
   const [isDropdownVisible, setIsDropdownVisible] = useState(false);
 
-  // If initialEventData is provided (i.e., editing), populate the form with existing values
   useEffect(() => {
     if (initialEventData) {
       setCompanyInput(initialEventData.company);
       setTitle(initialEventData.title);
 
-      const storedDate = new Date(initialEventData.date); // Parse Supabase date
-      const formattedDate = storedDate.toISOString().slice(0, 16); // Format for 'datetime-local'
+      const storedDate = new Date(initialEventData.date); 
+      const formattedDate = storedDate.toISOString().slice(0, 16); 
       setDate(formattedDate);
       setPlace(initialEventData.place);
       setRestaurant(initialEventData.restaurant);
-      setStudents(initialEventData.places);
+      setStudents(initialEventData.students);
       setResponsible(initialEventData.responsible);
       setDescription(initialEventData.description);
     }
   }, [initialEventData]);
 
   const handleCompanyClick = (selectedCompany: string) => {
-    setCompany(selectedCompany); // calls parent function
+    setCompany(selectedCompany); 
     setCompanyInput(selectedCompany);
     setIsDropdownVisible(false);
   };
@@ -78,11 +77,7 @@ const EventForm: React.FC<EventFormProps> = ({
   };
 
   return (
-    <form className="bg-white shadow-md rounded px-8 pt-6 pb-8 mb-4" onSubmit={handleSubmit}>
-      {/* Form Title */}
-      <h2 className="text-xl font-semibold mb-6">
-        {readOnly ? 'Arrangement Info' : initialEventData ? 'Edit Event' : 'Create Event'}
-      </h2>
+    <form className="bg-white shadow-md w-full rounded px-8 pt-6 pb-8 mb-4" onSubmit={handleSubmit}>
 
       {/* Bedrift (Company) */}
       <div className="mb-4">
