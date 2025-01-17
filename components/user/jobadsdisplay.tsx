@@ -71,7 +71,7 @@ const Jobadsdisplay = ({jobads, companies}: jobadsdisplayprops) => {
 
             <div className="flex flex-row w-full mt-20">
                 <div className="flex flex-col w-1/5 ml-16 py-8 px-8 border border-tpBlue rounded-lg bg-white shadow-md space-y-8">
-                    <Input placeholder="Søk..."></Input>
+                    <Input onChange={e => setSearchquery(e.target.value)} value={searchquery} placeholder="Søk..."></Input>
 
                     <div>
                         <h1 className="text-lg font-semibold mb-2">Stillingstype</h1>
