@@ -36,7 +36,7 @@ const Navbar = ({student}: navbarprops) => {
     };
 
     return (
-        <nav className='flex items-center bg-tpBlue h-24 sticky top-0 text-white'>
+        <nav className='flex items-center bg-tpBlue h-24 sticky top-0 text-white z-[999]'>
             <div className='flex items-center justify-center w-1/5'>
                 <Link href={"/"}><img className='h-16' src="/logo/teknologiporten.png"/></Link>
             </div>
@@ -99,7 +99,7 @@ const Navbar = ({student}: navbarprops) => {
                             <img className="lg:hidden" src="/icons/user_icon.png"/>
                         
                         </DropdownMenuTrigger>
-                        <DropdownMenuContent>
+                        <DropdownMenuContent className="z-[1000]">
                         <DropdownMenuItem onClick={() => handleNavigation('/')}>Endre profil</DropdownMenuItem>
                         <DropdownMenuItem onClick={() => handleNavigation('/')}>Brukerinformasjon</DropdownMenuItem>
                         {isadmin(role) && (
