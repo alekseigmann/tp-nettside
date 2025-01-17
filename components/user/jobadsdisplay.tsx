@@ -1,6 +1,6 @@
 'use client'
 
-import { Jobad } from "@/app/global"
+import { Company, Jobad } from "@/app/global"
 import { useState } from "react"
 import { Input } from "../ui/input"
 import {
@@ -11,16 +11,19 @@ import {
     SelectValue,
   } from "@/components/ui/select"
 import { Checkbox } from "../ui/checkbox"
+import { Button } from "../ui/button"
 
 type jobadsdisplayprops = {
     jobads: Jobad[]
+    companies: Company[]
 }
 
-const Jobadsdisplay = ({jobads}: jobadsdisplayprops) => {
+const Jobadsdisplay = ({jobads, companies}: jobadsdisplayprops) => {
     const [ searchquery, setSearchquery ] = useState("")
     const [ positiontype, setPositiontype ] = useState("")
     const [ industrytype, setIndustrytype ] = useState("")
     const [years, setYears] = useState<number[]>([]);
+    const [checked, setChecked] = useState<boolean[]>([false, false, false, false, false]);
 
 
     const displayedjobads = jobads.filter((jobad) => {
@@ -37,10 +40,24 @@ const Jobadsdisplay = ({jobads}: jobadsdisplayprops) => {
     const handleyear = (year: number) => {
         if(years.includes(year)) {
             setYears(years.filter(y => y !== year))
+            const updatedCheckedYears = [...checked];
+            updatedCheckedYears[year - 1] = !updatedCheckedYears[year - 1];
+            setChecked(updatedCheckedYears);
         }
         else {
             setYears([...years, year])
+            const updatedCheckedYears = [...checked];
+            updatedCheckedYears[year - 1] = !updatedCheckedYears[year - 1];
+            setChecked(updatedCheckedYears);
         }
+    }
+
+    function resetFilters() {
+        setPositiontype("");
+        setIndustrytype("");
+        setYears([]);
+        setSearchquery("");
+        setChecked([false, false, false, false, false]);
     }
 
 
@@ -53,7 +70,7 @@ const Jobadsdisplay = ({jobads}: jobadsdisplayprops) => {
             </div>
 
             <div className="flex flex-row w-full mt-20">
-                <div className="flex flex-col w-1/5 ml-16 py-8 px-10 border shadow-sm rounded-xl bg-white space-y-8">
+                <div className="flex flex-col w-1/5 ml-16 py-8 px-8 border border-tpBlue rounded-lg bg-white shadow-md space-y-8">
                     <Input placeholder="Søk..."></Input>
 
                     <div>
@@ -76,23 +93,23 @@ const Jobadsdisplay = ({jobads}: jobadsdisplayprops) => {
                         <h1 className="text-lg font-semibold mb-2">Årstrinn</h1>
                         <div className="flex flex-row text-lg space-x-4">
                             <div className="flex flex-row items-center justify-center space-x-2">
-                                <Checkbox onClick={e => handleyear(1)} className="w-6 h-6 rounded-full"></Checkbox>
+                                <Checkbox checked={checked[0]} onClick={e => handleyear(1)} className="w-6 h-6 rounded-full"></Checkbox>
                                 <p>1.</p>
                             </div>
                             <div className="flex flex-row items-center justify-center space-x-2">
-                                <Checkbox onClick={e => handleyear(2)} className="w-6 h-6 rounded-full"></Checkbox>
+                                <Checkbox checked={checked[1]} onClick={e => handleyear(2)} className="w-6 h-6 rounded-full"></Checkbox>
                                 <p>2.</p>
                             </div>
                             <div className="flex flex-row items-center justify-center space-x-2">
-                                <Checkbox onClick={e => handleyear(3)} className="w-6 h-6 rounded-full"></Checkbox>
+                                <Checkbox checked={checked[2]} onClick={e => handleyear(3)} className="w-6 h-6 rounded-full"></Checkbox>
                                 <p>3.</p>
                             </div>
                             <div className="flex flex-row items-center justify-center space-x-2">
-                                <Checkbox onClick={e => handleyear(4)} className="w-6 h-6 rounded-full"></Checkbox>
+                                <Checkbox checked={checked[3]} onClick={e => handleyear(4)} className="w-6 h-6 rounded-full"></Checkbox>
                                 <p>4.</p>
                             </div>
                             <div className="flex flex-row items-center justify-center space-x-2">
-                                <Checkbox onClick={e => handleyear(5)} className="w-6 h-6 rounded-full"></Checkbox>
+                                <Checkbox checked={checked[4]} onClick={e => handleyear(5)} className="w-6 h-6 rounded-full"></Checkbox>
                                 <p>5.</p>
                             </div>
                         </div>
@@ -112,29 +129,35 @@ const Jobadsdisplay = ({jobads}: jobadsdisplayprops) => {
                                 <SelectItem value={"Annet"}>Annet</SelectItem>
                             </SelectContent>
                         </Select>
-                    </div>
+                    </div>¨
+
+                    <Button onClick={resetFilters} className="hover:bg-tpPink font-semibold">Nullstill filtre</Button>
                 </div>
 
-                {displayedjobads.map(jobad => {
-                    const formattedDeadline = new Date(jobad.deadline)
-                        .toLocaleDateString("no-NO", {
-                            day: "2-digit",
-                            month: "2-digit",
-                            year: "numeric",
-                        });
-
-                    return (
-                        <div className="flex flex-row w-full m-8 border py-4 px-8 bg-white" key={jobad.id}>
-                            <div className="flex flex-col w-1/3">
-                                <p>{jobad.position} | {jobad.location}</p>
-                                <h1>{jobad.header}</h1>
-                                <p>Søknadsfrist: {formattedDeadline}</p>
+                <div className="flex flex-col w-4/5  mx-8">
+                    {displayedjobads.map(jobad => {
+                        const formattedDeadline = new Date(jobad.deadline)
+                            .toLocaleDateString("no-NO", {
+                                day: "2-digit",
+                                month: "2-digit",
+                                year: "numeric",
+                            });
+                        const companyurl = companies.find(company => company.org_number === jobad.company)?.logo_url;
+                        return (
+                            <div className="flex flex-row w-full border border-tpBlue rounded-lg py-2 px-4 bg-white shadow-md" key={jobad.id}>
+                                <div className="flex flex-col w-1/5 p-4 bg-white">
+                                    <img src={companyurl} className="w-32" alt="" />
+                                </div>
+                                <div className="flex flex-col w-1/3">
+                                    <p>{jobad.position} | {jobad.location}</p>
+                                    <h1 className="font-semibold text-xl">{jobad.header}</h1>
+                                    <p>Søknadsfrist: {formattedDeadline}</p>
+                                </div>
+                                <div className="flex flex-col w-1/3"></div>
                             </div>
-                            <div className="flex flex-col w-1/3"></div>
-                            <div className="flex flex-col w-1/3"></div>
-                        </div>
-                    );
-                })}
+                        );
+                    })}
+                </div>
             </div>
         </div>
     )

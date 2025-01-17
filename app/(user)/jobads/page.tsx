@@ -10,12 +10,24 @@ export default async function Stillingsannonser() {
         .select("*")
 
     if(jobaderror) {
-        return jobaderror
+            return jobaderror
+        }
+
+    const companyIds = jobads.map((jobad) => jobad.company)
+
+    const { data: companies, error: companyerror } = await supabase
+        .from("companies")
+        .select("*")
+        .in("org_number", companyIds)
+
+    if(companyerror) {
+        return companyerror
     }
+
 
     return (
         <div className="flex flex-col min-h-screen max-w-screen">
-            <Jobadsdisplay jobads={jobads}></Jobadsdisplay>
+            <Jobadsdisplay jobads={jobads} companies={companies}></Jobadsdisplay>
         </div>
     )
 }
