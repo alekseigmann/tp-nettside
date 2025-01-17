@@ -25,6 +25,24 @@ const Jobadsdisplay = ({jobads, companies}: jobadsdisplayprops) => {
     const [years, setYears] = useState<number[]>([]);
     const [checked, setChecked] = useState<boolean[]>([false, false, false, false, false]);
 
+    const industry = [
+        "Bygg",
+        "Energi",
+        "Finans",
+        "Økonomi",
+        "Forsikring",
+        "Forskning",
+        "Industri",
+        "IT",
+        "Konsulent",
+        "Logistikk",
+        "Media",
+        "Offentlig",
+        "Petroleum",
+        "Retail",
+        "Shipping"
+    ]
+
 
     const displayedjobads = jobads.filter((jobad) => {
         // Check each filter condition and combine them dynamically
@@ -122,11 +140,9 @@ const Jobadsdisplay = ({jobads, companies}: jobadsdisplayprops) => {
                                 <SelectValue placeholder="Alle bransjer">{industrytype || "Velg bransje"}</SelectValue>
                             </SelectTrigger>
                             <SelectContent>
-                                <SelectItem value={"IT"}>IT</SelectItem>
-                                <SelectItem value={"Engineering"}>Engineering</SelectItem>
-                                <SelectItem value={"Helse"}>Helse</SelectItem>
-                                <SelectItem value={"Økonomi"}>Økonomi</SelectItem>
-                                <SelectItem value={"Annet"}>Annet</SelectItem>
+                                {industry.map((industry) => (
+                                    <SelectItem key={industry} value={industry}>{industry}</SelectItem>
+                                ))}
                             </SelectContent>
                         </Select>
                     </div>¨
