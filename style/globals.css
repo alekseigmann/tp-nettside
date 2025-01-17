@@ -5,6 +5,9 @@
 :root {
   --tpBlue: #0F2535;
   --tpPink: #EB675D;
+  --tpBeige:#F1E9E3;
+  --tpGreen: #839964;
+  --tpBg: #F0F1F5
 }
 
 body {
