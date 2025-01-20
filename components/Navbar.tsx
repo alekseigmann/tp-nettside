@@ -74,11 +74,11 @@ const Navbar = ({student}: navbarprops) => {
                     <DropdownMenuTrigger>
                         <MenuIcon fontSize="large" className="text-white"/>
                     </DropdownMenuTrigger>
-                    <DropdownMenuContent className=" bg-tpBlue z-1 px-4 text-white lg:hidden">
+                    <DropdownMenuContent className=" bg-tpBlue z-[1000] px-4 text-white lg:hidden">
                         <Link href={"/arrangementer"}>
                             <DropdownMenuItem>Arrangementer</DropdownMenuItem>
                         </Link>
-                        <Link href={"/stillingsannonser"}>
+                        <Link href={"/jobads"}>
                             <DropdownMenuItem>Stillingsannonser</DropdownMenuItem>
                         </Link>
                         <Link href={"/"}>
