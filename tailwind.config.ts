@@ -68,7 +68,8 @@ const config: Config = {
         'md': ['18px', '1.6'], // Medium screens
         'lg': ['20px', '1.6'], // Large screens
         'xl': ['24px', '1.8'], // Extra-large screens
-		'header': ['74px', '1.8'], // Extra-large screens
+        '2xl': ['36px', '1.8'], // Extra-large screens
+		    'header': ['70px', '1.8'], // Extra-large screens
       },
     },
   },
