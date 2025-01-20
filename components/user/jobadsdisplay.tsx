@@ -92,10 +92,10 @@ const Jobadsdisplay = ({jobads, companies}: jobadsdisplayprops) => {
                 <div className="flex flex-col w-4/5 sm:w-1/4 sm:ml-8 py-8 px-8 border border-tpBlue rounded-lg bg-white shadow-md space-y-8">
                     <Input onChange={e => setSearchquery(e.target.value)} value={searchquery} placeholder="Søk..."></Input>
 
-                    <div>
+                    <div className="flex flex-col items-center">
                         <h1 className="text-lg font-semibold mb-2">Stillingstype</h1>
                         <Select onValueChange={setPositiontype}>
-                            <SelectTrigger>
+                            <SelectTrigger className="text-sm lg:text-lg">
                                 <SelectValue placeholder="Alle stillingstitler">{positiontype || "Velg stillingstype"}</SelectValue>
                             </SelectTrigger>
                             <SelectContent>
@@ -108,30 +108,32 @@ const Jobadsdisplay = ({jobads, companies}: jobadsdisplayprops) => {
                         </Select>
                     </div>
 
-                    <div className="flex flex-col">
+                    <div className="flex flex-col items-center">
                         <h1 className="text-lg font-semibold mb-2">Årstrinn</h1>
-                        <div className="flex flex-col 2xl:flex-row text-lg 2xl:space-x-2">
+                        <div className="flex flex-row sm:flex-col 2xl:flex-row text-lg 2xl:space-x-2">
+
                             <div className="flex flex-row items-start space-x-2">
                                 <div className="flex flex-row items-center justify-center space-x-2">
-                                    <Checkbox checked={checked[0]} onClick={e => handleyear(1)} className="w-6 h-6 rounded-full"></Checkbox>
+                                    <Checkbox checked={checked[0]} onClick={e => handleyear(1)} className="w-6 h-6 sm:w-4 sm:h-4 lg:w-6 lg:h-6 rounded-full"></Checkbox>
                                     <p>1.</p>
                                 </div>
                                 <div className="flex flex-row items-center justify-center space-x-2">
-                                    <Checkbox checked={checked[1]} onClick={e => handleyear(2)} className="w-6 h-6 rounded-full"></Checkbox>
+                                    <Checkbox checked={checked[1]} onClick={e => handleyear(2)} className="w-6 h-6 sm:w-4 sm:h-4 lg:w-6 lg:h-6 rounded-full"></Checkbox>
                                     <p>2.</p>
                                 </div>
                                 <div className="flex flex-row items-center justify-center space-x-2">
-                                    <Checkbox checked={checked[2]} onClick={e => handleyear(3)} className="w-6 h-6 rounded-full"></Checkbox>
+                                    <Checkbox checked={checked[2]} onClick={e => handleyear(3)} className="w-6 h-6 sm:w-4 sm:h-4 lg:w-6 lg:h-6 rounded-full"></Checkbox>
                                     <p>3.</p>
                                 </div>
                             </div>
+
                             <div className="flex flex-row items-start space-x-2">
                                 <div className="flex flex-row items-center justify-center space-x-2">
-                                    <Checkbox checked={checked[3]} onClick={e => handleyear(4)} className="w-6 h-6 rounded-full"></Checkbox>
+                                    <Checkbox checked={checked[3]} onClick={e => handleyear(4)} className="w-6 h-6 sm:w-4 sm:h-4 lg:w-6 lg:h-6 rounded-full"></Checkbox>
                                     <p>4.</p>
                                 </div>
                                 <div className="flex flex-row items-center justify-center space-x-2">
-                                    <Checkbox checked={checked[4]} onClick={e => handleyear(5)} className="w-6 h-6 rounded-full"></Checkbox>
+                                    <Checkbox checked={checked[4]} onClick={e => handleyear(5)} className="w-6 h-6 sm:w-4 sm:h-4 lg:w-6 lg:h-6 rounded-full"></Checkbox>
                                     <p>5.</p>
                                 </div>                                
                             </div>
@@ -139,10 +141,10 @@ const Jobadsdisplay = ({jobads, companies}: jobadsdisplayprops) => {
                         </div>
                     </div>
 
-                    <div>
+                    <div className="flex flex-col items-center">
                         <h1 className="text-lg font-semibold mb-2">Bransje</h1>
                         <Select onValueChange={setIndustrytype}>
-                            <SelectTrigger>
+                            <SelectTrigger className="text-sm lg:text-lg">
                                 <SelectValue placeholder="Alle bransjer">{industrytype || "Velg bransje"}</SelectValue>
                             </SelectTrigger>
                             <SelectContent>
@@ -166,16 +168,18 @@ const Jobadsdisplay = ({jobads, companies}: jobadsdisplayprops) => {
                             });
                         const companyurl = companies.find(company => company.org_number === jobad.company)?.logo_url;
                         return (
-                            <div className="flex flex-row w-full border border-tpBlue rounded-lg h-36 py-2 px-4 bg-white shadow-md" key={jobad.id}>
-                                <div className="flex flex-col justify-center w-1/5 p-4 bg-white">
-                                    <img src={companyurl} className="w-32" alt="" />
+                            <div className="flex flex-row w-full border border-tpBlue mt-8 sm:mt-0 rounded-lg md:h-40 sm:h-44 h-52 py-2 px-4 bg-white shadow-md" key={jobad.id}>
+                                <div className="flex flex-col justify-center w-2/5 lg:w-1/5 p-4 bg-white">
+                                    <img src={companyurl} className="lg:w-32 w-20" alt="" />
                                 </div>
-                                <div className="flex flex-col w-3/5 justify-center">
-                                    <p>{jobad.position} | {jobad.location}</p>
-                                    <h1 className="font-semibold text-xl mb-4">{jobad.header}</h1>
-                                </div>
-                                <div className="flex flex-col w-1/5 items-center justify-center">
-                                    <p>Søknadsfrist: {formattedDeadline}</p>
+                                <div className="flex flex-col w-4/5 justify-center lg:w-full lg:flex-row ">
+                                    <div className="flex flex-col w-full lg:w-3/5 justify-center">
+                                        <p>{jobad.position} | {jobad.location}</p>
+                                        <h1 className="font-semibold lg:text-xl md:text-lg sm:text-md mb-4">{jobad.header}</h1>
+                                    </div>
+                                    <div className="flex flex-col w-full lg:w-1/5 lg:items-center justify-center">
+                                        <p>Søknadsfrist: {formattedDeadline}</p>
+                                    </div>
                                 </div>
                             </div>
                         );
