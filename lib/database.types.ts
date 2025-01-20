@@ -207,22 +207,15 @@ export type Database = {
           students?: number | null
           title?: string | null
         }
-        Relationships: []
-      }
-      finished_events: {
-        Row: {
-          company_name: string | null
-          id: number
-        }
-        Insert: {
-          company_name?: string | null
-          id?: number
-        }
-        Update: {
-          company_name?: string | null
-          id?: number
-        }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "events_responsible_fkey"
+            columns: ["responsible"]
+            isOneToOne: false
+            referencedRelation: "students"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       jobads: {
         Row: {
@@ -335,31 +328,34 @@ export type Database = {
         Row: {
           created_at: string
           email: string | null
+          firstname: string | null
           id: string
-          name: string | null
           role: string | null
           study: string | null
           subprogram: string | null
+          surname: string | null
           year: number | null
         }
         Insert: {
           created_at?: string
           email?: string | null
+          firstname?: string | null
           id?: string
-          name?: string | null
           role?: string | null
           study?: string | null
           subprogram?: string | null
+          surname?: string | null
           year?: number | null
         }
         Update: {
           created_at?: string
           email?: string | null
+          firstname?: string | null
           id?: string
-          name?: string | null
           role?: string | null
           study?: string | null
           subprogram?: string | null
+          surname?: string | null
           year?: number | null
         }
         Relationships: [
@@ -389,19 +385,16 @@ export type Database = {
       study: {
         Row: {
           name: string
-          specialization: string | null
           subprograms: string[] | null
           type: string
         }
         Insert: {
           name: string
-          specialization?: string | null
           subprograms?: string[] | null
           type: string
         }
         Update: {
           name?: string
-          specialization?: string | null
           subprograms?: string[] | null
           type?: string
         }
@@ -439,6 +432,7 @@ export type Database = {
           id: number
           inquiry: string | null
           last_response: string | null
+          responsible: string | null
           status: boolean | null
           student: string | null
           type: string | null
@@ -448,6 +442,7 @@ export type Database = {
           id?: number
           inquiry?: string | null
           last_response?: string | null
+          responsible?: string | null
           status?: boolean | null
           student?: string | null
           type?: string | null
@@ -457,11 +452,19 @@ export type Database = {
           id?: number
           inquiry?: string | null
           last_response?: string | null
+          responsible?: string | null
           status?: boolean | null
           student?: string | null
           type?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "support_cases_responsible_fkey1"
+            columns: ["responsible"]
+            isOneToOne: false
+            referencedRelation: "students"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "support_cases_student_fkey"
             columns: ["student"]
