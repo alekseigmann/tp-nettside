@@ -18,7 +18,7 @@ type companylistitemprops = {
 const CompanyListItem = ({company, responsible, currentcontact}: companylistitemprops) => {
 
     return (
-        <Link className="flex flex-col sm:flex-row lg:flex-row xl:flex-row hover:shadow-xl 2xl:flex-row border-2 rounded-md w-5/6 m-4 shadow-lg" href={`/admin_dashboard/companies/${encodeURIComponent(company.org_number)}`}>
+        <Link className="flex flex-col sm:flex-row lg:flex-row xl:flex-row hover:shadow-xl 2xl:flex-row border-2 rounded-md w-5/6 m-4 shadow-lg bg-white" href={`/admin_dashboard/companies/${encodeURIComponent(company.org_number)}`}>
 
             <h1 className="font-semibold w-1/5 text-3xl md:m-8 lg:text-3xl m-4 ">{company.company_name}</h1>
 

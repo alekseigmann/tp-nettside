@@ -39,7 +39,7 @@ const CompanyFilter = ({companies, tpmembers, contacts}: companylistitemprops) =
                 Bedrifter
             </h1>
         
-            <div className="flex flex-col md:flex-row space-y-4 w-2/3 justify-between items-center border-4 rounded-lg px-8 pb-4 md:space-x-8">
+            <div className="flex flex-col md:flex-row space-y-4 w-2/3 justify-between items-center border-4 rounded-lg px-8 pb-4 md:space-x-8 bg-white">
                 <Input 
                     className="w-full md:w-1/3 mt-4" 
                     placeholder="Søk bedrift..."

@@ -170,7 +170,7 @@ const Companycard = ({company, contacts, tpmembers, comments, user}: companycard
     return (
         <div className="flex flex-col ">
             {/* Card for the company displaying the logo */}
-            <div className="flex flex-col border rounded-xl space-y-4 w-full sm:w-1/2 md:w-1/2 lg:w-1/3 p-4 shadow-lg">
+            <div className="flex flex-col border rounded-xl space-y-4 w-full sm:w-1/2 md:w-1/2 lg:w-1/3 p-4 shadow-lg bg-white">
                 <img className="" src={company.logo_url} alt={`${company.name} Logo`} width={200} height={200} />
                 <div className="flex flex-row space-x-2">
                     <p className="font-semibold">Bedriftsnavn:</p>
@@ -266,14 +266,14 @@ const Companycard = ({company, contacts, tpmembers, comments, user}: companycard
             {/* Company information and contactpersons */}
             <div className="flex flex-col md:flex-row w-full h-4/3 p-2 space-x-4 mt-8">
 
-                <div className="flex flex-col w-full md:w-1/2 space-y-8 bg-white">
+                <div className="flex flex-col w-full md:w-1/2 space-y-8">
 
                     <h1 className="text-2xl font-semibold">Bedriftsinfo</h1>
 
                     <div className="flex flex-row items-center space-x-4">
                         <p className="w-1/4">Sist kontaktet:</p>
                         {/* Må endre verdi her til sist kontaktet, usikker på om det blir dato eller bare tekst.  */}
-                        <Input value={company.key_account} disabled={!edit} className={`w-2/3 cursor-text ${!edit ? "border-none shadow-none" : ""}`}></Input> 
+                        <Input value={company.key_account} disabled={!edit} className={`w-2/3 cursor-text bg-tpBg ${!edit ? "border-none shadow-none" : ""}`}></Input> 
                     </div>
 
                     <div className="flex flex-row items-center space-x-4">
@@ -302,14 +302,14 @@ const Companycard = ({company, contacts, tpmembers, comments, user}: companycard
 
                 {/* Contact information on the company */}
                 {current_contact.length == 0 ? (
-                    <div className="flex flex-col w-full mt-10 md:w-1/2 md:mt-0 bg-white md:ml-4">
+                    <div className="flex flex-col w-full mt-10 md:w-1/2 md:mt-0 md:ml-4">
                         <div className="flex flex-row items-center space-x-8">
                             <h1 className="text-2xl font-semibold">Kontaktperson</h1>
                         </div>
                         <p className="pl-4 pt-8">Ingen kontaktperson</p>
                     </div>
                 ) : (
-                    <div className="flex flex-col w-full mt-10 md:mt-0 md:w-1/2 bg-white md:ml-4">
+                    <div className="flex flex-col w-full mt-10 md:mt-0 md:w-1/2 md:ml-4">
 
                         <div className="flex flex-row items-center space-x-8">
                             <h1 className="text-2xl font-semibold">Kontaktperson</h1>
@@ -318,7 +318,7 @@ const Companycard = ({company, contacts, tpmembers, comments, user}: companycard
 
 
                         <div className="flex flex-row items-center space-x-4 mt-8">
-                            <p className="w-1/4 bg-white">Navn:</p>
+                            <p className="w-1/4">Navn:</p>
                             <p className="font-semibold">{current_contact[0].name}</p>                    
                         </div>
 
