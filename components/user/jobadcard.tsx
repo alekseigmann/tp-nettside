@@ -61,7 +61,7 @@ const Jobadcard = ({jobad, company}: jobadcardprops) => {
                 <Separator className="my-4"></Separator>
 
                 <h1 className="font-semibold text-lg mb-4">Om bedriften:</h1>
-                <p>{jobad.description}</p>  
+                <p>{company.description}</p>  
 
             </div>
 
