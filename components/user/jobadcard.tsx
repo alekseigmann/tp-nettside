@@ -26,13 +26,15 @@ const Jobadcard = ({jobad, company}: jobadcardprops) => {
 
             </div>
 
-            <div className="flex flex-col relative w-1/4 bg-white rounded-lg shadow-md p-4 mr-10">
+            <div className="flex flex-col relative w-1/4 max-h-fit bg-white rounded-lg shadow-md p-4 mr-10 space-y-6">
                 <div className="flex flex-col justify-between px-8">
-                    <div className="flex flex-row items-center space-x-2">
+                    {/* <div className="flex flex-row items-center space-x-2">
                         <p>Stilling hos:</p>
                         <h1 className="text-lg font-semibold">{company.company_name}</h1>
+                    </div> */}
+                    <div className="flex w-full justify-center">
+                        <img className="w-28 h-28 my-4" src={company.logo_url} alt="" />
                     </div>
-                    <img className="w-28 h-28" src={company.logo_url} alt="" />
                 </div>
                 
                 <Separator></Separator>
@@ -64,7 +66,8 @@ const Jobadcard = ({jobad, company}: jobadcardprops) => {
                     <p className={`flex rounded-full w-6 h-6 items-center justify-center ${jobad.year_level.includes(5) ? 'bg-tpPink' : 'bg-slate-300'}`}>5</p>
                 </div>
                     
-                <Button className="absolute bottom-4 right-4">Søk her!</Button>
+                <Separator></Separator>
+                <Button>Søk her!</Button>
             </div>
 
 
