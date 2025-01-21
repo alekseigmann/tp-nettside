@@ -12,6 +12,7 @@ import {
   } from "@/components/ui/select"
 import { Checkbox } from "../ui/checkbox"
 import { Button } from "../ui/button"
+import Link from "next/link"
 
 type jobadsdisplayprops = {
     jobads: Jobad[]
@@ -110,7 +111,7 @@ const Jobadsdisplay = ({jobads, companies}: jobadsdisplayprops) => {
 
                     <div className="flex flex-col items-center">
                         <h1 className="text-lg font-semibold mb-2">Årstrinn</h1>
-                        <div className="flex flex-row sm:flex-col 2xl:flex-row text-lg 2xl:space-x-2">
+                        <div className="flex flex-row sm:flex-col xl:flex-row text-lg xl:space-x-2">
 
                             <div className="flex flex-row items-start space-x-2">
                                 <div className="flex flex-row items-center justify-center space-x-2">
@@ -158,7 +159,7 @@ const Jobadsdisplay = ({jobads, companies}: jobadsdisplayprops) => {
                     <Button onClick={resetFilters} className="hover:bg-tpPink font-semibold">Nullstill filtre</Button>
                 </div>
 
-                <div className="flex flex-col w-4/5 mx-8 space-y-4">
+                <div className="flex flex-col w-4/5 mx-8 space-y-8">
                     {displayedjobads.map(jobad => {
                         const formattedDeadline = new Date(jobad.deadline)
                             .toLocaleDateString("no-NO", {
@@ -168,7 +169,7 @@ const Jobadsdisplay = ({jobads, companies}: jobadsdisplayprops) => {
                             });
                         const companyurl = companies.find(company => company.org_number === jobad.company)?.logo_url;
                         return (
-                            <div className="flex flex-row w-full border border-tpBlue mt-8 sm:mt-0 rounded-lg md:h-40 sm:h-44 h-52 py-2 px-4 bg-white shadow-md" key={jobad.id}>
+                            <Link className="flex flex-row w-full border border-tpBlue mt-8 sm:mt-0 rounded-lg md:h-40 sm:h-44 h-52 py-2 px-4 bg-white shadow-md hover:shadow-xl" key={jobad.id} href={`/jobads/${jobad.id}`}>
                                 <div className="flex flex-col justify-center w-2/5 lg:w-1/5 p-4 bg-white">
                                     <img src={companyurl} className="lg:w-32 w-20" alt="" />
                                 </div>
@@ -181,7 +182,7 @@ const Jobadsdisplay = ({jobads, companies}: jobadsdisplayprops) => {
                                         <p>Søknadsfrist: {formattedDeadline}</p>
                                     </div>
                                 </div>
-                            </div>
+                            </Link>
                         );
                     })}
                 </div>
