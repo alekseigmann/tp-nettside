@@ -26,7 +26,12 @@ const Jobadcard = ({jobad, company}: jobadcardprops) => {
                 <h2 className="text-xl font-semibold mt-4">{jobad.header}</h2>
                 <div className="flex flex-row space-x-2 my-2 mt-4">
                     <p className="font-semibold">Frist:</p>     
-                    <p>{jobad.deadline}</p>
+                    <p>{new Date(jobad.deadline)
+                            .toLocaleDateString("no-NO", {
+                                day: "2-digit",
+                                month: "2-digit",
+                                year: "numeric",
+                            })}</p>
                 </div>
                 <div className="flex flex-row space-x-2 my-2">
                     <p className="font-semibold">Stillingstype:</p>     
