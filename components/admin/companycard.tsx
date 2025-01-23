@@ -28,6 +28,7 @@ import { createClient } from "@/utils/supabase/client";
 import { User } from "@supabase/supabase-js";
 import ArrowRightIcon from '@mui/icons-material/ArrowRight';
 import { Dialog, DialogTrigger, DialogContent, DialogTitle, DialogDescription } from "@radix-ui/react-dialog";
+import Link from "next/link";
 
 
 type companycardprops = {
@@ -186,7 +187,10 @@ const Companycard = ({company, contacts, tpmembers, comments, user}: companycard
             <div className="flex flex-col rounded-2xl space-y-4 mt-8 px-8 py-4 md:flex-row md:space-y-0 md:space-x-8 w-full lg:w-4/5 xl:w-2/3">
                 
                 <Button className={edit ? "" : "bg-tpPink"} onClick={handleCompanyEdit}>{edit ? "Ferdig" : "Endre bedrift"}</Button>
-                <Button className="">Legg ut annonse</Button>
+
+                <Link href={`/admin_dashboard/newjobad/${company.org_number}`}>
+                    <Button className="bg-tpPink">Legg ut annonse</Button>
+                </Link>
                 
                 
                 {/* Deletion of company Dialog */}
