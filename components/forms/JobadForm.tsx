@@ -18,6 +18,7 @@ import { createClient } from "@/utils/supabase/client"
 import { Company } from "@/app/global"
 import { DatePicker } from "../ui/datepicker"
 import { Checkbox } from "../ui/checkbox"
+import RichTextEditor from "../texteditor"
 
 const formSchema = z.object({
     header: z
@@ -83,7 +84,7 @@ export function JobadForm({ company }: JobadFormProps) {
           name="header"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Header</FormLabel>
+              <FormLabel className="font-semibold text-md">Header</FormLabel>
               <FormControl>
                 <Input placeholder="Job Header" {...field} />
               </FormControl>
@@ -96,9 +97,12 @@ export function JobadForm({ company }: JobadFormProps) {
           name="description"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Description</FormLabel>
+              <FormLabel className="font-semibold text-md">Beskrivelse</FormLabel>
               <FormControl>
-                <Input placeholder="description" {...field} />
+                <RichTextEditor
+                  value={field.value || ""}
+                  onChange={field.onChange} // Update form state when editor content changes
+                />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -108,8 +112,8 @@ export function JobadForm({ company }: JobadFormProps) {
           control={form.control}
           name="deadline"
           render={({ field }) => (
-            <FormItem className="flex flex-row">
-              <FormLabel>Deadline</FormLabel>
+            <FormItem className="flex flex-col">
+              <FormLabel className="font-semibold text-md">Søknadsfrist</FormLabel>
               <FormControl>
                 <Controller
                   control={form.control}
@@ -128,7 +132,7 @@ export function JobadForm({ company }: JobadFormProps) {
           name="location"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Location</FormLabel>
+              <FormLabel className="font-semibold text-md">Sted</FormLabel>
               <FormControl>
                 <Input placeholder="Job Location" {...field} />
               </FormControl>
@@ -141,7 +145,7 @@ export function JobadForm({ company }: JobadFormProps) {
           name="position"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Position</FormLabel>
+              <FormLabel className="font-semibold text-md">Stilling</FormLabel>
               <FormControl>
                 <Input placeholder="Job Position" {...field} />
               </FormControl>
@@ -154,7 +158,7 @@ export function JobadForm({ company }: JobadFormProps) {
           name="industry"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Industry (comma-separated)</FormLabel>
+              <FormLabel className="font-semibold text-md">Industri (comma-separated)</FormLabel>
               <FormControl>
                 <Input
                   placeholder="e.g., IT, Finance"
@@ -173,7 +177,7 @@ export function JobadForm({ company }: JobadFormProps) {
           name="contact_info"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Contact Info</FormLabel>
+              <FormLabel className="font-semibold text-md">Kontakt informasjon</FormLabel>
               <FormControl>
                 <Input placeholder="Contact Email or Phone" {...field} />
               </FormControl>
@@ -181,36 +185,36 @@ export function JobadForm({ company }: JobadFormProps) {
             </FormItem>
           )}
         />
-<FormField
-  control={form.control}
-  name="year_level"
-  render={({ field }) => (
-    <FormItem className="flex flex-col ">
-      <FormLabel>Årstrinn</FormLabel>
-      <FormControl>
-        <div className="flex flex-row space-x-4">
-          {[1, 2, 3, 4, 5].map((level) => (
-            <div key={level} className="flex flex-row items-center space-x-1">
-              <Checkbox
-                className="rounded-full w-4 h-4"
-                value={level}
-                checked={field.value.includes(level)}
-                onCheckedChange={(checked) => {
-                  const newValues = checked
-                    ? [...field.value, level]
-                    : field.value.filter((item) => item !== level);
-                  field.onChange(newValues);
-                }}
-              />
-              <p>{level}</p>
-            </div>
-          ))}
-        </div>
-      </FormControl>
-      <FormMessage />
-    </FormItem>
-  )}
-/>
+        <FormField
+          control={form.control}
+          name="year_level"
+          render={({ field }) => (
+            <FormItem className="flex flex-col ">
+              <FormLabel className="font-semibold text-md">Årstrinn</FormLabel>
+              <FormControl>
+                <div className="flex flex-row space-x-4">
+                  {[1, 2, 3, 4, 5].map((level) => (
+                    <div key={level} className="flex flex-row items-center space-x-1">
+                      <Checkbox
+                        className="rounded-full w-4 h-4"
+                        value={level}
+                        checked={field.value.includes(level)}
+                        onCheckedChange={(checked) => {
+                          const newValues = checked
+                            ? [...field.value, level]
+                            : field.value.filter((item) => item !== level);
+                          field.onChange(newValues);
+                        }}
+                      />
+                      <p>{level}</p>
+                    </div>
+                  ))}
+                </div>
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
         <Button type="submit">Submit</Button>
       </form>
     </Form>
