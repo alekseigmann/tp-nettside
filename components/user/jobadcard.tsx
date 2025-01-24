@@ -2,6 +2,7 @@ import { Company, Jobad } from "@/app/global"
 import { Separator } from "../ui/separator"
 import { Button } from "../ui/button"
 import { Input } from "../ui/input"
+import Link from "next/link"
 
 
 type jobadcardprops = {
@@ -67,7 +68,9 @@ const Jobadcard = ({jobad, company}: jobadcardprops) => {
                 </div>
                     
                 <Separator></Separator>
-                <Button>Søk her!</Button>
+                <Link className="flex w-full items-center" href={jobad.search_url}>
+                    <Button className="w-full">Søk her!</Button>
+                </Link>
             </div>
 
 
