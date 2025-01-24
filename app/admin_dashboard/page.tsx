@@ -11,8 +11,8 @@ export default function InnerRoot() {
   return (
   <div className="flex flex-col items-center space-y-4 min-h-screen">
     <p className="text-3xl mt-10">Admin page</p>
-    <div className="flex flex-row p-10 rounded-lg bg-white shadow-md w-2/3">
-      <Button>Ny stillingsannonse</Button>
+    <div className="flex flex-row justify-center p-10 rounded-lg text-tpGreen bg-white shadow-md w-2/3">
+      Her kommer admin dashboard
     </div>
   </div>
   );
