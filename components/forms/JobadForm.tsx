@@ -1,7 +1,7 @@
 "use client"
 
 import { zodResolver } from "@hookform/resolvers/zod"
-import { useForm } from "react-hook-form"
+import { Controller, useForm } from "react-hook-form"
 import { z } from "zod"
 
 import { Button } from "@/components/ui/button"
@@ -15,19 +15,24 @@ import {
 } from "@/components/ui/form"
 import { Input } from "@/components/ui/input"
 import { createClient } from "@/utils/supabase/client"
-import { Company, CompanyContact } from "@/app/global"
+import { Company } from "@/app/global"
+import { DatePicker } from "../ui/datepicker"
+import { Checkbox } from "../ui/checkbox"
 
 const formSchema = z.object({
     header: z
+        .string(),
+
+    description: z 
+        .string(),
+
+    position: z
         .string(),
     
     deadline: z
         .date(),
     
     location: z
-        .string(),
-
-    position: z
         .string(),
 
     industry: z
@@ -53,6 +58,7 @@ export function JobadForm({ company }: JobadFormProps) {
     resolver: zodResolver(formSchema),
     defaultValues: {
         header: "",
+        description: "",
         deadline: new Date(),
         location: "",
         position: "",
@@ -63,16 +69,15 @@ export function JobadForm({ company }: JobadFormProps) {
     },
   })
 
-  async function onSubmit(values: z.infer<typeof formSchema>) {
-
-    //onSuccess();
+  async function onSubmit(values: any) {
+    console.log("Form Submitted", values)
     form.reset()
-    
   }
+
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
+      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8 w-1/2">
         <FormField
           control={form.control}
           name="header"
@@ -88,12 +93,31 @@ export function JobadForm({ company }: JobadFormProps) {
         />
         <FormField
           control={form.control}
-          name="deadline"
+          name="description"
           render={({ field }) => (
             <FormItem>
+              <FormLabel>Description</FormLabel>
+              <FormControl>
+                <Input placeholder="description" {...field} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormField
+          control={form.control}
+          name="deadline"
+          render={({ field }) => (
+            <FormItem className="flex flex-row">
               <FormLabel>Deadline</FormLabel>
               <FormControl>
-                <Input type="date" {...field} />
+                <Controller
+                  control={form.control}
+                  name="deadline"
+                  render={({ field }) => (
+                    <DatePicker value={field.value} onChange={field.onChange} />
+                  )}
+                />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -157,27 +181,36 @@ export function JobadForm({ company }: JobadFormProps) {
             </FormItem>
           )}
         />
-        <FormField
-          control={form.control}
-          name="year_level"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Year Level (comma-separated)</FormLabel>
-              <FormControl>
-                <Input
-                  placeholder="e.g., 1, 2, 3"
-                  {...field}
-                  onChange={(e) =>
-                    field.onChange(
-                      e.target.value.split(",").map((n) => parseInt(n.trim(), 10))
-                    )
-                  }
-                />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
+<FormField
+  control={form.control}
+  name="year_level"
+  render={({ field }) => (
+    <FormItem className="flex flex-col ">
+      <FormLabel>Årstrinn</FormLabel>
+      <FormControl>
+        <div className="flex flex-row space-x-4">
+          {[1, 2, 3, 4, 5].map((level) => (
+            <div key={level} className="flex flex-row items-center space-x-1">
+              <Checkbox
+                className="rounded-full w-4 h-4"
+                value={level}
+                checked={field.value.includes(level)}
+                onCheckedChange={(checked) => {
+                  const newValues = checked
+                    ? [...field.value, level]
+                    : field.value.filter((item) => item !== level);
+                  field.onChange(newValues);
+                }}
+              />
+              <p>{level}</p>
+            </div>
+          ))}
+        </div>
+      </FormControl>
+      <FormMessage />
+    </FormItem>
+  )}
+/>
         <Button type="submit">Submit</Button>
       </form>
     </Form>
