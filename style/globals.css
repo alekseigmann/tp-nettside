@@ -3,11 +3,11 @@
 @tailwind utilities;
 
 :root {
-  --tpBlue: #0F2535;
-  --tpPink: #EB675D;
-  --tpBeige:#F1E9E3;
+  --tpBlue: #0f2535;
+  --tpPink: #eb675d;
+  --tpBeige: #f1e9e3;
   --tpGreen: #839964;
-  --tpBg: #F0F1F5
+  --tpBg: #f0f1f5;
 }
 
 body {
@@ -19,7 +19,6 @@ body {
     text-wrap: balance;
   }
 }
-
 
 @layer base {
   :root {

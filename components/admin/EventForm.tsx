@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect } from "react";
 
 interface EventFormProps {
   onSubmit?: (eventData: any) => void;
@@ -10,7 +10,7 @@ interface EventFormProps {
   loading: boolean;
   error: string;
   success: string;
-  initialEventData?: any;  
+  initialEventData?: any;
   readOnly?: boolean;
 }
 
@@ -24,17 +24,17 @@ const EventForm: React.FC<EventFormProps> = ({
   loading,
   error,
   success,
-  initialEventData, 
+  initialEventData,
   readOnly = false, // Default to false
 }) => {
-  const [companyInput, setCompanyInput] = useState('');
-  const [title, setTitle] = useState('');
-  const [date, setDate] = useState('');
-  const [place, setPlace] = useState('');
-  const [restaurant, setRestaurant] = useState('');
-  const [students, setStudents] = useState('');
-  const [responsible, setResponsible] = useState('');
-  const [description, setDescription] = useState('');
+  const [companyInput, setCompanyInput] = useState("");
+  const [title, setTitle] = useState("");
+  const [date, setDate] = useState("");
+  const [place, setPlace] = useState("");
+  const [restaurant, setRestaurant] = useState("");
+  const [students, setStudents] = useState("");
+  const [responsible, setResponsible] = useState("");
+  const [description, setDescription] = useState("");
   const [isDropdownVisible, setIsDropdownVisible] = useState(false);
 
   useEffect(() => {
@@ -42,8 +42,8 @@ const EventForm: React.FC<EventFormProps> = ({
       setCompanyInput(initialEventData.company);
       setTitle(initialEventData.title);
 
-      const storedDate = new Date(initialEventData.date); 
-      const formattedDate = storedDate.toISOString().slice(0, 16); 
+      const storedDate = new Date(initialEventData.date);
+      const formattedDate = storedDate.toISOString().slice(0, 16);
       setDate(formattedDate);
       setPlace(initialEventData.place);
       setRestaurant(initialEventData.restaurant);
@@ -54,7 +54,7 @@ const EventForm: React.FC<EventFormProps> = ({
   }, [initialEventData]);
 
   const handleCompanyClick = (selectedCompany: string) => {
-    setCompany(selectedCompany); 
+    setCompany(selectedCompany);
     setCompanyInput(selectedCompany);
     setIsDropdownVisible(false);
   };
@@ -77,8 +77,10 @@ const EventForm: React.FC<EventFormProps> = ({
   };
 
   return (
-    <form className="bg-white shadow-md w-full rounded px-8 pt-6 pb-8 mb-4" onSubmit={handleSubmit}>
-
+    <form
+      className="bg-white shadow-md w-full rounded px-8 pt-6 pb-8 mb-4"
+      onSubmit={handleSubmit}
+    >
       {/* Bedrift (Company) */}
       <div className="mb-4">
         <label className="text-gray-700 text-sm font-bold mb-2">Bedrift</label>
@@ -112,7 +114,9 @@ const EventForm: React.FC<EventFormProps> = ({
 
       {/* Tittel */}
       <div className="mb-4">
-        <label className="block text-gray-700 text-sm font-bold mb-2">Tittel</label>
+        <label className="block text-gray-700 text-sm font-bold mb-2">
+          Tittel
+        </label>
         <input
           type="text"
           value={title}
@@ -126,7 +130,9 @@ const EventForm: React.FC<EventFormProps> = ({
 
       {/* Dato */}
       <div className="mb-4">
-        <label className="block text-gray-700 text-sm font-bold mb-2">Dato</label>
+        <label className="block text-gray-700 text-sm font-bold mb-2">
+          Dato
+        </label>
         <input
           type="datetime-local"
           value={date}
@@ -139,7 +145,9 @@ const EventForm: React.FC<EventFormProps> = ({
 
       {/* Sted */}
       <div className="mb-4">
-        <label className="block text-gray-700 text-sm font-bold mb-2">Sted</label>
+        <label className="block text-gray-700 text-sm font-bold mb-2">
+          Sted
+        </label>
         <input
           type="text"
           value={place}
@@ -153,7 +161,9 @@ const EventForm: React.FC<EventFormProps> = ({
 
       {/* Spisested */}
       <div className="mb-4">
-        <label className="block text-gray-700 text-sm font-bold mb-2">Spisested</label>
+        <label className="block text-gray-700 text-sm font-bold mb-2">
+          Spisested
+        </label>
         <input
           type="text"
           value={restaurant}
@@ -167,7 +177,9 @@ const EventForm: React.FC<EventFormProps> = ({
 
       {/* Antall plasser */}
       <div className="mb-4">
-        <label className="block text-gray-700 text-sm font-bold mb-2">Antall plasser</label>
+        <label className="block text-gray-700 text-sm font-bold mb-2">
+          Antall plasser
+        </label>
         <input
           type="number"
           value={students}
@@ -181,7 +193,9 @@ const EventForm: React.FC<EventFormProps> = ({
 
       {/* Ansvarlig */}
       <div className="mb-4">
-        <label className="block text-gray-700 text-sm font-bold mb-2">Ansvarlig</label>
+        <label className="block text-gray-700 text-sm font-bold mb-2">
+          Ansvarlig
+        </label>
         <input
           type="text"
           value={responsible}
@@ -195,7 +209,9 @@ const EventForm: React.FC<EventFormProps> = ({
 
       {/* Beskrivelse */}
       <div className="mb-4">
-        <label className=" text-gray-700 text-sm font-bold mb-2">Beskrivelse</label>
+        <label className=" text-gray-700 text-sm font-bold mb-2">
+          Beskrivelse
+        </label>
         <textarea
           value={description}
           onChange={(e) => !readOnly && setDescription(e.target.value)}
@@ -208,17 +224,17 @@ const EventForm: React.FC<EventFormProps> = ({
 
       {/* Submit button */}
       <div className="flex items-center justify-between">
-      {!readOnly && (
-        <button
-          type="submit"
-          disabled={loading}
-          className={`bg-red-500 hover:bg-red-700 text-white font-bold py-2 px-4 rounded ${
-            loading ? 'opacity-50 cursor-not-allowed' : ''
-          }`}
-        >
-          {loading ? 'Lagrer...' : initialEventData ? 'Oppdater' : 'Opprett'}
-        </button>
-      )}
+        {!readOnly && (
+          <button
+            type="submit"
+            disabled={loading}
+            className={`bg-red-500 hover:bg-red-700 text-white font-bold py-2 px-4 rounded ${
+              loading ? "opacity-50 cursor-not-allowed" : ""
+            }`}
+          >
+            {loading ? "Lagrer..." : initialEventData ? "Oppdater" : "Opprett"}
+          </button>
+        )}
       </div>
 
       {/* Error/Success messages */}

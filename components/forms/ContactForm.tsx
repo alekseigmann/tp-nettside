@@ -1,10 +1,10 @@
-"use client"
+"use client";
 
-import { zodResolver } from "@hookform/resolvers/zod"
-import { useForm } from "react-hook-form"
-import { z } from "zod"
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
 
-import { Button } from "@/components/ui/button"
+import { Button } from "@/components/ui/button";
 import {
   Form,
   FormControl,
@@ -12,34 +12,32 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-} from "@/components/ui/form"
-import { Input } from "@/components/ui/input"
-import { createClient } from "@/utils/supabase/client"
-import { CompanyContact } from "@/app/global"
+} from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import { createClient } from "@/utils/supabase/client";
+import { CompanyContact } from "@/app/global";
 
 const formSchema = z.object({
-    name: z
+  name: z
     .string()
     .regex(/^[A-Za-z\s]+$/, { message: "Navn kan bare inneholde bokstaver" }),
-    
-    email: z
-    .string()
-    .email({ message: "Uglyldig email addresse" }),
-    
-    phone: z
+
+  email: z.string().email({ message: "Uglyldig email addresse" }),
+
+  phone: z
     .string()
     .length(8, { message: "Telefonnummer må ha lengde 8" })
     .regex(/^[0-9]+$/, { message: "Telefonnummer kan bare inneholde tall" }),
-})
+});
 
 interface ContactFormProps {
   companyId: number;
   onSuccess: (newContact: CompanyContact) => void;
-  // onError?: (error: Error) => void; 
+  // onError?: (error: Error) => void;
 }
 
-export function ContactForm({companyId, onSuccess}: ContactFormProps) {
-  const supabase = createClient()
+export function ContactForm({ companyId, onSuccess }: ContactFormProps) {
+  const supabase = createClient();
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -47,48 +45,45 @@ export function ContactForm({companyId, onSuccess}: ContactFormProps) {
       name: "",
       email: "",
       phone: "",
-
     },
-  })
+  });
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
-
     const newContact: CompanyContact = {
-      name: values.name,                                 
+      name: values.name,
       email: values.email,
       phone: values.phone,
       company: companyId,
       iscurrent: true,
-      created_at: new Date().toISOString(),                    
-  };
+      created_at: new Date().toISOString(),
+    };
 
-    const {data: current, error: currenterror} = await supabase
+    const { data: current, error: currenterror } = await supabase
       .from("company_contact_person")
       .select("*")
       .eq("company", companyId)
-      .eq("iscurrent", true)
+      .eq("iscurrent", true);
 
-    if(current && current.length != 0) {
-      const { error: inserterror} = await supabase
-      .from("company_contact_person")
-      .update({ iscurrent: false })
-      .eq("id", current[0].id)
+    if (current && current.length != 0) {
+      const { error: inserterror } = await supabase
+        .from("company_contact_person")
+        .update({ iscurrent: false })
+        .eq("id", current[0].id);
     }
-    
+
     const { error } = await supabase
       .from("company_contact_person")
-      .insert(newContact)
+      .insert(newContact);
 
     if (error) {
-      console.error('Error inserting contact:', error.message);
+      console.error("Error inserting contact:", error.message);
       return;
     }
 
-    console.log("New contact successfully put into database")
+    console.log("New contact successfully put into database");
 
     onSuccess(newContact);
-    form.reset()
-    
+    form.reset();
   }
 
   return (
@@ -136,5 +131,5 @@ export function ContactForm({companyId, onSuccess}: ContactFormProps) {
         <Button type="submit">Legg til</Button>
       </form>
     </Form>
-  )
+  );
 }

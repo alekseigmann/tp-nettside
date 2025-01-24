@@ -1,76 +1,77 @@
-'use client'
+"use client";
 
-import React, { useEffect, useState } from 'react';
-import { useParams } from 'next/navigation'; 
-import EventForm from '@/components/admin/EventForm';
-import InvitedStudyFilter from '@/components/admin/invited_study_filter';
-import { createClient } from '@/utils/supabase/client'; 
-import { useRouter } from 'next/navigation'; 
-
+import React, { useEffect, useState } from "react";
+import { useParams } from "next/navigation";
+import EventForm from "@/components/admin/EventForm";
+import InvitedStudyFilter from "@/components/admin/invited_study_filter";
+import { createClient } from "@/utils/supabase/client";
+import { useRouter } from "next/navigation";
 
 const supabase = createClient();
 
 const EditEvent: React.FC = () => {
-  const { eventID } = useParams();  
-  const [eventData, setEventData] = useState<any>(null);  
+  const { eventID } = useParams();
+  const [eventData, setEventData] = useState<any>(null);
   const [loading, setLoading] = useState(false);
-  const [companies, setCompanies] = useState<string[]>([]); 
-  const [filteredCompanies, setFilteredCompanies] = useState<string[]>([]); 
-  const [error, setError] = useState('');
-  const [success, setSuccess] = useState('');
+  const [companies, setCompanies] = useState<string[]>([]);
+  const [filteredCompanies, setFilteredCompanies] = useState<string[]>([]);
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
 
-  const deleteEvent = async (eventId: string, setError: (msg: string) => void): Promise<boolean> => {
+  const deleteEvent = async (
+    eventId: string,
+    setError: (msg: string) => void,
+  ): Promise<boolean> => {
     if (!eventId) {
       setError("No event ID provided for deletion.");
       return false;
     }
-  
+
     try {
       const { error } = await supabase
-        .from('events')
+        .from("events")
         .delete()
-        .eq('id', eventId);
-  
+        .eq("id", eventId);
+
       if (error) {
         setError(error.message);
         return false;
       }
-  
+
       return true;
     } catch (err) {
       setError("Unexpected error occurred.");
       return false;
     }
   };
-  
-  
+
   useEffect(() => {
     const fetchEventData = async () => {
       setLoading(true);
       const { data, error } = await supabase
-        .from('events')
-        .select('*')
-        .eq('id', eventID)
+        .from("events")
+        .select("*")
+        .eq("id", eventID)
         .single();
       setLoading(false);
 
       if (error) {
-        setError('Failed to fetch event data');
+        setError("Failed to fetch event data");
         console.error(error);
       } else {
-        setEventData(data);  
+        setEventData(data);
       }
     };
 
     const fetchCompanies = async () => {
-      const { data, error } = await supabase
-        .from('companies')
-        .select('*');
+      const { data, error } = await supabase.from("companies").select("*");
 
       if (error) {
-        console.error('Error fetching companies:', error);
+        console.error("Error fetching companies:", error);
       } else {
-        const companyNames = data.map((company: { company_name: string }) => company.company_name);
+        const companyNames = data.map(
+          (company: { company_name: string }) => company.company_name,
+        );
         setCompanies(companyNames);
         setFilteredCompanies(companyNames);
       }
@@ -78,22 +79,22 @@ const EditEvent: React.FC = () => {
 
     fetchEventData();
     fetchCompanies();
-  }, [eventID]); 
+  }, [eventID]);
 
   const handleSubmit = async (updatedEventData: any) => {
     setLoading(true);
     const { error } = await supabase
-      .from('events')
+      .from("events")
       .update(updatedEventData)
-      .eq('id', eventID);  
+      .eq("id", eventID);
 
     setLoading(false);
 
     if (error) {
-      setError('Kunne ikke oppdatere');
+      setError("Kunne ikke oppdatere");
       console.error(error);
     } else {
-      setSuccess('Arrangementet ble oppdatert!')
+      setSuccess("Arrangementet ble oppdatert!");
     }
   };
 
@@ -104,7 +105,7 @@ const EditEvent: React.FC = () => {
         <div className="w-1/2">
           <EventForm
             onSubmit={handleSubmit}
-            initialEventData={eventData} 
+            initialEventData={eventData}
             companies={companies}
             handleCompanySearch={() => {}}
             filteredCompanies={filteredCompanies}
@@ -112,13 +113,12 @@ const EditEvent: React.FC = () => {
             setCompany={() => {}}
             loading={loading}
             error={error}
-            success={success} 
+            success={success}
           />
         </div>
-        
+
         <div className="w-1/2">
-        
-          <InvitedStudyFilter/>
+          <InvitedStudyFilter />
         </div>
       </div>
     </div>
