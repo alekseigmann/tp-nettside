@@ -229,6 +229,7 @@ export type Database = {
           industry: string[] | null
           location: string | null
           position: string | null
+          search_url: string | null
           year_level: number[] | null
         }
         Insert: {
@@ -242,6 +243,7 @@ export type Database = {
           industry?: string[] | null
           location?: string | null
           position?: string | null
+          search_url?: string | null
           year_level?: number[] | null
         }
         Update: {
@@ -255,6 +257,7 @@ export type Database = {
           industry?: string[] | null
           location?: string | null
           position?: string | null
+          search_url?: string | null
           year_level?: number[] | null
         }
         Relationships: [

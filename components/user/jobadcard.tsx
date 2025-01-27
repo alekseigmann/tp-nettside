@@ -17,8 +17,9 @@ const Jobadcard = ({jobad, company}: jobadcardprops) => {
             <div className="flex flex-col relative w-1/2 p-4 mt-4 ml-10">
                 <h2 className="text-xl font-semibold">{jobad.header}</h2>
                 <Separator className="mb-4 w-8"></Separator>
-                <h1 className="font-semibold text-lg mb-4">Om stillingen:</h1>
-                <p>{jobad.description}</p>  
+                <div
+                    dangerouslySetInnerHTML={{ __html: jobad.description }}
+                ></div>  
 
                 <Separator className="my-4"></Separator>
 

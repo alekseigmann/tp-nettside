@@ -15,35 +15,46 @@ import {
 } from "@/components/ui/form"
 import { Input } from "@/components/ui/input"
 import { createClient } from "@/utils/supabase/client"
-import { Company } from "@/app/global"
+import { Company, Jobad } from "@/app/global"
 import { DatePicker } from "../ui/datepicker"
 import { Checkbox } from "../ui/checkbox"
 import RichTextEditor from "../texteditor"
 
 const formSchema = z.object({
     header: z
-        .string(),
+        .string()
+        .nonempty("Header er påkrevd"),
 
     description: z 
-        .string(),
+        .string()
+        .nonempty("Beskrivelse er påkrevd"),
 
     position: z
-        .string(),
+        .string()
+        .nonempty("Posisjon er påkrevd"),
     
     deadline: z
         .date(),
     
     location: z
-        .string(),
+        .string()
+        .nonempty("Sted er påkrevd"),
 
     industry: z
-        .array(z.string()), 
+        .array(z.string())
+        .nonempty("Industri er påkrevd"), 
 
     contact_info: z
-        .string(),
+        .string()
+        .nonempty("Kontakt informasjon er påkrevd"),
 
     year_level: z
-        .array(z.number()), 
+        .array(z.number())
+        .nonempty("Årstrinn er påkrevd"),
+        
+    search_url: z
+        .string()
+        .nonempty("Link for å søke er påkrevd"),
 });
 
 interface JobadFormProps {
@@ -66,13 +77,42 @@ export function JobadForm({ company }: JobadFormProps) {
         industry: [],
         contact_info: "",
         year_level: [],
+        search_url: "",
 
     },
   })
 
   async function onSubmit(values: any) {
-    console.log("Form Submitted", values)
-    form.reset()
+
+    const newjobad : Jobad = {
+      company: company,
+      header: values.header,
+      description: values.description,
+      deadline: values.deadline,
+      location: values.location,
+      position: values.position,
+      industry: values.industry,
+      contact_info: values.contact_info,
+      year_level: values.year_level,
+    }
+
+    try {
+      const { data, error } = await supabase
+        .from("jobads")
+        .insert([newjobad])
+
+      if (error) {
+        console.error("Error inserting new jobad", error)
+        return
+      }
+      
+      console.log("New jobad inserted", data)
+      form.reset()
+    }
+
+    catch (error) {
+      console.error("Error inserting new jobad", error)
+    }
   }
 
 
@@ -210,6 +250,19 @@ export function JobadForm({ company }: JobadFormProps) {
                     </div>
                   ))}
                 </div>
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormField
+          control={form.control}
+          name="search_url"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel className="font-semibold text-md">Link for å søke</FormLabel>
+              <FormControl>
+                <Input placeholder="Contact Email or Phone" {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
