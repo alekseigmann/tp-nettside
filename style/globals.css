@@ -7,7 +7,7 @@
   --tpPink: #EB675D;
   --tpBeige:#F1E9E3;
   --tpGreen: #839964;
-  --tpBg: #F0F1F5
+  --tpBg: #F0F1F5;
 }
 
 body {
@@ -20,6 +20,20 @@ body {
   }
 }
 
+/* ✅ Quill Text Sizes */
+.ql-size-small { font-size: 12px !important; }
+.ql-size-large { font-size: 24px !important; font-weight: bold; }
+.ql-size-huge { font-size: 32px !important; font-weight: bold; }
+
+/* ✅ Quill List Fixes */
+.ql-editor ul, .ql-editor ol {
+  padding-left: 1.5rem;
+  list-style-position: inside;
+}
+
+.ql-editor li {
+  margin-bottom: 0.5rem;
+}
 
 @layer base {
   :root {
@@ -49,6 +63,7 @@ body {
     --chart-5: 27 87% 67%;
     --radius: 0.5rem;
   }
+
   .dark {
     --background: 0 0% 3.9%;
     --foreground: 0 0% 98%;
