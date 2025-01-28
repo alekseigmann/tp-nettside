@@ -2,6 +2,7 @@ import { Footer } from "@/components/Footer";
 import { createClient } from "@/utils/supabase/server";
 import { redirect } from 'next/navigation'
 import { Student } from "@/app/global"
+import 'quill/dist/quill.snow.css';
 
 
 export default async function Home() {

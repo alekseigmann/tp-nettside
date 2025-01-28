@@ -5,6 +5,7 @@ import { Input } from "../ui/input"
 import Link from "next/link"
 
 
+
 type jobadcardprops = {
     jobad: Jobad
     company: Company
@@ -17,9 +18,7 @@ const Jobadcard = ({jobad, company}: jobadcardprops) => {
             <div className="flex flex-col relative w-1/2 p-4 mt-4 ml-10">
                 <h2 className="text-xl font-semibold">{jobad.header}</h2>
                 <Separator className="mb-4 w-8"></Separator>
-                <div
-                    dangerouslySetInnerHTML={{ __html: jobad.description }}
-                ></div>  
+                <div className="prose max-w-none" dangerouslySetInnerHTML={{ __html: jobad.description }}></div>
 
                 <Separator className="my-4"></Separator>
 

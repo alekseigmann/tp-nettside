@@ -7,6 +7,7 @@ import Navbar from "@/components/Navbar";
 import { redirect } from "next/navigation";
 
 
+
 const geistSans = localFont({
   src: "../fonts/GeistVF.woff",
   variable: "--font-geist-sans",
