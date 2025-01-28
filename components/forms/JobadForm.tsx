@@ -94,6 +94,7 @@ export function JobadForm({ company }: JobadFormProps) {
       industry: values.industry,
       contact_info: values.contact_info,
       year_level: values.year_level,
+      search_url: values.search_url,
     }
 
     try {
@@ -262,7 +263,7 @@ export function JobadForm({ company }: JobadFormProps) {
             <FormItem>
               <FormLabel className="font-semibold text-md">Link for å søke</FormLabel>
               <FormControl>
-                <Input placeholder="Contact Email or Phone" {...field} />
+                <Input placeholder="Link for søknadsform" {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
