@@ -1,22 +1,22 @@
 export default function Om_Oss() {
     return (
-        <div className="bg-tpBlue text-white m-10 p-4">
+        <div className="text-tpBlue m-10 p-4">
             <h1 className="text-4xl mb-4">Om Teknologiporten</h1> 
             <div className="space-y-4">
                 <p>Teknologiporten er NTNUs største multidisiplinære bedriftskontakt. Organisasjonen har et mål om å skape interesser og muligheter i næringslivet for teknologistudenter ved NTNU. Dette gjøres ved å hvert semester avholde flere titalls arrangementer som studenter og bedrifter kan delta på. Teknologiporten kjernevirksomhet er bedriftspresentasjoner, men vi arrangerer i tillegg en rekke karrieredager, temakvelder, intervjuer, caseløsninger og mer!</p>
                 <p>Teknologiporten består og drives av omtrent 40 frivillige og engasjerte studenter fra de ulike linjeforeningene ved IV-fakultetet. Gjennom medlemmenes arbeid prøver Teknologiporten å skape arenaer hvor teknologistudenter kan møte og bli kjent med sine fremtidige arbeidsgivere. Derfor er vårt slagord <strong>“Oppdag mulighetene!”</strong>.</p>
 
-                <div className="flex flex-row justify-between space-x-2 text-black mb-4">
-                    <div className="bg-gray-100 h-32 flex-1 text-center">
-                        <h4 className="text-2xl">Non-profit</h4>
+                <div className="flex flex-row justify-between space-x-2 text-black mb-4 ">
+                    <div className="bg-gray-100 h-32 flex-1 text-center rounded-lg">
+                        <h4 className="text-2xl font-bold mt-2">Non-profit</h4>
                         <p>Våre inntekter går uavkortet tilbake til linjeforeningene</p>
                     </div>
-                    <div className="bg-gray-100 h-32 flex-1 text-center">
-                        <h4 className="text-2xl">Tverrfaglig</h4>
+                    <div className="bg-gray-100 h-32 flex-1 text-center rounded-lg">
+                        <h4 className="text-2xl font-bold mt-2">Tverrfaglig</h4>
                         <p>Vi representerer hele bredden av teknologistudenter ved Gløshaugen</p>
                     </div>
-                    <div className="bg-gray-100 h-32 flex-1 text-center">
-                        <h4 className="text-2xl">Døråpner</h4>
+                    <div className="bg-gray-100 h-32 flex-1 text-center rounded-lg">
+                        <h4 className="text-2xl font-bold mt-2">Døråpner</h4>
                         <p>Vi åpner dørene inn mot næringslivet for deg</p>
                     </div>
                 </div>

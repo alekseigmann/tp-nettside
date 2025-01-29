@@ -4,16 +4,27 @@ type Medarbeidereprops = {
     tpmembers: Tpmember[],
 }
 
-const Medarbeidere = ({tpmembers}: Medarbeidereprops) => {
-
-    console.log("i medari"+tpmembers);
- 
-
+const Medarbeidere = ({ tpmembers }: Medarbeidereprops) => {
     return (
-        <div className="bg-red-100  h-screen ml-10 m-10 p-4">
-            <div className="flex flex-col justify-between space-x-4 text-black mb-4">
-                {tpmembers.map(member => (
-                    <img className="w-24" src={member.picture_url} alt="" />
+        <div className="bg-red-100 h-screen ml-10 m-10 p-4">
+            {/* Grid-container for 3 i bredden */}
+            <h1 className="text-2xl md:text-3xl lg:text-4xl font-semibold mb-6">Teknologiportens medarbeidere</h1>
+
+
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 text-black">
+                {tpmembers.map((member, index) => (
+                    <div key={index} className="flex items-center space-x-4">
+                        {/* Bilde på venstre side */}
+                        <img className="w-24 h-32 object-cover rounded-lg" src={member.picture_url} alt={member.name} />
+
+                        {/* Informasjon på høyre side */}
+                        <div>
+                            <h2 className="font-bold text-lg">{member.name}</h2>
+                            <p className="text-gray-600">{member.role}</p>
+                            <p className="text-gray-600">{member.phone}</p>
+                            <a href={`mailto:${member.email}`} className="text-blue-500 underline">Epost</a>
+                        </div>
+                    </div>
                 ))}
             </div>
         </div>
