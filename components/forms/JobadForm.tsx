@@ -26,6 +26,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
+import { useRouter } from "next/navigation";
 
 const industries = [
   "Bygg", "Energi", "Finans", "Økonomi", "Forsikring", "Forskning", "Industri",
@@ -77,6 +78,7 @@ interface JobadFormProps {
 
 export function JobadForm({ company }: JobadFormProps) {
   const supabase = createClient()
+  const router = useRouter();
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -121,6 +123,8 @@ export function JobadForm({ company }: JobadFormProps) {
       
       console.log("New jobad inserted", data)
       form.reset()
+
+      router.push(`/admin_dashboard/companies/${company}`);
     }
 
     catch (error) {
