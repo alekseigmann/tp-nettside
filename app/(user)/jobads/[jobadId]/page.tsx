@@ -19,8 +19,6 @@ export default async function JobadDetails({ params }: { params: { jobadId: stri
         .eq("org_number", jobad.company)
         .single();
 
-    console.log(jobad)
-
 
     if (error) {
         return error;

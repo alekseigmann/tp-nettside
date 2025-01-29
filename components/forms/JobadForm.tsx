@@ -19,6 +19,18 @@ import { Company, Jobad } from "@/app/global"
 import { DatePicker } from "../ui/datepicker"
 import { Checkbox } from "../ui/checkbox"
 import RichTextEditor from "../texteditor"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
+
+const industries = [
+  "Bygg", "Energi", "Finans", "Økonomi", "Forsikring", "Forskning", "Industri",
+  "IT", "Konsulent", "Logistikk", "Media", "Offentlig", "Petroleum", "Shipping"
+];
 
 const formSchema = z.object({
     header: z
@@ -199,15 +211,22 @@ export function JobadForm({ company }: JobadFormProps) {
           name="industry"
           render={({ field }) => (
             <FormItem>
-              <FormLabel className="font-semibold text-md">Industri (comma-separated)</FormLabel>
+              <FormLabel className="font-semibold text-md">Industri</FormLabel>
               <FormControl>
-                <Input
-                  placeholder="e.g., IT, Finance"
-                  {...field}
-                  onChange={(e) =>
-                    field.onChange(e.target.value.split(",").map((s) => s.trim()))
-                  }
-                />
+                <Select onValueChange={field.onChange}>
+                  <FormControl>
+                    <SelectTrigger className="bg-white">
+                      <SelectValue placeholder="Velg en industri" />
+                    </SelectTrigger>
+                  </FormControl>
+                  <SelectContent>
+                    {industries.map((industry) => (
+                      <SelectItem key={industry} value={industry}>
+                        {industry}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </FormControl>
               <FormMessage />
             </FormItem>

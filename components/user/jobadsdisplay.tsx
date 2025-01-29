@@ -40,7 +40,6 @@ const Jobadsdisplay = ({jobads, companies}: jobadsdisplayprops) => {
         "Media",
         "Offentlig",
         "Petroleum",
-        "Retail",
         "Shipping"
     ]
 
