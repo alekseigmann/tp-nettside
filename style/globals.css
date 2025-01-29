@@ -3,11 +3,11 @@
 @tailwind utilities;
 
 :root {
-  --tpBlue: #0F2535;
-  --tpPink: #EB675D;
-  --tpBeige:#F1E9E3;
+  --tpBlue: #0f2535;
+  --tpPink: #eb675d;
+  --tpBeige: #f1e9e3;
   --tpGreen: #839964;
-  --tpBg: #F0F1F5;
+  --tpBg: #f0f1f5;
 }
 
 body {
@@ -21,12 +21,21 @@ body {
 }
 
 /* ✅ Quill Text Sizes */
-.ql-size-small { font-size: 12px !important; }
-.ql-size-large { font-size: 24px !important; font-weight: bold; }
-.ql-size-huge { font-size: 32px !important; font-weight: bold; }
+.ql-size-small {
+  font-size: 12px !important;
+}
+.ql-size-large {
+  font-size: 24px !important;
+  font-weight: bold;
+}
+.ql-size-huge {
+  font-size: 32px !important;
+  font-weight: bold;
+}
 
 /* ✅ Quill List Fixes */
-.ql-editor ul, .ql-editor ol {
+.ql-editor ul,
+.ql-editor ol {
   padding-left: 1.5rem;
   list-style-position: inside;
 }

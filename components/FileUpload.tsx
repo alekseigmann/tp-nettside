@@ -19,7 +19,7 @@ const FileUpload: React.FC<FileUploadProps> = ({ field, error }) => {
         setPreview(URL.createObjectURL(file)); // Create a preview URL
       }
     },
-    [field]
+    [field],
   );
 
   const { getRootProps, getInputProps, isDragActive } = useDropzone({

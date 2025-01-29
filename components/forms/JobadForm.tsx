@@ -1,10 +1,10 @@
-"use client"
+"use client";
 
-import { zodResolver } from "@hookform/resolvers/zod"
-import { Controller, useForm } from "react-hook-form"
-import { z } from "zod"
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Controller, useForm } from "react-hook-form";
+import { z } from "zod";
 
-import { Button } from "@/components/ui/button"
+import { Button } from "@/components/ui/button";
 import {
   Form,
   FormControl,
@@ -12,93 +12,86 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-} from "@/components/ui/form"
-import { Input } from "@/components/ui/input"
-import { createClient } from "@/utils/supabase/client"
-import { Company, Jobad } from "@/app/global"
-import { DatePicker } from "../ui/datepicker"
-import { Checkbox } from "../ui/checkbox"
-import RichTextEditor from "../texteditor"
+} from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import { createClient } from "@/utils/supabase/client";
+import { Company, Jobad } from "@/app/global";
+import { DatePicker } from "../ui/datepicker";
+import { Checkbox } from "../ui/checkbox";
+import RichTextEditor from "../texteditor";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select"
+} from "@/components/ui/select";
 import { useRouter } from "next/navigation";
 
 const industries = [
-  "Bygg", "Energi", "Finans", "Økonomi", "Forsikring", "Forskning", "Industri",
-  "IT", "Konsulent", "Logistikk", "Media", "Offentlig", "Petroleum", "Shipping"
+  "Bygg",
+  "Energi",
+  "Finans",
+  "Økonomi",
+  "Forsikring",
+  "Forskning",
+  "Industri",
+  "IT",
+  "Konsulent",
+  "Logistikk",
+  "Media",
+  "Offentlig",
+  "Petroleum",
+  "Shipping",
 ];
 
 const formSchema = z.object({
-    header: z
-        .string()
-        .nonempty("Header er påkrevd"),
+  header: z.string().nonempty("Header er påkrevd"),
 
-    description: z 
-        .string()
-        .nonempty("Beskrivelse er påkrevd"),
+  description: z.string().nonempty("Beskrivelse er påkrevd"),
 
-    position: z
-        .string()
-        .nonempty("Posisjon er påkrevd"),
-    
-    deadline: z
-        .date(),
-    
-    location: z
-        .string()
-        .nonempty("Sted er påkrevd"),
+  position: z.string().nonempty("Posisjon er påkrevd"),
 
-    industry: z
-        .array(z.string())
-        .nonempty("Industri er påkrevd"), 
+  deadline: z.date(),
 
-    contact_info: z
-        .string()
-        .nonempty("Kontakt informasjon er påkrevd"),
+  location: z.string().nonempty("Sted er påkrevd"),
 
-    year_level: z
-        .array(z.number())
-        .nonempty("Årstrinn er påkrevd"),
-        
-    search_url: z
-        .string()
-        .nonempty("Link for å søke er påkrevd"),
+  industry: z.array(z.string()).nonempty("Industri er påkrevd"),
+
+  contact_info: z.string().nonempty("Kontakt informasjon er påkrevd"),
+
+  year_level: z.array(z.number()).nonempty("Årstrinn er påkrevd"),
+
+  search_url: z.string().nonempty("Link for å søke er påkrevd"),
 });
 
 interface JobadFormProps {
-    company: Company;
-    // onSuccess: (newContact: CompanyContact) => void;
-    // onError?: (error: Error) => void; 
+  company: Company;
+  // onSuccess: (newContact: CompanyContact) => void;
+  // onError?: (error: Error) => void;
 }
 
 export function JobadForm({ company }: JobadFormProps) {
-  const supabase = createClient()
+  const supabase = createClient();
   const router = useRouter();
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-        header: "",
-        description: "",
-        deadline: new Date(),
-        location: "",
-        position: "",
-        industry: [],
-        contact_info: "",
-        year_level: [],
-        search_url: "",
-
+      header: "",
+      description: "",
+      deadline: new Date(),
+      location: "",
+      position: "",
+      industry: [],
+      contact_info: "",
+      year_level: [],
+      search_url: "",
     },
-  })
+  });
 
   async function onSubmit(values: any) {
-
-    const newjobad : Jobad = {
+    const newjobad: Jobad = {
       company: company,
       header: values.header,
       description: values.description,
@@ -109,29 +102,24 @@ export function JobadForm({ company }: JobadFormProps) {
       contact_info: values.contact_info,
       year_level: values.year_level,
       search_url: values.search_url,
-    }
+    };
 
     try {
-      const { data, error } = await supabase
-        .from("jobads")
-        .insert([newjobad])
+      const { data, error } = await supabase.from("jobads").insert([newjobad]);
 
       if (error) {
-        console.error("Error inserting new jobad", error)
-        return
+        console.error("Error inserting new jobad", error);
+        return;
       }
-      
-      console.log("New jobad inserted", data)
-      form.reset()
+
+      console.log("New jobad inserted", data);
+      form.reset();
 
       router.push(`/admin_dashboard/companies/${company}`);
-    }
-
-    catch (error) {
-      console.error("Error inserting new jobad", error)
+    } catch (error) {
+      console.error("Error inserting new jobad", error);
     }
   }
-
 
   return (
     <Form {...form}>
@@ -154,7 +142,9 @@ export function JobadForm({ company }: JobadFormProps) {
           name="description"
           render={({ field }) => (
             <FormItem>
-              <FormLabel className="font-semibold text-md">Beskrivelse</FormLabel>
+              <FormLabel className="font-semibold text-md">
+                Beskrivelse
+              </FormLabel>
               <FormControl>
                 <RichTextEditor
                   value={field.value || ""}
@@ -170,7 +160,9 @@ export function JobadForm({ company }: JobadFormProps) {
           name="deadline"
           render={({ field }) => (
             <FormItem className="flex flex-col">
-              <FormLabel className="font-semibold text-md">Søknadsfrist</FormLabel>
+              <FormLabel className="font-semibold text-md">
+                Søknadsfrist
+              </FormLabel>
               <FormControl>
                 <Controller
                   control={form.control}
@@ -212,7 +204,9 @@ export function JobadForm({ company }: JobadFormProps) {
                       <SelectValue placeholder="Velg stillingstype" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="Fast stilling">Fast stilling</SelectItem>
+                      <SelectItem value="Fast stilling">
+                        Fast stilling
+                      </SelectItem>
                       <SelectItem value="Deltid">Deltid</SelectItem>
                       <SelectItem value="Internship">Internship</SelectItem>
                       <SelectItem value="Trainee">Trainee</SelectItem>
@@ -234,7 +228,10 @@ export function JobadForm({ company }: JobadFormProps) {
               <FormControl>
                 <div className="grid grid-cols-2 gap-2 bg-white p-4 rounded-md border border-tpBlue">
                   {industries.map((industry) => (
-                    <div key={industry} className="flex flex-row items-center space-x-2">
+                    <div
+                      key={industry}
+                      className="flex flex-row items-center space-x-2"
+                    >
                       <Checkbox
                         className="w-4 h-4"
                         checked={field.value.includes(industry)}
@@ -259,7 +256,9 @@ export function JobadForm({ company }: JobadFormProps) {
           name="contact_info"
           render={({ field }) => (
             <FormItem>
-              <FormLabel className="font-semibold text-md">Kontakt informasjon</FormLabel>
+              <FormLabel className="font-semibold text-md">
+                Kontakt informasjon
+              </FormLabel>
               <FormControl>
                 <Input placeholder="Contact Email or Phone" {...field} />
               </FormControl>
@@ -276,7 +275,10 @@ export function JobadForm({ company }: JobadFormProps) {
               <FormControl>
                 <div className="flex flex-row space-x-4">
                   {[1, 2, 3, 4, 5].map((level) => (
-                    <div key={level} className="flex flex-row items-center space-x-1">
+                    <div
+                      key={level}
+                      className="flex flex-row items-center space-x-1"
+                    >
                       <Checkbox
                         className="rounded-full w-4 h-4"
                         value={level}
@@ -302,7 +304,9 @@ export function JobadForm({ company }: JobadFormProps) {
           name="search_url"
           render={({ field }) => (
             <FormItem>
-              <FormLabel className="font-semibold text-md">Link for å søke</FormLabel>
+              <FormLabel className="font-semibold text-md">
+                Link for å søke
+              </FormLabel>
               <FormControl>
                 <Input placeholder="Link for søknadsform" {...field} />
               </FormControl>
@@ -313,5 +317,5 @@ export function JobadForm({ company }: JobadFormProps) {
         <Button type="submit">Submit</Button>
       </form>
     </Form>
-  )
+  );
 }
