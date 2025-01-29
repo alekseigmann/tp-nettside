@@ -1,44 +1,23 @@
-'use client'
+import { Tpmember } from "@/app/global";
 
-import { Company, Tpmember } from "@/app/global";
-import CompanyListItem from "@/components/admin/CompanyListItem";
-import CompanyFilter from "@/components/admin/Company_filter";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { createClient } from "@/utils/supabase/client";
-import { ReactElement, JSXElementConstructor, ReactNode, ReactPortal, AwaitedReactNode, useEffect, useState } from "react";
+type Medarbeidereprops = {
+    tpmembers: Tpmember[],
+}
 
+const Medarbeidere = ({tpmembers}: Medarbeidereprops) => {
 
-
-
-export default function Medarbeidere() {
-    const supabase = createClient()
-
-    const [members, setmembers] = useState<Tpmember[]>([])
-
-    useEffect(() => {
-        const  fetchmembers = async () => {
-            const {data: tpmembers, error: tpmembersError} = await supabase.from('tp_members').select('*')
-
-            if(tpmembersError) {
-                return tpmembersError
-            }
-            setmembers(tpmembers)
-            console.log(tpmembers)
-        }
-
-        fetchmembers();
-    }, []);
+    console.log("i medari"+tpmembers);
+ 
 
     return (
-        <div>
-            {members.map(mem => (
-                <div>
-                    {mem.id}
-                </div>
-            ))}
-        </div>  
-      
-           
+        <div className="bg-red-100  h-screen ml-10 m-10 p-4">
+            <div className="flex flex-col justify-between space-x-4 text-black mb-4">
+                {tpmembers.map(member => (
+                    <img className="w-24" src={member.picture_url} alt="" />
+                ))}
+            </div>
+        </div>
     );
 }
+
+export default Medarbeidere;
