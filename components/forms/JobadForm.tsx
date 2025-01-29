@@ -199,9 +199,24 @@ export function JobadForm({ company }: JobadFormProps) {
           render={({ field }) => (
             <FormItem>
               <FormLabel className="font-semibold text-md">Stilling</FormLabel>
-              <FormControl>
-                <Input placeholder="Job Position" {...field} />
-              </FormControl>
+              <Controller
+                control={form.control}
+                name="position"
+                render={({ field }) => (
+                  <Select onValueChange={field.onChange} value={field.value}>
+                    <SelectTrigger className="bg-white">
+                      <SelectValue placeholder="Velg stillingstype" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="Fast stilling">Fast stilling</SelectItem>
+                      <SelectItem value="Deltid">Deltid</SelectItem>
+                      <SelectItem value="Internship">Internship</SelectItem>
+                      <SelectItem value="Trainee">Trainee</SelectItem>
+                      <SelectItem value="Annet">Annet</SelectItem>
+                    </SelectContent>
+                  </Select>
+                )}
+              />
               <FormMessage />
             </FormItem>
           )}
@@ -210,23 +225,26 @@ export function JobadForm({ company }: JobadFormProps) {
           control={form.control}
           name="industry"
           render={({ field }) => (
-            <FormItem>
+            <FormItem className="flex flex-col">
               <FormLabel className="font-semibold text-md">Industri</FormLabel>
               <FormControl>
-                <Select onValueChange={field.onChange}>
-                  <FormControl>
-                    <SelectTrigger className="bg-white">
-                      <SelectValue placeholder="Velg en industri" />
-                    </SelectTrigger>
-                  </FormControl>
-                  <SelectContent>
-                    {industries.map((industry) => (
-                      <SelectItem key={industry} value={industry}>
-                        {industry}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                <div className="grid grid-cols-2 gap-2 bg-white p-4 rounded-md border border-tpBlue">
+                  {industries.map((industry) => (
+                    <div key={industry} className="flex flex-row items-center space-x-2">
+                      <Checkbox
+                        className="w-4 h-4"
+                        checked={field.value.includes(industry)}
+                        onCheckedChange={(checked) => {
+                          const newValues = checked
+                            ? [...field.value, industry]
+                            : field.value.filter((item) => item !== industry);
+                          field.onChange(newValues);
+                        }}
+                      />
+                      <p>{industry}</p>
+                    </div>
+                  ))}
+                </div>
               </FormControl>
               <FormMessage />
             </FormItem>
