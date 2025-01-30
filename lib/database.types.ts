@@ -178,7 +178,6 @@ export type Database = {
           posted: boolean | null;
           responsible: string | null;
           restaurant: string | null;
-          students: number | null;
           title: string | null;
         };
         Insert: {
@@ -191,7 +190,6 @@ export type Database = {
           posted?: boolean | null;
           responsible?: string | null;
           restaurant?: string | null;
-          students?: number | null;
           title?: string | null;
         };
         Update: {
@@ -204,7 +202,6 @@ export type Database = {
           posted?: boolean | null;
           responsible?: string | null;
           restaurant?: string | null;
-          students?: number | null;
           title?: string | null;
         };
         Relationships: [
@@ -275,18 +272,24 @@ export type Database = {
           admin: boolean;
           basic: boolean;
           board: boolean;
+          Ekstern: boolean | null;
+          IT: boolean | null;
           role: string;
         };
         Insert: {
           admin: boolean;
           basic: boolean;
           board: boolean;
+          Ekstern?: boolean | null;
+          IT?: boolean | null;
           role: string;
         };
         Update: {
           admin?: boolean;
           basic?: boolean;
           board?: boolean;
+          Ekstern?: boolean | null;
+          IT?: boolean | null;
           role?: string;
         };
         Relationships: [];
@@ -388,17 +391,14 @@ export type Database = {
       study: {
         Row: {
           name: string;
-          subprograms: string[] | null;
           type: string;
         };
         Insert: {
           name: string;
-          subprograms?: string[] | null;
           type: string;
         };
         Update: {
           name?: string;
-          subprograms?: string[] | null;
           type?: string;
         };
         Relationships: [];
@@ -483,6 +483,7 @@ export type Database = {
           id: string;
           name: string | null;
           phone: number | null;
+          picture_url: string | null;
           position: string;
           tp_mail: string | null;
         };
@@ -491,6 +492,7 @@ export type Database = {
           id?: string;
           name?: string | null;
           phone?: number | null;
+          picture_url?: string | null;
           position: string;
           tp_mail?: string | null;
         };
@@ -499,6 +501,7 @@ export type Database = {
           id?: string;
           name?: string | null;
           phone?: number | null;
+          picture_url?: string | null;
           position?: string;
           tp_mail?: string | null;
         };
