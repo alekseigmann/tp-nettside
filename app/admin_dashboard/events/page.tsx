@@ -1,11 +1,3 @@
-
-
-
 export default function Events() {
-
-    return (
-        <div className="min-h-screen">
-            Events
-        </div>
-    )
+  return <div className="min-h-screen">Events</div>;
 }

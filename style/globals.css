@@ -3,8 +3,8 @@
 @tailwind utilities;
 
 :root {
-  --tpBlue: #0F2535;
-  --tpPink: #EB675D;
+  --tpBlue: #0f2535;
+  --tpPink: #eb675d;
 }
 
 body {

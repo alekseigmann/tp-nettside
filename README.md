@@ -1,6 +1,5 @@
 ## Installation
 
-
 ### Getting started
 
 Next, create a `.env` file in the root of the project directory and add the necessary environment variables. Use `.env.template` as a reference.
@@ -12,7 +11,6 @@ pnpm i
 # Start the development server
 pnpm dev
 ```
-
 
 ## Tech stack
 

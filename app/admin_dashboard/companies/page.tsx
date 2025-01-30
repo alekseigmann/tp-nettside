@@ -4,35 +4,41 @@ import CompanyFilter from "@/components/admin/Company_filter";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { createClient } from "@/utils/supabase/server";
-import { ReactElement, JSXElementConstructor, ReactNode, ReactPortal } from "react";
-
+import {
+  ReactElement,
+  JSXElementConstructor,
+  ReactNode,
+  ReactPortal,
+} from "react";
 
 export default async function Companies() {
-    const supabase = createClient()
+  const supabase = createClient();
 
-    const {data, error} = await supabase.from('companies').select('*')
+  const { data, error } = await supabase.from("companies").select("*");
 
-    if(error) {
-        return error
-    }
+  if (error) {
+    return error;
+  }
 
-    const {data: tpmembers, error: tpmembersError} = await supabase.from('tp_members').select('*')
+  const { data: tpmembers, error: tpmembersError } = await supabase
+    .from("tp_members")
+    .select("*");
 
-    const { data: contactpersons, error: contacterror} = await supabase
+  const { data: contactpersons, error: contacterror } = await supabase
     .from("company_contact_person")
-    .select("*")
+    .select("*");
 
-    if(tpmembersError || contacterror) {
-        return tpmembersError
-    }
+  if (tpmembersError || contacterror) {
+    return tpmembersError;
+  }
 
-
-    
-    return (
-        <div className="flex flex-col min-h-screen max-w-screen">
-
-            <CompanyFilter companies={data} tpmembers={tpmembers} contacts={contactpersons}></CompanyFilter>
-            
-        </div>
-    )
+  return (
+    <div className="flex flex-col min-h-screen max-w-screen">
+      <CompanyFilter
+        companies={data}
+        tpmembers={tpmembers}
+        contacts={contactpersons}
+      ></CompanyFilter>
+    </div>
+  );
 }
