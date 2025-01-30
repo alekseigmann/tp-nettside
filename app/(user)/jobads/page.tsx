@@ -5,7 +5,7 @@ export default async function Stillingsannonser() {
   const supabase = createClient();
 
   const { data: jobads, error: jobaderror } = await supabase
-    .from("jobads")
+    .from("JobListing")
     .select("*");
 
   if (jobaderror) {
@@ -15,7 +15,7 @@ export default async function Stillingsannonser() {
   const companyIds = jobads.map((jobad) => jobad.company);
 
   const { data: companies, error: companyerror } = await supabase
-    .from("companies")
+    .from("Company")
     .select("*")
     .in("org_number", companyIds);
 

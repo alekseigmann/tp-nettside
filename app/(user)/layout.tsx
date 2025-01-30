@@ -5,6 +5,7 @@ import { Footer } from "@/components/Footer";
 import { createClient } from "@/utils/supabase/server";
 import Navbar from "@/components/Navbar";
 import { redirect } from "next/navigation";
+import { TRPCProvider } from "@/trpc/client";
 
 const geistSans = localFont({
   src: "../fonts/GeistVF.woff",
@@ -42,9 +43,11 @@ export default async function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased bg-tpBg`}
       >
-        <Navbar student={student} />
-        {children}
-        <Footer />
+        <TRPCProvider>
+          <Navbar student={student} />
+          {children}
+          <Footer />
+        </TRPCProvider>
       </body>
     </html>
   );
