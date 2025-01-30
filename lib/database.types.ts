@@ -124,6 +124,49 @@ export type Database = {
           },
         ]
       }
+      event_studies: {
+        Row: {
+          allowed_years: Json[] | null
+          event_id: number | null
+          id: number
+          study_id: string | null
+        }
+        Insert: {
+          allowed_years?: Json[] | null
+          event_id?: number | null
+          id?: number
+          study_id?: string | null
+        }
+        Update: {
+          allowed_years?: Json[] | null
+          event_id?: number | null
+          id?: number
+          study_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "event_studies_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "event_studies_study_id_fkey"
+            columns: ["study_id"]
+            isOneToOne: false
+            referencedRelation: "study"
+            referencedColumns: ["name"]
+          },
+          {
+            foreignKeyName: "event_studies_study_id_fkey1"
+            columns: ["study_id"]
+            isOneToOne: false
+            referencedRelation: "subPrograms"
+            referencedColumns: ["name_subprogram"]
+          },
+        ]
+      }
       events: {
         Row: {
           company: string | null
@@ -132,10 +175,10 @@ export type Database = {
           description: string | null
           id: number
           place: string | null
-          places: number | null
           posted: boolean | null
           responsible: string | null
           restaurant: string | null
+          students: number | null
           title: string | null
         }
         Insert: {
@@ -145,10 +188,10 @@ export type Database = {
           description?: string | null
           id?: number
           place?: string | null
-          places?: number | null
           posted?: boolean | null
           responsible?: string | null
           restaurant?: string | null
+          students?: number | null
           title?: string | null
         }
         Update: {
@@ -158,40 +201,63 @@ export type Database = {
           description?: string | null
           id?: number
           place?: string | null
-          places?: number | null
           posted?: boolean | null
           responsible?: string | null
           restaurant?: string | null
+          students?: number | null
           title?: string | null
         }
         Relationships: []
       }
       jobads: {
         Row: {
+          company: number | null
+          contact_info: string | null
           created_at: string
           deadline: string | null
           description: string | null
+          header: string | null
           id: number
+          industry: string[] | null
           location: string | null
           position: string | null
+          year_level: number[] | null
         }
         Insert: {
+          company?: number | null
+          contact_info?: string | null
           created_at?: string
           deadline?: string | null
           description?: string | null
+          header?: string | null
           id?: number
+          industry?: string[] | null
           location?: string | null
           position?: string | null
+          year_level?: number[] | null
         }
         Update: {
+          company?: number | null
+          contact_info?: string | null
           created_at?: string
           deadline?: string | null
           description?: string | null
+          header?: string | null
           id?: number
+          industry?: string[] | null
           location?: string | null
           position?: string | null
+          year_level?: number[] | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "jobads_company_fkey"
+            columns: ["company"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["org_number"]
+          },
+        ]
       }
       role: {
         Row: {
@@ -257,6 +323,9 @@ export type Database = {
           id: string
           name: string | null
           role: string | null
+          study: string | null
+          subprogram: string | null
+          year: number | null
         }
         Insert: {
           created_at?: string
@@ -264,6 +333,9 @@ export type Database = {
           id?: string
           name?: string | null
           role?: string | null
+          study?: string | null
+          subprogram?: string | null
+          year?: number | null
         }
         Update: {
           created_at?: string
@@ -271,6 +343,9 @@ export type Database = {
           id?: string
           name?: string | null
           role?: string | null
+          study?: string | null
+          subprogram?: string | null
+          year?: number | null
         }
         Relationships: [
           {
@@ -280,24 +355,35 @@ export type Database = {
             referencedRelation: "role"
             referencedColumns: ["role"]
           },
+          {
+            foreignKeyName: "students_study_fkey"
+            columns: ["study"]
+            isOneToOne: false
+            referencedRelation: "study"
+            referencedColumns: ["name"]
+          },
+          {
+            foreignKeyName: "students_subprogram_fkey"
+            columns: ["subprogram"]
+            isOneToOne: false
+            referencedRelation: "subPrograms"
+            referencedColumns: ["name_subprogram"]
+          },
         ]
       }
       study: {
         Row: {
           name: string
-          specialization: string | null
           subprograms: string[] | null
           type: string
         }
         Insert: {
           name: string
-          specialization?: string | null
           subprograms?: string[] | null
           type: string
         }
         Update: {
           name?: string
-          specialization?: string | null
           subprograms?: string[] | null
           type?: string
         }
@@ -335,6 +421,7 @@ export type Database = {
           id: number
           inquiry: string | null
           last_response: string | null
+          responsible: string | null
           status: boolean | null
           student: string | null
           type: string | null
@@ -344,6 +431,7 @@ export type Database = {
           id?: number
           inquiry?: string | null
           last_response?: string | null
+          responsible?: string | null
           status?: boolean | null
           student?: string | null
           type?: string | null
@@ -353,11 +441,19 @@ export type Database = {
           id?: number
           inquiry?: string | null
           last_response?: string | null
+          responsible?: string | null
           status?: boolean | null
           student?: string | null
           type?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "support_cases_responsible_fkey1"
+            columns: ["responsible"]
+            isOneToOne: false
+            referencedRelation: "students"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "support_cases_student_fkey"
             columns: ["student"]
