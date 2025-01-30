@@ -14,6 +14,9 @@ const config: Config = {
         foreground: "hsl(var(--foreground))",
         tpBlue: "var(--tpBlue)",
         tpPink: "var(--tpPink)",
+        tpGreen: "var(--tpGreen)",
+        tpBeige: "var(--tpBeige)",
+        tpBg: "var(--tpBg)",
         card: {
           DEFAULT: "hsl(var(--card))",
           foreground: "hsl(var(--card-foreground))",
@@ -58,8 +61,18 @@ const config: Config = {
         md: "calc(var(--radius) - 2px)",
         sm: "calc(var(--radius) - 4px)",
       },
+      fontSize: {
+        // Custom font sizes for specific breakpoints
+        base: "16px", // Default size
+        sm: ["14px", "1.5"], // Small screens
+        md: ["18px", "1.6"], // Medium screens
+        lg: ["20px", "1.6"], // Large screens
+        xl: ["24px", "1.8"], // Extra-large screens
+        "2xl": ["36px", "1.8"], // Extra-large screens
+        header: ["70px", "1.8"], // Extra-large screens
+      },
     },
   },
-  plugins: [require("tailwindcss-animate")],
+  plugins: [require("tailwindcss-animate"), require("@tailwindcss/typography")],
 };
 export default config;

@@ -63,7 +63,7 @@ const Admin_navbar = ({ student }: adminnavbarprops) => {
           <DropdownMenuTrigger>
             <MenuIcon fontSize="large" />
           </DropdownMenuTrigger>
-          <DropdownMenuContent className=" bg-tpBlue z-1 px-4 text-white lg:hidden">
+          <DropdownMenuContent className=" bg-tpBlue z-[1000] px-4 text-white lg:hidden">
             <Link href={"/admin_dashboard"}>
               <DropdownMenuItem>Kalender</DropdownMenuItem>
             </Link>

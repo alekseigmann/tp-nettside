@@ -34,7 +34,7 @@ const Navbar = ({ student }: navbarprops) => {
   };
 
   return (
-    <nav className="flex items-center bg-tpBlue h-24 sticky top-0 text-white">
+    <nav className="flex items-center bg-tpBlue h-24 sticky top-0 text-white z-[999]">
       <div className="flex items-center justify-center w-1/5">
         <Link href={"/"}>
           <img className="h-16" src="/logo/teknologiporten.png" />
@@ -47,7 +47,7 @@ const Navbar = ({ student }: navbarprops) => {
             <span className="block max-w-0 group-hover:max-w-full transition-all duration-500 h-0.5 bg-tpPink"></span>
           </li>
           <li className="group relative">
-            <Link href={"/stillingsannonser"}>Stillingsannonser</Link>
+            <Link href={"/jobads"}>Stillingsannonser</Link>
             <span className="block max-w-0 group-hover:max-w-full transition-all duration-500 h-0.5 bg-tpPink"></span>
           </li>
           <li className="group relative">
@@ -66,11 +66,11 @@ const Navbar = ({ student }: navbarprops) => {
           <DropdownMenuTrigger>
             <MenuIcon fontSize="large" className="text-white" />
           </DropdownMenuTrigger>
-          <DropdownMenuContent className=" bg-tpBlue z-1 px-4 text-white lg:hidden">
+          <DropdownMenuContent className=" bg-tpBlue z-[1000] px-4 text-white lg:hidden">
             <Link href={"/arrangementer"}>
               <DropdownMenuItem>Arrangementer</DropdownMenuItem>
             </Link>
-            <Link href={"/stillingsannonser"}>
+            <Link href={"/jobads"}>
               <DropdownMenuItem>Stillingsannonser</DropdownMenuItem>
             </Link>
             <Link href={"/"}>
@@ -92,7 +92,7 @@ const Navbar = ({ student }: navbarprops) => {
               </p>
               <img className="lg:hidden" src="/icons/user_icon.png" />
             </DropdownMenuTrigger>
-            <DropdownMenuContent>
+            <DropdownMenuContent className="z-[1000]">
               <DropdownMenuItem onClick={() => handleNavigation("/")}>
                 Endre profil
               </DropdownMenuItem>

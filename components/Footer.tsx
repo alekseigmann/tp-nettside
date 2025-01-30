@@ -8,7 +8,7 @@ import BusinessIcon from "@mui/icons-material/Business";
 
 export const Footer = () => {
   return (
-    <footer className="bg-tpBlue flex flex-col md:flex-row md:h-64 text-white bottom-0">
+    <footer className="bg-tpBlue flex flex-col md:flex-row md:h-64 mt-8 text-white bottom-0">
       <div className="flex flex-col w-full items-center md:items-start md:w-1/3 md:pl-10 pt-10">
         <p className="text-lg md:text-2xl font-semibold">Teknologiporten</p>
         <p className="pt-2 hidden sm:block text-md font-light">
