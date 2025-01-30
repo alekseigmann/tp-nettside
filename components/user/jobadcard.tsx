@@ -2,6 +2,7 @@ import { Company, Jobad } from "@/app/global";
 import { Separator } from "../ui/separator";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
+import Link from "next/link";
 
 type jobadcardprops = {
   jobad: Jobad;
@@ -10,21 +11,34 @@ type jobadcardprops = {
 
 const Jobadcard = ({ jobad, company }: jobadcardprops) => {
   return (
-    <div className="flex flex-col w-full items-center rounded-lg p-4 m-4">
-      <div className="flex flex-col relative w-1/2 bg-white rounded-lg shadow-md p-4">
-        <div className="flex flex-row justify-between px-8">
-          <div>
-            <p>Stilling hos:</p>
-            <h1 className="text-header font-semibold">
-              {company.company_name}
-            </h1>
+    <div className="flex flex-row w-full justify-between rounded-lg p-4 m-4">
+      <div className="flex flex-col relative w-1/2 p-4 mt-4 ml-10">
+        <h2 className="text-xl font-semibold">{jobad.header}</h2>
+        <Separator className="mb-4 w-8"></Separator>
+        <div
+          className="prose max-w-none"
+          dangerouslySetInnerHTML={{ __html: jobad.description }}
+        ></div>
+
+        <Separator className="my-4"></Separator>
+
+        <h1 className="font-semibold text-lg mb-4">Om bedriften:</h1>
+        <p>{company.description}</p>
+      </div>
+
+      <div className="flex flex-col relative w-1/4 max-h-fit bg-white rounded-lg shadow-md p-4 mr-10 space-y-6">
+        <div className="flex flex-col justify-between px-8">
+          {/* <div className="flex flex-row items-center space-x-2">
+                        <p>Stilling hos:</p>
+                        <h1 className="text-lg font-semibold">{company.company_name}</h1>
+                    </div> */}
+          <div className="flex w-full justify-center">
+            <img className="w-28 h-28 my-4" src={company.logo_url} alt="" />
           </div>
-          <img className="w-28 h-28" src={company.logo_url} alt="" />
         </div>
 
         <Separator></Separator>
 
-        <h2 className="text-xl font-semibold mt-4">{jobad.header}</h2>
         <div className="flex flex-row space-x-2 my-2 mt-4">
           <p className="font-semibold">Frist:</p>
           <p>
@@ -73,17 +87,10 @@ const Jobadcard = ({ jobad, company }: jobadcardprops) => {
           </p>
         </div>
 
-        <Button className="absolute bottom-4 right-4">Søk her!</Button>
-      </div>
-
-      <div className="flex flex-col relative w-1/2 bg-white rounded-lg shadow-md p-4 mt-4">
-        <h1 className="font-semibold text-lg mb-4">Om stillingen:</h1>
-        <p>{jobad.description}</p>
-
-        <Separator className="my-4"></Separator>
-
-        <h1 className="font-semibold text-lg mb-4">Om bedriften:</h1>
-        <p>{company.description}</p>
+        <Separator></Separator>
+        <Link className="flex w-full items-center" href={jobad.search_url}>
+          <Button className="w-full">Søk her!</Button>
+        </Link>
       </div>
     </div>
   );

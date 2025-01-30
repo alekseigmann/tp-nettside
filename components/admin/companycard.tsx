@@ -34,6 +34,7 @@ import {
   DialogTitle,
   DialogDescription,
 } from "@radix-ui/react-dialog";
+import Link from "next/link";
 
 type companycardprops = {
   company: Company;
@@ -171,7 +172,7 @@ const Companycard = ({
   return (
     <div className="flex flex-col ">
       {/* Card for the company displaying the logo */}
-      <div className="flex flex-col border rounded-xl space-y-4 w-full sm:w-1/2 md:w-1/2 lg:w-1/3 p-4 shadow-lg">
+      <div className="flex flex-col border rounded-xl space-y-4 w-full sm:w-1/2 md:w-1/2 lg:w-1/3 p-4 shadow-lg bg-white">
         <img
           className=""
           src={company.logo_url}
@@ -194,7 +195,10 @@ const Companycard = ({
         <Button className={edit ? "" : "bg-tpPink"} onClick={handleCompanyEdit}>
           {edit ? "Ferdig" : "Endre bedrift"}
         </Button>
-        <Button className="">Legg ut annonse</Button>
+
+        <Link href={`/admin_dashboard/newjobad/${company.org_number}`}>
+          <Button className="bg-tpPink">Legg ut annonse</Button>
+        </Link>
 
         {/* Deletion of company Dialog */}
         <Dialog
@@ -292,7 +296,7 @@ const Companycard = ({
 
       {/* Company information and contactpersons */}
       <div className="flex flex-col md:flex-row w-full h-4/3 p-2 space-x-4 mt-8">
-        <div className="flex flex-col w-full md:w-1/2 space-y-8 bg-white">
+        <div className="flex flex-col w-full md:w-1/2 space-y-8">
           <h1 className="text-2xl font-semibold">Bedriftsinfo</h1>
 
           <div className="flex flex-row items-center space-x-4">
@@ -301,7 +305,7 @@ const Companycard = ({
             <Input
               value={company.key_account}
               disabled={!edit}
-              className={`w-2/3 cursor-text ${!edit ? "border-none shadow-none" : ""}`}
+              className={`w-2/3 cursor-text bg-tpBg ${!edit ? "border-none shadow-none" : ""}`}
             ></Input>
           </div>
 
@@ -347,14 +351,14 @@ const Companycard = ({
 
         {/* Contact information on the company */}
         {current_contact.length == 0 ? (
-          <div className="flex flex-col w-full mt-10 md:w-1/2 md:mt-0 bg-white md:ml-4">
+          <div className="flex flex-col w-full mt-10 md:w-1/2 md:mt-0 md:ml-4">
             <div className="flex flex-row items-center space-x-8">
               <h1 className="text-2xl font-semibold">Kontaktperson</h1>
             </div>
             <p className="pl-4 pt-8">Ingen kontaktperson</p>
           </div>
         ) : (
-          <div className="flex flex-col w-full mt-10 md:mt-0 md:w-1/2 bg-white md:ml-4">
+          <div className="flex flex-col w-full mt-10 md:mt-0 md:w-1/2 md:ml-4">
             <div className="flex flex-row items-center space-x-8">
               <h1 className="text-2xl font-semibold">Kontaktperson</h1>
               <p>
@@ -366,7 +370,7 @@ const Companycard = ({
             </div>
 
             <div className="flex flex-row items-center space-x-4 mt-8">
-              <p className="w-1/4 bg-white">Navn:</p>
+              <p className="w-1/4">Navn:</p>
               <p className="font-semibold">{current_contact[0].name}</p>
             </div>
 
