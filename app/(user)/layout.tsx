@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import "@/style/globals.css";
-import { Footer } from "@/components/Footer";
+import { Footer } from "../components/Footer";
 import { createClient } from "@/utils/supabase/server";
-import Navbar from "@/components/Navbar";
+import Navbar from "../components/Navbar";
 import { redirect } from "next/navigation";
-import { TRPCProvider } from "@/trpc/client";
+import { TRPCProvider } from "@/server/api/trpc/client";
 
 const geistSans = localFont({
   src: "../fonts/GeistVF.woff",

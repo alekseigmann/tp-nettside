@@ -1,4 +1,4 @@
-import Jobadsdisplay from "@/components/user/jobadsdisplay";
+import Jobadsdisplay from "@/app/components/user/jobadsdisplay";
 import { createClient } from "@/utils/supabase/server";
 
 export default async function Stillingsannonser() {
