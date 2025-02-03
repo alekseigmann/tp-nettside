@@ -1,7 +1,8 @@
 "use client";
-import React, { useState } from "react";
 import EventForm from "@/components/admin/EventForm";
 import InvitedStudyFilter from "@/components/admin/invited_study_filter";
+import type React from "react";
+import { useState } from "react";
 
 // 1) Import and configure Supabase
 import { createClient } from "@supabase/supabase-js";

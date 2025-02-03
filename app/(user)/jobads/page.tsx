@@ -1,4 +1,4 @@
-import Jobadsdisplay from "@/components/user/jobadsdisplay";
+import Jobadsdisplay from "@/app/components/user/jobadsdisplay";
 import { createClient } from "@/utils/supabase/server";
 
 export default async function Stillingsannonser() {
@@ -25,7 +25,7 @@ export default async function Stillingsannonser() {
 
   return (
     <div className="flex flex-col min-h-screen max-w-screen">
-      <Jobadsdisplay jobads={jobads} companies={companies}></Jobadsdisplay>
+      <Jobadsdisplay jobads={jobads} companies={companies} />
     </div>
   );
 }

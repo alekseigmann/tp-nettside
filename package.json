@@ -6,7 +6,9 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint",
+    "lint:check": "biome check .",
+    "lint": "biome lint --write .",
+    "format": "biome format --write .",
     "gen-types": "supabase gen types typescript --project-id wbvqhlhkrjfsqradtgxa > lib/database.types.ts"
   },
   "dependencies": {

@@ -29,7 +29,7 @@ export default async function JobadDetails({
 
   return (
     <div className="flex flex-col min-h-screen m-4">
-      <Jobadcard jobad={jobad} company={company}></Jobadcard>
+      <Jobadcard jobad={jobad} company={company} />
     </div>
   );
 }

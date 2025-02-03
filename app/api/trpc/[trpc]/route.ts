@@ -1,6 +1,6 @@
+import { appRouter } from "@/server/api/root";
 import { fetchRequestHandler } from "@trpc/server/adapters/fetch";
-import { createTRPCContext } from "../../../../trpc/init";
-import { appRouter } from "../../../../trpc/routers/_app";
+import { createTRPCContext } from "../../../../server/api/trpc/init";
 const handler = (req: Request) =>
   fetchRequestHandler({
     endpoint: "/api/trpc",

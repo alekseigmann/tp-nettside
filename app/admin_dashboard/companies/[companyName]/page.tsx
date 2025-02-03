@@ -46,7 +46,7 @@ export default async function CompanyDetails({
         tpmembers={tpmembers ? tpmembers : []}
         comments={comments ? comments : []}
         user={(await user).data.user}
-      ></Companycard>
+      />
     </div>
   );
 }

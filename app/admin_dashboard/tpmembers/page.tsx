@@ -1,5 +1,5 @@
-import { createClient } from "@/utils/supabase/server";
 import TpmembersList from "@/components/admin/TpmembersList";
+import { createClient } from "@/utils/supabase/server";
 
 export default async function Tpmembers() {
   const supabase = createClient();
@@ -24,7 +24,7 @@ export default async function Tpmembers() {
         tpmembers={tpmembers}
         students={students}
         user={user.user}
-      ></TpmembersList>
+      />
     </div>
   );
 }
