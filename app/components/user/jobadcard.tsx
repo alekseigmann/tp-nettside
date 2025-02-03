@@ -1,8 +1,8 @@
-import { Company, Jobad } from "@/app/global";
-import { Separator } from "../ui/separator";
+import type { Company, Jobad } from "@/app/global";
+import Link from "next/link";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
-import Link from "next/link";
+import { Separator } from "../ui/separator";
 
 type jobadcardprops = {
   jobad: Jobad;
@@ -14,13 +14,13 @@ const Jobadcard = ({ jobad, company }: jobadcardprops) => {
     <div className="flex flex-row w-full justify-between rounded-lg p-4 m-4">
       <div className="flex flex-col relative w-1/2 p-4 mt-4 ml-10">
         <h2 className="text-xl font-semibold">{jobad.header}</h2>
-        <Separator className="mb-4 w-8"></Separator>
+        <Separator className="mb-4 w-8" />
         <div
           className="prose max-w-none"
           dangerouslySetInnerHTML={{ __html: jobad.description }}
-        ></div>
+        />
 
-        <Separator className="my-4"></Separator>
+        <Separator className="my-4" />
 
         <h1 className="font-semibold text-lg mb-4">Om bedriften:</h1>
         <p>{company.description}</p>
@@ -37,7 +37,7 @@ const Jobadcard = ({ jobad, company }: jobadcardprops) => {
           </div>
         </div>
 
-        <Separator></Separator>
+        <Separator />
 
         <div className="flex flex-row space-x-2 my-2 mt-4">
           <p className="font-semibold">Frist:</p>
@@ -87,7 +87,7 @@ const Jobadcard = ({ jobad, company }: jobadcardprops) => {
           </p>
         </div>
 
-        <Separator></Separator>
+        <Separator />
         <Link className="flex w-full items-center" href={jobad.search_url}>
           <Button className="w-full">Søk her!</Button>
         </Link>

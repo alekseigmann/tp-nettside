@@ -1,7 +1,6 @@
 "use client";
 
-import { Student } from "@/app/global";
-import MenuIcon from "@mui/icons-material/Menu";
+import type { Student } from "@/app/global";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -10,6 +9,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import MenuIcon from "@mui/icons-material/Menu";
 import Link from "next/link";
 import { useState } from "react";
 
@@ -29,23 +29,23 @@ const Admin_navbar = ({ student }: adminnavbarprops) => {
         <ul className="flex flex-row space-x-20 font-semibold text-sm text-white">
           <li className="group relative">
             <Link href={"/"}>Kalender</Link>
-            <span className="block max-w-0 group-hover:max-w-full transition-all duration-500 h-0.5 bg-tpPink"></span>
+            <span className="block max-w-0 group-hover:max-w-full transition-all duration-500 h-0.5 bg-tpPink" />
           </li>
           <li className="group relative">
             <Link href={"/admin_dashboard/events"}>Arrangementer</Link>
-            <span className="block max-w-0 group-hover:max-w-full transition-all duration-500 h-0.5 bg-tpPink"></span>
+            <span className="block max-w-0 group-hover:max-w-full transition-all duration-500 h-0.5 bg-tpPink" />
           </li>
           <li className="group relative">
             <Link href={"/admin_dashboard/companies"}>Bedrifter</Link>
-            <span className="block max-w-0 group-hover:max-w-full transition-all duration-500 h-0.5 bg-tpPink"></span>
+            <span className="block max-w-0 group-hover:max-w-full transition-all duration-500 h-0.5 bg-tpPink" />
           </li>
           <li className="group relative">
             <Link href={"/admin_dashboard/support"}>Support</Link>
-            <span className="block max-w-0 group-hover:max-w-full transition-all duration-500 h-0.5 bg-tpPink"></span>
+            <span className="block max-w-0 group-hover:max-w-full transition-all duration-500 h-0.5 bg-tpPink" />
           </li>
           <li className="group relative">
             <Link href={"/admin_dashboard/dots"}>Prikker</Link>
-            <span className="block max-w-0 group-hover:max-w-full transition-all duration-500 h-0.5 bg-tpPink"></span>
+            <span className="block max-w-0 group-hover:max-w-full transition-all duration-500 h-0.5 bg-tpPink" />
           </li>
           <li className="group relative">
             <Link
@@ -54,7 +54,7 @@ const Admin_navbar = ({ student }: adminnavbarprops) => {
             >
               Tp-medlemmer
             </Link>
-            <span className="block max-w-0 group-hover:max-w-full transition-all duration-500 h-0.5 bg-tpPink"></span>
+            <span className="block max-w-0 group-hover:max-w-full transition-all duration-500 h-0.5 bg-tpPink" />
           </li>
         </ul>
       </div>

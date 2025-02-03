@@ -1,11 +1,12 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
-import { useParams } from "next/navigation";
 import EventForm from "@/components/admin/EventForm";
 import InvitedStudyFilter from "@/components/admin/invited_study_filter";
 import { createClient } from "@/utils/supabase/client";
+import { useParams } from "next/navigation";
 import { useRouter } from "next/navigation";
+import type React from "react";
+import { useEffect, useState } from "react";
 
 const supabase = createClient();
 

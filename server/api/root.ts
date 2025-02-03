@@ -1,5 +1,5 @@
-import { createTRPCRouter, createCallerFactory } from "./trpc/init";
 import { studentsRouter } from "./routes/students";
+import { createCallerFactory, createTRPCRouter } from "./trpc/init";
 
 export const appRouter = createTRPCRouter({
   students: studentsRouter,

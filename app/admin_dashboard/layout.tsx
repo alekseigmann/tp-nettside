@@ -1,9 +1,9 @@
-import { redirect } from "next/navigation";
-import { createClient } from "@/utils/supabase/server";
-import Admin_navbar from "@/components/admin/Admin_navbar";
 import { Footer } from "@/components/Footer";
+import Admin_navbar from "@/components/admin/Admin_navbar";
+import { createClient } from "@/utils/supabase/server";
 import type { Metadata } from "next";
 import localFont from "next/font/local";
+import { redirect } from "next/navigation";
 import "@/style/globals.css";
 
 const geistSans = localFont({
@@ -35,7 +35,7 @@ export default async function RootLayout({
     .single();
 
   //Students that are only users will not have access to all the urls in this
-  if (student.role == "user") {
+  if (student.role === "user") {
     redirect("/");
   }
 

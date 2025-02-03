@@ -1,11 +1,6 @@
 "use client";
 
-import { Company, CompanyContact, Tpmember } from "@/app/global";
-import { Input } from "../ui/input";
-import { Button } from "../ui/button";
-import { useEffect, useState } from "react";
-import CompanyListItem from "./CompanyListItem";
-import Link from "next/link";
+import type { Company, CompanyContact, Tpmember } from "@/app/global";
 import {
   Select,
   SelectContent,
@@ -13,6 +8,11 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { Button } from "../ui/button";
+import { Input } from "../ui/input";
+import CompanyListItem from "./CompanyListItem";
 
 type companylistitemprops = {
   companies: Company[];
@@ -84,9 +84,9 @@ const CompanyFilter = ({
                 ?.name
             }
             currentcontact={contacts.find(
-              (e) => e.company == company.org_number || e.iscurrent == true,
+              (e) => e.company === company.org_number || e.iscurrent === true,
             )}
-          ></CompanyListItem>
+          />
         ))}
       </div>
     </div>

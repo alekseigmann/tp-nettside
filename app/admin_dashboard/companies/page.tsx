@@ -5,8 +5,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { createClient } from "@/utils/supabase/server";
 import {
-  ReactElement,
   JSXElementConstructor,
+  ReactElement,
   ReactNode,
   ReactPortal,
 } from "react";
@@ -38,7 +38,7 @@ export default async function Companies() {
         companies={data}
         tpmembers={tpmembers}
         contacts={contactpersons}
-      ></CompanyFilter>
+      />
     </div>
   );
 }

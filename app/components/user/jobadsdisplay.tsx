@@ -1,7 +1,10 @@
 "use client";
 
 import type { Company, Jobad } from "@/app/global";
+import Link from "next/link";
 import { useState } from "react";
+import { Button } from "../ui/button";
+import { Checkbox } from "../ui/checkbox";
 import { Input } from "../ui/input";
 import {
   Select,
@@ -10,9 +13,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "../ui/select";
-import { Checkbox } from "../ui/checkbox";
-import { Button } from "../ui/button";
-import Link from "next/link";
 
 type jobadsdisplayprops = {
   jobads: Jobad[];
@@ -112,7 +112,7 @@ const Jobadsdisplay = ({ jobads, companies }: jobadsdisplayprops) => {
             onChange={(e) => setSearchquery(e.target.value)}
             value={searchquery}
             placeholder="Søk..."
-          ></Input>
+          />
 
           <div className="flex flex-col items-center">
             <h1 className="text-lg font-semibold mb-2">Stillingstype</h1>
@@ -141,7 +141,7 @@ const Jobadsdisplay = ({ jobads, companies }: jobadsdisplayprops) => {
                     checked={checked[0]}
                     onClick={(e) => handleyear(1)}
                     className="w-6 h-6 sm:w-4 sm:h-4 lg:w-6 lg:h-6 rounded-full"
-                  ></Checkbox>
+                  />
                   <p>1.</p>
                 </div>
                 <div className="flex flex-row items-center justify-center space-x-2">
@@ -149,7 +149,7 @@ const Jobadsdisplay = ({ jobads, companies }: jobadsdisplayprops) => {
                     checked={checked[1]}
                     onClick={(e) => handleyear(2)}
                     className="w-6 h-6 sm:w-4 sm:h-4 lg:w-6 lg:h-6 rounded-full"
-                  ></Checkbox>
+                  />
                   <p>2.</p>
                 </div>
                 <div className="flex flex-row items-center justify-center space-x-2">
@@ -157,7 +157,7 @@ const Jobadsdisplay = ({ jobads, companies }: jobadsdisplayprops) => {
                     checked={checked[2]}
                     onClick={(e) => handleyear(3)}
                     className="w-6 h-6 sm:w-4 sm:h-4 lg:w-6 lg:h-6 rounded-full"
-                  ></Checkbox>
+                  />
                   <p>3.</p>
                 </div>
               </div>
@@ -168,7 +168,7 @@ const Jobadsdisplay = ({ jobads, companies }: jobadsdisplayprops) => {
                     checked={checked[3]}
                     onClick={(e) => handleyear(4)}
                     className="w-6 h-6 sm:w-4 sm:h-4 lg:w-6 lg:h-6 rounded-full"
-                  ></Checkbox>
+                  />
                   <p>4.</p>
                 </div>
                 <div className="flex flex-row items-center justify-center space-x-2">
@@ -176,7 +176,7 @@ const Jobadsdisplay = ({ jobads, companies }: jobadsdisplayprops) => {
                     checked={checked[4]}
                     onClick={(e) => handleyear(5)}
                     className="w-6 h-6 sm:w-4 sm:h-4 lg:w-6 lg:h-6 rounded-full"
-                  ></Checkbox>
+                  />
                   <p>5.</p>
                 </div>
               </div>
@@ -212,14 +212,14 @@ const Jobadsdisplay = ({ jobads, companies }: jobadsdisplayprops) => {
         <div className="flex flex-col w-4/5 mx-8 space-y-8">
           {displayedjobads.map((jobad) => {
             const formattedDeadline = new Date(
-              jobad.deadline
+              jobad.deadline,
             ).toLocaleDateString("no-NO", {
               day: "2-digit",
               month: "2-digit",
               year: "numeric",
             });
             const companyurl = companies.find(
-              (company) => company.org_number === jobad.company
+              (company) => company.org_number === jobad.company,
             )?.logo_url;
             return (
               <Link

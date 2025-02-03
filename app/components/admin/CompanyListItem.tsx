@@ -1,14 +1,14 @@
 "use client";
 
-import { Company, CompanyContact } from "@/app/global";
-import { Textarea } from "../ui/textarea";
+import type { Company, CompanyContact } from "@/app/global";
 import Link from "next/link";
 import router from "next/router";
 import { useEffect } from "react";
+import { Textarea } from "../ui/textarea";
 
 type companylistitemprops = {
   company: Company;
-  responsible: String;
+  responsible: string;
   currentcontact: CompanyContact;
 };
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { SupportCase } from "@/app/global";
+import type { SupportCase } from "@/app/global";
 import SupportTable from "@/components/admin/SupportTable";
 import { createClient } from "@/utils/supabase/client";
 import { useEffect, useState } from "react";

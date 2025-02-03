@@ -1,7 +1,8 @@
 // components/FileUpload.tsx
-import React, { useEffect, useState, useCallback } from "react";
+import type React from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useDropzone } from "react-dropzone";
-import { ControllerRenderProps, FieldError } from "react-hook-form";
+import type { ControllerRenderProps, FieldError } from "react-hook-form";
 
 interface FileUploadProps {
   field: ControllerRenderProps<any, "logo">;
@@ -41,9 +42,8 @@ const FileUpload: React.FC<FileUploadProps> = ({ field, error }) => {
         URL.revokeObjectURL(objectUrl);
         setPreview(null);
       };
-    } else {
-      setPreview(null);
     }
+    setPreview(null);
   }, [field.value]);
 
   return (

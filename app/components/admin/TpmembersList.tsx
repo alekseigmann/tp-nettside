@@ -1,11 +1,6 @@
 "use client";
 
-import { Student, Tpmember } from "@/app/global";
-import { createClient } from "@/utils/supabase/client";
-import { User } from "@supabase/supabase-js";
-import { useEffect, useState } from "react";
-import { Button } from "../ui/button";
-import { Input } from "../ui/input";
+import type { Student, Tpmember } from "@/app/global";
 import {
   Select,
   SelectContent,
@@ -13,6 +8,11 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { createClient } from "@/utils/supabase/client";
+import type { User } from "@supabase/supabase-js";
+import { useEffect, useState } from "react";
+import { Button } from "../ui/button";
+import { Input } from "../ui/input";
 
 type Tpmembersprops = {
   tpmembers: Tpmember[];
@@ -90,7 +90,7 @@ const TpmembersList = ({ tpmembers, students, user }: Tpmembersprops) => {
     const newMember: Tpmember = {
       id: selectedStudent.id,
       name: selectedStudent.name,
-      phone: parseInt(phone),
+      phone: Number.parseInt(phone),
       position: position,
       tp_mail: tpmail,
     };
@@ -136,7 +136,7 @@ const TpmembersList = ({ tpmembers, students, user }: Tpmembersprops) => {
                     className="px-3 py-2 hover:bg-gray-100 cursor-pointer"
                     onClick={() => {
                       setSelectedStudent(student);
-                      setStudentSearch(student.name + ", " + student.email);
+                      setStudentSearch(`${student.name}, ${student.email}`);
                     }}
                   >
                     {student.name}, {student.email}

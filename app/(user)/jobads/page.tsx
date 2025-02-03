@@ -25,7 +25,7 @@ export default async function Stillingsannonser() {
 
   return (
     <div className="flex flex-col min-h-screen max-w-screen">
-      <Jobadsdisplay jobads={jobads} companies={companies}></Jobadsdisplay>
+      <Jobadsdisplay jobads={jobads} companies={companies} />
     </div>
   );
 }

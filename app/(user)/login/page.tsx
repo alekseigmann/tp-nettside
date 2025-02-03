@@ -1,6 +1,6 @@
 import { Input } from "@/app/components/ui/input";
-import { login, signup } from "./actions";
 import InteractiveDiv from "./InteractiveDiv";
+import { login, signup } from "./actions";
 
 export default function LoginPage() {
   return (

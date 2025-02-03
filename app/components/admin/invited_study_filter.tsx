@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from "react";
 import { createClient } from "@/utils/supabase/client";
+import React, { useState, useEffect } from "react";
 
 interface StudyProgram {
   name: string;
@@ -178,7 +178,7 @@ const InvitedStudyFilter: React.FC<InvitedStudyFilterProps> = ({
                     onChange={(e) =>
                       handleNumberChange(
                         category.name,
-                        parseInt(e.target.value),
+                        Number.parseInt(e.target.value),
                       )
                     }
                     className="w-full text-xs"

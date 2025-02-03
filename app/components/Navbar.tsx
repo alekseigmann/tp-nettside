@@ -1,6 +1,6 @@
 "use client";
 
-import { Student } from "../global";
+import MenuIcon from "@mui/icons-material/Menu";
 import Link from "next/link";
 import { useEffect } from "react";
 import {
@@ -11,8 +11,8 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "../components/ui/dropdown-menu";
+import type { Student } from "../global";
 import Login from "./login";
-import MenuIcon from "@mui/icons-material/Menu";
 
 type navbarprops = {
   student: Student;
@@ -27,7 +27,7 @@ const Navbar = ({ student }: navbarprops) => {
   };
 
   const isadmin = (role: string) => {
-    if (role == "board" || role == "admin") {
+    if (role === "board" || role === "admin") {
       return true;
     }
     return false;
@@ -44,19 +44,19 @@ const Navbar = ({ student }: navbarprops) => {
         <ul className="flex flex-row space-x-20 font-semibold text-sm text-white">
           <li className="group relative">
             <Link href={"/arrangementer"}>Arrangementer</Link>
-            <span className="block max-w-0 group-hover:max-w-full transition-all duration-500 h-0.5 bg-tpPink"></span>
+            <span className="block max-w-0 group-hover:max-w-full transition-all duration-500 h-0.5 bg-tpPink" />
           </li>
           <li className="group relative">
             <Link href={"/jobads"}>Stillingsannonser</Link>
-            <span className="block max-w-0 group-hover:max-w-full transition-all duration-500 h-0.5 bg-tpPink"></span>
+            <span className="block max-w-0 group-hover:max-w-full transition-all duration-500 h-0.5 bg-tpPink" />
           </li>
           <li className="group relative">
             <Link href={"/"}>Kalender</Link>
-            <span className="block max-w-0 group-hover:max-w-full transition-all duration-500 h-0.5 bg-tpPink"></span>
+            <span className="block max-w-0 group-hover:max-w-full transition-all duration-500 h-0.5 bg-tpPink" />
           </li>
           <li className="group relative">
             <Link href={"/"}>Om oss</Link>
-            <span className="block max-w-0 group-hover:max-w-full transition-all duration-500 h-0.5 bg-tpPink"></span>
+            <span className="block max-w-0 group-hover:max-w-full transition-all duration-500 h-0.5 bg-tpPink" />
           </li>
         </ul>
       </div>

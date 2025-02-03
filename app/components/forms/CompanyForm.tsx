@@ -1,9 +1,7 @@
 "use client";
 
-import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm } from "react-hook-form";
-import { z } from "zod";
-import { Terminal } from "lucide-react";
+import type { Company, Tpmember } from "@/app/global";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import {
   Form,
@@ -14,9 +12,6 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { createClient } from "@/utils/supabase/client";
-import { Company, Tpmember } from "@/app/global";
-import { Textarea } from "../ui/textarea";
 import {
   Select,
   SelectContent,
@@ -25,9 +20,14 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
+import { createClient } from "@/utils/supabase/client";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Terminal } from "lucide-react";
 import React, { useCallback, useState } from "react";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
 import FileUpload from "../FileUpload";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Textarea } from "../ui/textarea";
 
 const formSchema = z.object({
   org_number: z
@@ -131,7 +131,7 @@ export function CompanyForm({ tpMembers }: CompanyFormProps) {
         //Nå er URL hentet ut, så da kan det nye selskapet lages og legges til databasen
 
         const newCompany: Company = {
-          org_number: parseInt(values.org_number),
+          org_number: Number.parseInt(values.org_number),
           company_name: values.company_name,
           description: values.description,
           key_account: values.key_account,
@@ -179,7 +179,7 @@ export function CompanyForm({ tpMembers }: CompanyFormProps) {
             <FormItem>
               <FormLabel>Organisasjonsnummer</FormLabel>
               <FormControl>
-                <Input type="string" placeholder="" {...field}></Input>
+                <Input type="string" placeholder="" {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -192,7 +192,7 @@ export function CompanyForm({ tpMembers }: CompanyFormProps) {
             <FormItem>
               <FormLabel>Navn på firma</FormLabel>
               <FormControl>
-                <Input placeholder="" {...field}></Input>
+                <Input placeholder="" {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -205,7 +205,7 @@ export function CompanyForm({ tpMembers }: CompanyFormProps) {
             <FormItem>
               <FormLabel>Beskrivelse av selskapet</FormLabel>
               <FormControl>
-                <Textarea placeholder="" {...field}></Textarea>
+                <Textarea placeholder="" {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -261,7 +261,7 @@ export function CompanyForm({ tpMembers }: CompanyFormProps) {
                   <Switch
                     checked={field.value}
                     onCheckedChange={(checked) => field.onChange(checked)}
-                  ></Switch>
+                  />
                 </FormControl>
               </div>
             </FormItem>

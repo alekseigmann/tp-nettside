@@ -4,6 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Controller, useForm } from "react-hook-form";
 import { z } from "zod";
 
+import type { Company, Jobad } from "@/app/global";
 import { Button } from "@/components/ui/button";
 import {
   Form,
@@ -14,11 +15,6 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { createClient } from "@/utils/supabase/client";
-import { Company, Jobad } from "@/app/global";
-import { DatePicker } from "../ui/datepicker";
-import { Checkbox } from "../ui/checkbox";
-import RichTextEditor from "../texteditor";
 import {
   Select,
   SelectContent,
@@ -26,7 +22,11 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { createClient } from "@/utils/supabase/client";
 import { useRouter } from "next/navigation";
+import RichTextEditor from "../texteditor";
+import { Checkbox } from "../ui/checkbox";
+import { DatePicker } from "../ui/datepicker";
 
 const industries = [
   "Bygg",

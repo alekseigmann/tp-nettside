@@ -1,14 +1,15 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
-import { useParams } from "next/navigation";
-import EventForm from "@/components/admin/EventForm";
-import { createClient } from "@/utils/supabase/client";
 import Attendees from "@/components/admin/Attendees";
 import Billinfo from "@/components/admin/Billinfo";
-import Link from "next/link";
+import EventForm from "@/components/admin/EventForm";
 import { Button } from "@/components/ui/button";
+import { createClient } from "@/utils/supabase/client";
+import Link from "next/link";
+import { useParams } from "next/navigation";
 import router from "next/router";
+import type React from "react";
+import { useEffect, useState } from "react";
 
 const supabase = createClient();
 
@@ -108,14 +109,14 @@ const EventInfo: React.FC = () => {
             initialEventData={eventData}
             readOnly
             companies={[]}
-            handleCompanySearch={function (searchTerm: string): void {
+            handleCompanySearch={(searchTerm: string): void => {
               throw new Error("Function not implemented.");
             }}
             filteredCompanies={[]}
-            setDropdownVisible={function (visible: boolean): void {
+            setDropdownVisible={(visible: boolean): void => {
               throw new Error("Function not implemented.");
             }}
-            setCompany={function (company: string): void {
+            setCompany={(company: string): void => {
               throw new Error("Function not implemented.");
             }}
             loading={false}

@@ -16,7 +16,7 @@ export default async function Newcompaniy() {
     <div className="flex flex-col min-h-screen items-center">
       <h1 className="text-3xl font-semi m-10">Legg til en ny bedrift</h1>
 
-      <CompanyForm tpMembers={tpmembers}></CompanyForm>
+      <CompanyForm tpMembers={tpmembers} />
     </div>
   );
 }

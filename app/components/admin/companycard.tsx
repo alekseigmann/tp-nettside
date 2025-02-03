@@ -1,10 +1,14 @@
 "use client";
 
-import { Company, CompanyContact, Tpmember, Comment } from "@/app/global";
-import { Button } from "../ui/button";
-import { Separator } from "../ui/separator";
-import { Input } from "../ui/input";
-import { useCallback, useState } from "react";
+import type { Comment, Company, CompanyContact, Tpmember } from "@/app/global";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import {
   Sheet,
   SheetContent,
@@ -14,27 +18,23 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 import { Textarea } from "@/components/ui/textarea";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { Checkbox } from "../ui/checkbox";
-import { ContactForm } from "../forms/ContactForm";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import { createClient } from "@/utils/supabase/client";
-import { User } from "@supabase/supabase-js";
 import ArrowRightIcon from "@mui/icons-material/ArrowRight";
 import {
   Dialog,
-  DialogTrigger,
   DialogContent,
-  DialogTitle,
   DialogDescription,
+  DialogTitle,
+  DialogTrigger,
 } from "@radix-ui/react-dialog";
+import type { User } from "@supabase/supabase-js";
 import Link from "next/link";
+import { useCallback, useState } from "react";
+import { ContactForm } from "../forms/ContactForm";
+import { Button } from "../ui/button";
+import { Checkbox } from "../ui/checkbox";
+import { Input } from "../ui/input";
+import { Separator } from "../ui/separator";
 
 type companycardprops = {
   company: Company;
@@ -56,7 +56,7 @@ const Companycard = ({
   const supabase = createClient();
 
   const [current_contact, setCurrent_contact] = useState(
-    contacts.filter((c) => c.iscurrent == true),
+    contacts.filter((c) => c.iscurrent === true),
   );
   const [displayedContacts, setDisplayedContacts] = useState(contacts);
   const [displayedcomments, setDisplayedComments] = useState(comments);
@@ -79,7 +79,7 @@ const Companycard = ({
       c.id === id ? { ...c, iscurrent: true } : { ...c, iscurrent: false },
     );
     setDisplayedContacts(updatedContacts);
-    setCurrent_contact(updatedContacts.filter((c) => c.iscurrent == true));
+    setCurrent_contact(updatedContacts.filter((c) => c.iscurrent === true));
   }
 
   //Updates the person of contact or adds a new contact person to the DB
@@ -94,7 +94,7 @@ const Companycard = ({
 
   //Adds new comment to the database
   async function addcomment() {
-    if (commentText.length == 0) {
+    if (commentText.length === 0) {
       return;
     }
 
@@ -154,8 +154,8 @@ const Companycard = ({
 
   async function handleCompanyEdit() {
     if (
-      company.responsible != responsible ||
-      company.description != companydescription
+      company.responsible !== responsible ||
+      company.description !== companydescription
     ) {
       const { error } = await supabase
         .from("companies")
@@ -247,12 +247,12 @@ const Companycard = ({
           }}
         >
           <SheetTrigger className="flex flex-row items-center justify-center px-2 py-2 rounded-sm bg-tpPink text-white">
-            {contacts.length == 0
+            {contacts.length === 0
               ? "Legg til Kontaktperson +"
               : "Endre Kontaktperson"}
           </SheetTrigger>
           <SheetContent className="z-[1000]">
-            {displayedContacts.length != 0 && (
+            {displayedContacts.length !== 0 && (
               <div>
                 <SheetHeader>
                   <SheetTitle>Endre nåverende kontaktperson</SheetTitle>
@@ -283,7 +283,7 @@ const Companycard = ({
             <ContactForm
               companyId={company.org_number}
               onSuccess={handleContactSuccess}
-            ></ContactForm>
+            />
 
             <div className="mt-8">
               Slette og/eller redigere kontaktperson funksjon?
@@ -306,7 +306,7 @@ const Companycard = ({
               value={company.key_account}
               disabled={!edit}
               className={`w-2/3 cursor-text bg-tpBg ${!edit ? "border-none shadow-none" : ""}`}
-            ></Input>
+            />
           </div>
 
           <div className="flex flex-row items-center space-x-4">
@@ -316,7 +316,7 @@ const Companycard = ({
               onChange={(e) => setcompanydescription(e.target.value)}
               disabled={!edit}
               className={`w-2/3 min-h-60 cursor-text ${!edit ? "border-none shadow-none resize-none" : ""}`}
-            ></Textarea>
+            />
           </div>
 
           <div className="flex flex-row items-center space-x-4">
@@ -331,7 +331,7 @@ const Companycard = ({
               >
                 <SelectValue
                   placeholder={tpmembers
-                    .filter((mem) => mem.id == company.responsible)
+                    .filter((mem) => mem.id === company.responsible)
                     .map((mem) => mem.name)}
                 />
               </SelectTrigger>
@@ -350,7 +350,7 @@ const Companycard = ({
         <div className="mt-4 bg-tpPink w-[2px] text-tpPink" />
 
         {/* Contact information on the company */}
-        {current_contact.length == 0 ? (
+        {current_contact.length === 0 ? (
           <div className="flex flex-col w-full mt-10 md:w-1/2 md:mt-0 md:ml-4">
             <div className="flex flex-row items-center space-x-8">
               <h1 className="text-2xl font-semibold">Kontaktperson</h1>
@@ -391,7 +391,7 @@ const Companycard = ({
                   Tidligere kontaktpersoner:
                 </h2>
                 {displayedContacts
-                  .filter((c) => c.iscurrent == false)
+                  .filter((c) => c.iscurrent === false)
                   .map((contact, key) => (
                     <div
                       className="flex flex-col ml-4 rounded-md  w-full lg:flex-row md:space-x-8 2xl:w-3/4 p-2 my-2"
@@ -422,7 +422,7 @@ const Companycard = ({
               value={commentText}
               onChange={(e) => setcommentText(e.target.value)}
               className="max-h-28 max-w-96 resize-none p-2"
-            ></Textarea>
+            />
             <Button onClick={addcomment}>Legg til</Button>
           </div>
           <ScrollArea className=" w-full max-h-96 rounded-md p-2 overflow-y-scroll">
@@ -432,7 +432,7 @@ const Companycard = ({
                   <h1 className="flex flex-row items-center space-x-4">
                     <p className="font-bold text-lg">
                       {tpmembers
-                        .filter((mem) => mem.id == comment.written_by)
+                        .filter((mem) => mem.id === comment.written_by)
                         .map((m) => m.name)}
                     </p>
                     <p className="text-slate-500 text-sm">

@@ -1,6 +1,6 @@
+import { supabase } from "@/server/db";
 import { initTRPC } from "@trpc/server";
 import { cache } from "react";
-import { supabase } from "@/server/db";
 
 /**
  * 1. CONTEXT

@@ -1,9 +1,9 @@
 import { Button } from "../ui/button";
 
-interface Billinfo {}
+type Billinfo = {};
 
 const Billinfo: React.FC<Billinfo> = () => {
-  return <div className="flex flex-row items-center text-center"></div>;
+  return <div className="flex flex-row items-center text-center" />;
 };
 
 export default Billinfo;

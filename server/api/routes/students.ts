@@ -1,4 +1,4 @@
-import { createTRPCRouter, baseProcedure } from "../trpc/init";
+import { baseProcedure, createTRPCRouter } from "../trpc/init";
 
 export const studentsRouter = createTRPCRouter({
   getAll: baseProcedure.query(async ({ ctx }) => {
