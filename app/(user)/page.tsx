@@ -1,5 +1,5 @@
 import { Student } from "@/app/global";
-import { Footer } from "@/components/Footer";
+import { Footer } from "@/app/components/Footer";
 import { createClient } from "@/utils/supabase/server";
 import { redirect } from "next/navigation";
 import "quill/dist/quill.snow.css";

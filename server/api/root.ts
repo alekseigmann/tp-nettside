@@ -1,8 +1,12 @@
 import { studentsRouter } from "./routes/students";
+import {jobsRouter} from "./routes/jobs";
+import {companiesRouter} from "./routes/companies"
 import { createCallerFactory, createTRPCRouter } from "./trpc/init";
 
 export const appRouter = createTRPCRouter({
   students: studentsRouter,
+  jobs: jobsRouter,
+  companies: companiesRouter,
 });
 // export type definition of API
 export type AppRouter = typeof appRouter;

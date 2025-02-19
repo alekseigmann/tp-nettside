@@ -1,6 +1,6 @@
 "use client";
 
-import type { Comment, Company, CompanyContact, Tpmember } from "@/app/global";
+import type { Comment, Company, CompanyContactPerson, TPmember } from "@/app/global";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import {
   Select,
@@ -8,7 +8,7 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select";
+} from "@/app/components/ui/select";
 import {
   Sheet,
   SheetContent,
@@ -16,8 +16,8 @@ import {
   SheetHeader,
   SheetTitle,
   SheetTrigger,
-} from "@/components/ui/sheet";
-import { Textarea } from "@/components/ui/textarea";
+} from "@/app/components/ui/sheet";
+import { Textarea } from "@/app/components/ui/textarea";
 import { createClient } from "@/utils/supabase/client";
 import ArrowRightIcon from "@mui/icons-material/ArrowRight";
 import {
@@ -38,8 +38,8 @@ import { Separator } from "../ui/separator";
 
 type companycardprops = {
   company: Company;
-  contacts: CompanyContact[];
-  tpmembers: Tpmember[];
+  contacts: CompanyContactPerson[];
+  tpmembers: TPmember[];
   comments: Comment[];
   user: User | null;
 };
@@ -117,7 +117,7 @@ const Companycard = ({
   }
 
   // Callback function to handle successful contact addition
-  const handleContactSuccess = useCallback((newContact: CompanyContact) => {
+  const handleContactSuccess = useCallback((newContact: CompanyContactPerson) => {
     console.log("Kontaktperson lagt til!", newContact);
     setDisplayedContacts([...displayedContacts, newContact]);
     setIsOpen(false); // Close the Sheet

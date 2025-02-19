@@ -1,31 +1,20 @@
+'use client'
 import Jobadsdisplay from "@/app/components/user/jobadsdisplay";
-import { createClient } from "@/utils/supabase/server";
+import useJobs from "@/app/hooks/useJobs";
+import useCompanies from "@/app/hooks/useCompanies";
 
-export default async function Stillingsannonser() {
-  const supabase = createClient();
+export default function Stillingsannonser() {
+  const { jobs, jobsLoading } = useJobs();
+  const { companies, companiesLoading } = useCompanies();
+  console.log(jobs, companies)
 
-  const { data: jobads, error: jobaderror } = await supabase
-    .from("JobListing")
-    .select("*");
-
-  if (jobaderror) {
-    return jobaderror;
-  }
-
-  const companyIds = jobads.map((jobad) => jobad.company);
-
-  const { data: companies, error: companyerror } = await supabase
-    .from("Company")
-    .select("*")
-    .in("org_number", companyIds);
-
-  if (companyerror) {
-    return companyerror;
+  if (jobsLoading || companiesLoading) {
+    return <div>Loading...</div>;
   }
 
   return (
     <div className="flex flex-col min-h-screen max-w-screen">
-      <Jobadsdisplay jobads={jobads} companies={companies} />
+      <Jobadsdisplay jobads={jobs} companies={companies} />
     </div>
   );
 }

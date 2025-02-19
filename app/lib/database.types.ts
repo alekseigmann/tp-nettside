@@ -7,9 +7,34 @@ export type Json =
   | Json[];
 
 export type Database = {
+  graphql_public: {
+    Tables: {
+      [_ in never]: never;
+    };
+    Views: {
+      [_ in never]: never;
+    };
+    Functions: {
+      graphql: {
+        Args: {
+          operationName?: string;
+          query?: string;
+          variables?: Json;
+          extensions?: Json;
+        };
+        Returns: Json;
+      };
+    };
+    Enums: {
+      [_ in never]: never;
+    };
+    CompositeTypes: {
+      [_ in never]: never;
+    };
+  };
   public: {
     Tables: {
-      comments: {
+      Comment: {
         Row: {
           comment: string | null;
           company: number | null;
@@ -36,19 +61,19 @@ export type Database = {
             foreignKeyName: "comments_company_fkey";
             columns: ["company"];
             isOneToOne: false;
-            referencedRelation: "companies";
+            referencedRelation: "Company";
             referencedColumns: ["org_number"];
           },
           {
             foreignKeyName: "comments_written_by_fkey";
             columns: ["written_by"];
             isOneToOne: false;
-            referencedRelation: "tp_members";
+            referencedRelation: "TPMember";
             referencedColumns: ["id"];
           },
         ];
       };
-      companies: {
+      Company: {
         Row: {
           company_name: string;
           created_at: string;
@@ -81,12 +106,12 @@ export type Database = {
             foreignKeyName: "companies_responsible_fkey";
             columns: ["responsible"];
             isOneToOne: false;
-            referencedRelation: "students";
+            referencedRelation: "Student";
             referencedColumns: ["id"];
           },
         ];
       };
-      company_contact_person: {
+      CompanyContactPerson: {
         Row: {
           company: number | null;
           created_at: string;
@@ -119,55 +144,12 @@ export type Database = {
             foreignKeyName: "company_contact_person_company_fkey";
             columns: ["company"];
             isOneToOne: false;
-            referencedRelation: "companies";
+            referencedRelation: "Company";
             referencedColumns: ["org_number"];
           },
         ];
       };
-      event_studies: {
-        Row: {
-          allowed_years: Json[] | null;
-          event_id: number | null;
-          id: number;
-          study_id: string | null;
-        };
-        Insert: {
-          allowed_years?: Json[] | null;
-          event_id?: number | null;
-          id?: number;
-          study_id?: string | null;
-        };
-        Update: {
-          allowed_years?: Json[] | null;
-          event_id?: number | null;
-          id?: number;
-          study_id?: string | null;
-        };
-        Relationships: [
-          {
-            foreignKeyName: "event_studies_event_id_fkey";
-            columns: ["event_id"];
-            isOneToOne: false;
-            referencedRelation: "events";
-            referencedColumns: ["id"];
-          },
-          {
-            foreignKeyName: "event_studies_study_id_fkey";
-            columns: ["study_id"];
-            isOneToOne: false;
-            referencedRelation: "study";
-            referencedColumns: ["name"];
-          },
-          {
-            foreignKeyName: "event_studies_study_id_fkey1";
-            columns: ["study_id"];
-            isOneToOne: false;
-            referencedRelation: "subPrograms";
-            referencedColumns: ["name_subprogram"];
-          },
-        ];
-      };
-      events: {
+      Event: {
         Row: {
           company: string | null;
           date: string | null;
@@ -209,12 +191,41 @@ export type Database = {
             foreignKeyName: "events_responsible_fkey";
             columns: ["responsible"];
             isOneToOne: false;
-            referencedRelation: "students";
+            referencedRelation: "Student";
             referencedColumns: ["id"];
           },
         ];
       };
-      jobads: {
+      Group: {
+        Row: {
+          contact_email: string | null;
+          id: number;
+          name: string;
+          parent_group: number | null;
+        };
+        Insert: {
+          contact_email?: string | null;
+          id?: number;
+          name: string;
+          parent_group?: number | null;
+        };
+        Update: {
+          contact_email?: string | null;
+          id?: number;
+          name?: string;
+          parent_group?: number | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "Group_parent_group_fkey";
+            columns: ["parent_group"];
+            isOneToOne: false;
+            referencedRelation: "Group";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      JobListing: {
         Row: {
           company: number | null;
           contact_info: string | null;
@@ -262,83 +273,95 @@ export type Database = {
             foreignKeyName: "jobads_company_fkey";
             columns: ["company"];
             isOneToOne: false;
-            referencedRelation: "companies";
+            referencedRelation: "Company";
             referencedColumns: ["org_number"];
           },
         ];
       };
-      role: {
+      Penalty: {
         Row: {
-          admin: boolean;
-          basic: boolean;
-          board: boolean;
-          Ekstern: boolean | null;
-          IT: boolean | null;
-          role: string;
+          reason: string | null;
+          source_event: number;
+          user: string;
+          weight: number | null;
         };
         Insert: {
-          admin: boolean;
-          basic: boolean;
-          board: boolean;
-          Ekstern?: boolean | null;
-          IT?: boolean | null;
-          role: string;
+          reason?: string | null;
+          source_event: number;
+          user: string;
+          weight?: number | null;
         };
         Update: {
-          admin?: boolean;
-          basic?: boolean;
-          board?: boolean;
-          Ekstern?: boolean | null;
-          IT?: boolean | null;
-          role?: string;
-        };
-        Relationships: [];
-      };
-      student_in_study: {
-        Row: {
-          specialization: string | null;
-          student_id: string;
-          study: string;
-          year: number | null;
-        };
-        Insert: {
-          specialization?: string | null;
-          student_id?: string;
-          study: string;
-          year?: number | null;
-        };
-        Update: {
-          specialization?: string | null;
-          student_id?: string;
-          study?: string;
-          year?: number | null;
+          reason?: string | null;
+          source_event?: number;
+          user?: string;
+          weight?: number | null;
         };
         Relationships: [
           {
-            foreignKeyName: "student_in_study_student_id_fkey";
-            columns: ["student_id"];
+            foreignKeyName: "Penalty_source_event_fkey";
+            columns: ["source_event"];
             isOneToOne: false;
-            referencedRelation: "students";
+            referencedRelation: "Event";
             referencedColumns: ["id"];
           },
           {
-            foreignKeyName: "student_in_study_study_fkey";
-            columns: ["study"];
+            foreignKeyName: "Penalty_user_fkey";
+            columns: ["user"];
             isOneToOne: false;
-            referencedRelation: "study";
-            referencedColumns: ["name"];
+            referencedRelation: "Student";
+            referencedColumns: ["id"];
           },
         ];
       };
-      students: {
+      Pool: {
+        Row: {
+          activation_date: string | null;
+          capacity: number | null;
+          event: number;
+          id: string;
+          name: string | null;
+          permission_group: number | null;
+        };
+        Insert: {
+          activation_date?: string | null;
+          capacity?: number | null;
+          event: number;
+          id?: string;
+          name?: string | null;
+          permission_group?: number | null;
+        };
+        Update: {
+          activation_date?: string | null;
+          capacity?: number | null;
+          event?: number;
+          id?: string;
+          name?: string | null;
+          permission_group?: number | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "Pool_event_fkey";
+            columns: ["event"];
+            isOneToOne: false;
+            referencedRelation: "Event";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "Pool_permission_group_fkey";
+            columns: ["permission_group"];
+            isOneToOne: false;
+            referencedRelation: "Group";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      Student: {
         Row: {
           created_at: string;
           email: string | null;
           firstname: string | null;
           id: string;
-          role: string | null;
-          study: string | null;
-          subprogram: string | null;
           surname: string | null;
           year: number | null;
         };
@@ -347,9 +370,6 @@ export type Database = {
           email?: string | null;
           firstname?: string | null;
           id?: string;
-          role?: string | null;
-          study?: string | null;
-          subprogram?: string | null;
           surname?: string | null;
           year?: number | null;
         };
@@ -358,84 +378,17 @@ export type Database = {
           email?: string | null;
           firstname?: string | null;
           id?: string;
-          role?: string | null;
-          study?: string | null;
-          subprogram?: string | null;
           surname?: string | null;
           year?: number | null;
         };
-        Relationships: [
-          {
-            foreignKeyName: "students_role_fkey";
-            columns: ["role"];
-            isOneToOne: false;
-            referencedRelation: "role";
-            referencedColumns: ["role"];
-          },
-          {
-            foreignKeyName: "students_study_fkey";
-            columns: ["study"];
-            isOneToOne: false;
-            referencedRelation: "study";
-            referencedColumns: ["name"];
-          },
-          {
-            foreignKeyName: "students_subprogram_fkey";
-            columns: ["subprogram"];
-            isOneToOne: false;
-            referencedRelation: "subPrograms";
-            referencedColumns: ["name_subprogram"];
-          },
-        ];
-      };
-      study: {
-        Row: {
-          name: string;
-          type: string;
-        };
-        Insert: {
-          name: string;
-          type: string;
-        };
-        Update: {
-          name?: string;
-          type?: string;
-        };
         Relationships: [];
       };
-      subPrograms: {
-        Row: {
-          name_subprogram: string;
-          parentprogram: string | null;
-          year: number[] | null;
-        };
-        Insert: {
-          name_subprogram: string;
-          parentprogram?: string | null;
-          year?: number[] | null;
-        };
-        Update: {
-          name_subprogram?: string;
-          parentprogram?: string | null;
-          year?: number[] | null;
-        };
-        Relationships: [
-          {
-            foreignKeyName: "subPrograms_parentprogram_fkey";
-            columns: ["parentprogram"];
-            isOneToOne: false;
-            referencedRelation: "study";
-            referencedColumns: ["name"];
-          },
-        ];
-      };
-      support_cases: {
+      SupportCase: {
         Row: {
           created_at: string;
           id: number;
           inquiry: string | null;
           last_response: string | null;
-          responsible: string | null;
           status: boolean | null;
           student: string | null;
           type: string | null;
@@ -445,7 +398,6 @@ export type Database = {
           id?: number;
           inquiry?: string | null;
           last_response?: string | null;
-          responsible?: string | null;
           status?: boolean | null;
           student?: string | null;
           type?: string | null;
@@ -455,29 +407,21 @@ export type Database = {
           id?: number;
           inquiry?: string | null;
           last_response?: string | null;
-          responsible?: string | null;
           status?: boolean | null;
           student?: string | null;
           type?: string | null;
         };
         Relationships: [
           {
-            foreignKeyName: "support_cases_responsible_fkey1";
-            columns: ["responsible"];
-            isOneToOne: false;
-            referencedRelation: "students";
-            referencedColumns: ["id"];
-          },
-          {
             foreignKeyName: "support_cases_student_fkey";
             columns: ["student"];
             isOneToOne: false;
-            referencedRelation: "students";
+            referencedRelation: "Student";
             referencedColumns: ["id"];
           },
         ];
       };
-      tp_members: {
+      TPMember: {
         Row: {
           created_at: string;
           id: string;
@@ -510,7 +454,7 @@ export type Database = {
             foreignKeyName: "tp_members_id_fkey";
             columns: ["id"];
             isOneToOne: true;
-            referencedRelation: "students";
+            referencedRelation: "Student";
             referencedColumns: ["id"];
           },
         ];

@@ -4,7 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 
-import type { CompanyContact } from "@/app/global";
+import type { CompanyContactPerson } from "@/app/global";
 import { Button } from "@/components/ui/button";
 import {
   Form,
@@ -13,8 +13,8 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-} from "@/components/ui/form";
-import { Input } from "@/components/ui/input";
+} from "@/app/components/ui/form";
+import { Input } from "@/app/components/ui/input";
 import { createClient } from "@/utils/supabase/client";
 
 const formSchema = z.object({
@@ -32,7 +32,7 @@ const formSchema = z.object({
 
 interface ContactFormProps {
   companyId: number;
-  onSuccess: (newContact: CompanyContact) => void;
+  onSuccess: (newContact: CompanyContactPerson) => void;
   // onError?: (error: Error) => void;
 }
 
@@ -49,7 +49,7 @@ export function ContactForm({ companyId, onSuccess }: ContactFormProps) {
   });
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
-    const newContact: CompanyContact = {
+    const newContact: CompanyContactPerson = {
       name: values.name,
       email: values.email,
       phone: values.phone,
