@@ -1,10 +1,12 @@
 import { studentsRouter } from "./routes/students";
+import { groupsRouter } from "./routes/groups";
 import { jobsRouter } from "./routes/jobs";
 import { companiesRouter } from "./routes/companies";
 import { createCallerFactory, createTRPCRouter } from "./trpc/init";
 
 export const appRouter = createTRPCRouter({
   students: studentsRouter,
+  groups: groupsRouter,
   jobs: jobsRouter,
   companies: companiesRouter,
 });
