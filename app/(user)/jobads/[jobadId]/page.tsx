@@ -1,35 +1,23 @@
-import Jobadcard from "@/components/user/jobadcard";
-import { createClient } from "@/utils/supabase/server";
+"use client";
+import Jobadcard from "@/app/components/user/jobadcard";
+import useJob from "@/app/hooks/useJob";
+import useCompany from "@/app/hooks/useCompany";
 
-export default async function JobadDetails({
+export default function JobadDetails({
   params,
 }: {
   params: { jobadId: string };
 }) {
-  const supabase = createClient();
+  const { job, jobLoading, jobError, company, companyLoading, companyError } =
+    useJob(params.jobadId);
 
-  // Decode the company name (it might be URL-encoded)
-  const id = decodeURIComponent(params.jobadId);
-
-  const { data: jobad, error } = await supabase
-    .from("jobads")
-    .select("*")
-    .eq("id", id)
-    .single();
-
-  const { data: company, error: companyerror } = await supabase
-    .from("companies")
-    .select("*")
-    .eq("org_number", jobad.company)
-    .single();
-
-  if (error) {
-    return error;
+  if (jobLoading || companyLoading) {
+    return <div>Loading...</div>;
   }
 
   return (
     <div className="flex flex-col min-h-screen m-4">
-      <Jobadcard jobad={jobad} company={company} />
+      <Jobadcard jobad={job} company={company} />
     </div>
   );
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import type { Company, Jobad } from "@/app/global";
+import type { Company, JobListing } from "@/app/global";
 import Link from "next/link";
 import { useState } from "react";
 import { Button } from "../ui/button";
@@ -15,7 +15,7 @@ import {
 } from "../ui/select";
 
 type jobadsdisplayprops = {
-  jobads: Jobad[];
+  jobads: JobListing[];
   companies: Company[];
 };
 

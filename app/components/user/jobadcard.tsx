@@ -1,11 +1,11 @@
-import type { Company, Jobad } from "@/app/global";
+import type { Company, JobListing } from "@/app/global";
 import Link from "next/link";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
 import { Separator } from "../ui/separator";
 
 type jobadcardprops = {
-  jobad: Jobad;
+  jobad: JobListing;
   company: Company;
 };
 
@@ -57,34 +57,36 @@ const Jobadcard = ({ jobad, company }: jobadcardprops) => {
           <p className="font-semibold">Sted:</p>
           <p>{jobad.location}</p>
         </div>
-
-        <p className="font-semibold mb-2">Årstrinn:</p>
-        <div className="flex flex-row space-x-1">
-          <p
-            className={`flex rounded-full w-6 h-6 items-center justify-center ${jobad.year_level.includes(1) ? "bg-tpPink" : "bg-slate-300"}`}
-          >
-            1
-          </p>
-          <p
-            className={`flex rounded-full w-6 h-6 items-center justify-center ${jobad.year_level.includes(2) ? "bg-tpPink" : "bg-slate-300"}`}
-          >
-            2
-          </p>
-          <p
-            className={`flex rounded-full w-6 h-6 items-center justify-center ${jobad.year_level.includes(3) ? "bg-tpPink" : "bg-slate-300"}`}
-          >
-            3
-          </p>
-          <p
-            className={`flex rounded-full w-6 h-6 items-center justify-center ${jobad.year_level.includes(4) ? "bg-tpPink" : "bg-slate-300"}`}
-          >
-            4
-          </p>
-          <p
-            className={`flex rounded-full w-6 h-6 items-center justify-center ${jobad.year_level.includes(5) ? "bg-tpPink" : "bg-slate-300"}`}
-          >
-            5
-          </p>
+        <div className="flex flex-row">
+          <p className="font-semibold mb-2">Årstrinn:</p>
+          <div className="w-4" />
+          <div className="flex flex-row space-x-1">
+            <p
+              className={`flex rounded-full w-6 h-6 items-center justify-center ${jobad.year_level.includes(1) ? "bg-tpPink" : "bg-slate-300"}`}
+            >
+              1
+            </p>
+            <p
+              className={`flex rounded-full w-6 h-6 items-center justify-center ${jobad.year_level.includes(2) ? "bg-tpPink" : "bg-slate-300"}`}
+            >
+              2
+            </p>
+            <p
+              className={`flex rounded-full w-6 h-6 items-center justify-center ${jobad.year_level.includes(3) ? "bg-tpPink" : "bg-slate-300"}`}
+            >
+              3
+            </p>
+            <p
+              className={`flex rounded-full w-6 h-6 items-center justify-center ${jobad.year_level.includes(4) ? "bg-tpPink" : "bg-slate-300"}`}
+            >
+              4
+            </p>
+            <p
+              className={`flex rounded-full w-6 h-6 items-center justify-center ${jobad.year_level.includes(5) ? "bg-tpPink" : "bg-slate-300"}`}
+            >
+              5
+            </p>
+          </div>
         </div>
 
         <Separator />

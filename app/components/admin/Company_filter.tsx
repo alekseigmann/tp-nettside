@@ -1,13 +1,13 @@
 "use client";
 
-import type { Company, CompanyContact, Tpmember } from "@/app/global";
+import type { Company, CompanyContactPerson, TPMember } from "@/app/global";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select";
+} from "@/app/components/ui/select";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Button } from "../ui/button";
@@ -16,8 +16,8 @@ import CompanyListItem from "./CompanyListItem";
 
 type companylistitemprops = {
   companies: Company[];
-  tpmembers: Tpmember[];
-  contacts: CompanyContact[];
+  tpmembers: TPmember[];
+  contacts: CompanyContactPerson[];
 };
 
 const CompanyFilter = ({
