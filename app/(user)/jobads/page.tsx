@@ -1,4 +1,4 @@
-'use client'
+"use client";
 import Jobadsdisplay from "@/app/components/user/jobadsdisplay";
 import useJobs from "@/app/hooks/useJobs";
 import useCompanies from "@/app/hooks/useCompanies";
@@ -6,7 +6,6 @@ import useCompanies from "@/app/hooks/useCompanies";
 export default function Stillingsannonser() {
   const { jobs, jobsLoading } = useJobs();
   const { companies, companiesLoading } = useCompanies();
-  console.log(jobs, companies)
 
   if (jobsLoading || companiesLoading) {
     return <div>Loading...</div>;

@@ -1,6 +1,11 @@
 "use client";
 
-import type { Comment, Company, CompanyContactPerson, TPmember } from "@/app/global";
+import type {
+  Comment,
+  Company,
+  CompanyContactPerson,
+  TPMember,
+} from "@/app/global";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import {
   Select,
@@ -39,7 +44,7 @@ import { Separator } from "../ui/separator";
 type companycardprops = {
   company: Company;
   contacts: CompanyContactPerson[];
-  tpmembers: TPmember[];
+  tpmembers: TPMember[];
   comments: Comment[];
   user: User | null;
 };
@@ -117,11 +122,14 @@ const Companycard = ({
   }
 
   // Callback function to handle successful contact addition
-  const handleContactSuccess = useCallback((newContact: CompanyContactPerson) => {
-    console.log("Kontaktperson lagt til!", newContact);
-    setDisplayedContacts([...displayedContacts, newContact]);
-    setIsOpen(false); // Close the Sheet
-  }, []);
+  const handleContactSuccess = useCallback(
+    (newContact: CompanyContactPerson) => {
+      console.log("Kontaktperson lagt til!", newContact);
+      setDisplayedContacts([...displayedContacts, newContact]);
+      setIsOpen(false); // Close the Sheet
+    },
+    [],
+  );
 
   // Handles deletion of the company
   const handleDelete = async () => {

@@ -1,6 +1,6 @@
 import { studentsRouter } from "./routes/students";
-import {jobsRouter} from "./routes/jobs";
-import {companiesRouter} from "./routes/companies"
+import { jobsRouter } from "./routes/jobs";
+import { companiesRouter } from "./routes/companies";
 import { createCallerFactory, createTRPCRouter } from "./trpc/init";
 
 export const appRouter = createTRPCRouter({

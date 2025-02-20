@@ -5,6 +5,7 @@ type Company = DB["public"]["Tables"]["Company"]["Row"];
 type JobListing = DB["public"]["Tables"]["JobListing"]["Row"];
 type Event = DB["public"]["Tables"]["Event"]["Row"];
 type TPMember = DB["public"]["Tables"]["TPMember"]["Row"];
-type CompanyContactPerson = DB["public"]["Tables"]["CompanyContactPerson"]["Row"];
+type CompanyContactPerson =
+  DB["public"]["Tables"]["CompanyContactPerson"]["Row"];
 type Comment = DB["public"]["Tables"]["Comment"]["Row"];
 type SupportCase = DB["public"]["Tables"]["SupportCase"]["Row"];
