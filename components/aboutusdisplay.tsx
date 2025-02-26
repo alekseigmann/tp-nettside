@@ -10,10 +10,11 @@ import { useState, ReactNode } from "react";
 import { Tpmember } from "@/app/global";
 
 type aboutusdisplayprops = {
+    url: String,
     tpmembers: Tpmember[],
 }
 
-const Aboutusdisplay = ({ tpmembers }: aboutusdisplayprops) => {
+const Aboutusdisplay = ({ tpmembers, url }: aboutusdisplayprops) => {
     const [content, setContent] = useState<ReactNode>(<OmOss />);
 
     const buttons = [
@@ -21,7 +22,7 @@ const Aboutusdisplay = ({ tpmembers }: aboutusdisplayprops) => {
         { label: "Medarbeidere", content: <Medarbeidere tpmembers={tpmembers} /> },
         { label: "Partnere", content: <Partnere /> },
         { label: "Linjeforeninger", content: <Linjeforeninger /> },
-        { label: "Undergrupper", content: <Undergrupper /> },
+        { label: "Undergrupper", content: <Undergrupper url={url} /> },
         { label: "Prospective", content: <Prospective /> },
     ];
 

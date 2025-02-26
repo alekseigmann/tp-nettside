@@ -15,14 +15,17 @@ export default async function About_us() {
     const {data, error} = await supabase
         .from('tp_members')
         .select("*"); 
+    const {data: url} = supabase.storage.from('images').getPublicUrl("subgroup")
 
     if (error) {
         return error.message;
     }
+
+    console.log(url)
     
     return (
         <div className="flex w-full min-h-screen">
-            <Aboutusdisplay tpmembers={data} ></Aboutusdisplay>
+            <Aboutusdisplay tpmembers={data} url={url.publicUrl} ></Aboutusdisplay>
         </div>
     );
 }

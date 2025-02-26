@@ -1,7 +1,11 @@
-export default function Undergrupper() {
+type url = {
+  url: String,
+}
+
+export default function Undergrupper({url}:url) {
     return (
       <div className="flex flex-col bg-purple-500 min-h-screen p-6 space-y-6 pr-20 text-[#0F2535]">
-       
+       <p>{url}</p>
         <div className="bg-red-500 p-6 rounded-lg shadow-lg">
           <h1 className="text-4xl font-bold mb-4">Undergrupper i Teknologiporten</h1>
           <p>
@@ -15,8 +19,7 @@ export default function Undergrupper() {
             <p className="mb-6">
               I styret sitter Teknologiportens leder, nestleder og personalansvarlig, samt seks undergruppeledere. Hovedoppgaven til styret er å sørge for den daglige driften av organisasjonen.
             </p>
-          <img src="/logo/styret (1).jpg" alt="Styret" className="rounded-lg shadow-lg" />
-          </div>
+            <img src={url + "/styret.jpg"} alt="Styret" className="rounded-lg shadow-lg" />          </div>
         </div>
 
         <div className="bg-pink-100 p-6 rounded-lg shadow-md flex-col items-center gap-4">
