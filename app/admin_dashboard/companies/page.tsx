@@ -1,7 +1,7 @@
 import { Company } from "@/app/global";
 import CompanyListItem from "@/components/admin/CompanyListItem";
 import CompanyFilter from "@/components/admin/Company_filter";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/app/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { createClient } from "@/utils/supabase/server";
 import {

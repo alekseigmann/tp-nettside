@@ -3,7 +3,7 @@
 import Attendees from "@/components/admin/Attendees";
 import Billinfo from "@/components/admin/Billinfo";
 import EventForm from "@/components/admin/EventForm";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/app/components/ui/button";
 import { createClient } from "@/utils/supabase/client";
 import Link from "next/link";
 import { useParams } from "next/navigation";

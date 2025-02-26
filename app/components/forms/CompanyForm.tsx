@@ -2,7 +2,7 @@
 
 import type { Company, Tpmember } from "@/app/global";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/app/components/ui/button";
 import {
   Form,
   FormControl,
