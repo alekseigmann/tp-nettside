@@ -14,15 +14,15 @@ type NewCompanycard = {
 const Card = ({dateDay,date, company, time, place, food} : NewCompanycard) => {
 
     return (
-        <div className="flex flex-col bg-white rounded-3xl w-1/3 h-3/4 pt-4">
+        <div className="flex flex-col bg-white rounded-3xl w-full h-3/4 pt-4">
             
             <div className= "flex flex-row h-1/4 items-center justify-center bg-transparent">
             {/* Må legge til funksjon her for å hente bilde for å stemme overns med arrangement */}
-                <img src="/logoer-KA/dnv_trans.png" alt= "Logo" className = "w-full h-full object-contain"/> 
+                <img src="../logoerKA/dnv_trans.png" alt= "Logo" className = "w-full h-full object-contain"/> 
 
             </div>
             
-            <div className= " flex flex-row items-center h-1/5 justify-center bg-transparent font-bold text-tpBlue text-2xl">
+            <div className= "flex flex-row items-center h-1/5 justify-center bg-transparent font-bold text-tpBlue text-2xl">
                 {dateDay}
 
             </div>
@@ -32,7 +32,7 @@ const Card = ({dateDay,date, company, time, place, food} : NewCompanycard) => {
                 <div className="flex flex-row bg-transparent w-1/3 p-5 justify-center">
 
                     <div className="flex flex-row bg-transparent w-1/3 ">
-                        <img src="/icons/cutlery.png" alt= "icon" className = "w-full h-full object-contain"/>
+                        <img src="../icons/cutlery.png" alt= "icon" className = "w-full h-full object-contain"/>
 
                     </div>
 
@@ -47,7 +47,7 @@ const Card = ({dateDay,date, company, time, place, food} : NewCompanycard) => {
                 <div className="flex flex-row bg-transparent w-1/3 p-5 jusitfy-center">
 
                     <div className="flex flex-row bg-transparent w-1/3 ">
-                        <img src="/icons/time.png" alt= "icon" className = "w-full h-full object-contain"/>
+                        <img src="../icons/time.png" alt= "icon" className = "w-full h-full object-contain"/>
 
                     </div>
 
@@ -67,7 +67,7 @@ const Card = ({dateDay,date, company, time, place, food} : NewCompanycard) => {
                 <div className="flex flex-row bg-transparent w-1/3 p-5 justify-center">
                     
                     <div className="flex flex-row bg-transparent w-1/3 ">
-                        <img src="/icons/pin.png" alt= "icon" className = "w-full h-full object-contain"/>
+                        <img src="../icons/pin.png" alt= "icon" className = "w-full h-full object-contain"/>
 
                     </div>
 
@@ -81,11 +81,11 @@ const Card = ({dateDay,date, company, time, place, food} : NewCompanycard) => {
                 <div className="flex flex-row bg-transparent w-1/3 p-5 justify-center">
 
                     <div className="flex flex-row bg-transparent w-1/3 ">
-                        <img src="/icons/calendar.png" alt= "icon" className = "w-full h-full object-contain"/>
+                        <img src="../icons/calendar.png" alt= "icon" className = "w-full h-full object-contain"/>
 
                     </div>
 
-                    <div className="flex flex-row bg-transparent w-1/2 text-medium text-tpBlue font-semi my-1">
+                    <div className="flex flex-row bg-transparent w-2/3 text-medium text-tpBlue font-semi my-1">
                         {date}
 
                     </div>

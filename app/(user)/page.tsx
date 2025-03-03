@@ -1,8 +1,18 @@
-// import { Student } from "@/app/global";
-// import { Footer } from "@/components/Footer";
-// import { createClient } from "@/utils/supabase/server";
-// import { redirect } from "next/navigation";
-// import "quill/dist/quill.snow.css";
+import { Footer } from "../components/Footer";
+import { createClient } from "@/utils/supabase/server";
+import { redirect } from 'next/navigation'
+import { Student } from "@/app/global"
+import Companycard from "../components/ui/fp-company-card";
+import Adcard from "../components/ui/job-ad-card";
+import NewCompanycard from "../components/ui/new-company-card";
+import Link from "next/link"
+import {
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+  CarouselNext,
+  CarouselPrevious,
+} from "@/app/components/ui/carousel"
 
 // export default async function Home() {
 //   const supabase = createClient();
@@ -30,21 +40,6 @@
 // }
 
 
-import { Footer } from "../components/Footer";
-import { createClient } from "@/utils/supabase/server";
-import { redirect } from 'next/navigation'
-import { Student } from "@/app/global"
-import Companycard from "../components/ui/fp-company-card";
-import Adcard from "../components/ui/job-ad-card";
-import NewCompanycard from "../components/ui/new-company-card";
-import Link from "next/link"
-import {
-  Carousel,
-  CarouselContent,
-  CarouselItem,
-  CarouselNext,
-  CarouselPrevious,
-} from "@/app/components/ui/carousel"
 
 
 
@@ -64,16 +59,16 @@ export default async function Home() {
   
   return (
     <>
-
+{/* TEKNOLOGIPORTEN */}
     <div className="flex flex-col h-screen ">
 
       <div className="flex flex-col h-1/6 w-screen px-10 ">
       
         <div className="flex flex-row justify-left h-3/5 ">
-          <img src="/logo/tp_helmork.png" alt= "TP logo" className = "w-96 object-contain"/>
+          <img src="../logo/tp_helmork.png" alt= "TP logo" className = "w-96 object-contain"/>
 
         </div>
-        <div className="flex flex-row justify-left h-2/5 font-bold text-2xl text-tpBlue">
+        <div className="flex flex-row justify-left h-2/5 font-bold lg:text-2xl md:text-xl text-tpBlue">
           NTNUs største multidisiplinære bedriftskontakt
         </div>
 
@@ -81,7 +76,7 @@ export default async function Home() {
 
       <div className="flex flex-row h-5/6 p-10 py-10">
 
-        <div className="flex flex-col w-3/5 bg-red-200 rounded-3xl mx-10 " style={{backgroundImage: `url('/logo/TP-bakgrunnsbilde.png')`, backgroundSize: "cover", backgroundPosition: "center", backgroundRepeat: "no-repeat"}}>
+        <div className="flex flex-col w-3/5 bg-red-200 rounded-3xl mx-10 " style={{backgroundImage: `url('/pagecontent/forsidebilde_hvit.jpg')`, backgroundSize: "cover", backgroundPosition: "center", backgroundRepeat: "no-repeat"}}>
           
 
         </div>
@@ -106,48 +101,44 @@ export default async function Home() {
 
     </div>
 
-    <div className="flex flex-col h-screen w-screen bg-cover bg-center" style={{ backgroundImage: `url('/logo/TP-bakgrunnsbilde.png')` }}>
-
-      
+{/* Karusell */}
+    <div className="flex flex-col h-screen w-screen bg-cover bg-center" style={{ backgroundImage: `url('/pagecontent/forsidebilde_hvit.jpg')` }}>
 
       <div className= "flex flex-col h-1/6 my-10 justify-center items-center ">  
-        <h1 className= "text-black font-extrabold text-3xl">Kommende arrangementer</h1>
+        <h1 className= "text-black font-extrabold text-4xl">Kommende arrangementer</h1>
       </div>
 
-      <div className="flex flex-row h-4/6 m-5 space-x-10 justify-center p-5">
+      <div className="flex flex-col h-4/6 m-10 p-5 ">
 
-      <Carousel className="w-full">
-        <CarouselContent>
-          <CarouselItem className="basis-1/3">
+      <Carousel 
+      className="w-full ">
+        <CarouselContent className="w-full flex flex-row gap-0">
+          <CarouselItem className="flex flex-row lg:basis-1/3 md:basis-1/2 items-center justify-center">
             <NewCompanycard company={'DNV'} dateDay={"Mandag"} date={10112024} time={1730} place={"S7"} food={"Fire fine"} ></NewCompanycard>
           </CarouselItem>
-          <CarouselItem className="basis-1/3">
-            <NewCompanycard company={'DNV'} dateDay={"Tirsdag"} date={20012025} time={1730} place={"R1"} food={"Graffi"} ></NewCompanycard>
+          <CarouselItem className="flex lg:basis-1/3 md:basis-1/2 items-center justify-center">
+            <NewCompanycard company={'DNV'} dateDay={"Tirsdag"} date={200122025} time={1730} place={"R1"} food={"Graffi"} ></NewCompanycard>
           </CarouselItem>
-          <CarouselItem className="basis-1/3">
-            <NewCompanycard company={'DNV'} dateDay={"Tirsdag"} date={20012025} time={1730} place={"R1"} food={"Graffi"} ></NewCompanycard>
+          <CarouselItem className="flex flex-row lg:basis-1/3 md:basis-1/2 items-center justify-center">
+            <NewCompanycard company={'DNV'} dateDay={"Onsdag"} date={20012025} time={1730} place={"R1"} food={"Graffi"} ></NewCompanycard>
+          </CarouselItem>
+          <CarouselItem className="flex flex-row lg:basis-1/3 md:basis-1/2 items-center justify-center">
+            <NewCompanycard company={'DNV'} dateDay={"Torsdag"} date={20012025} time={1730} place={"R1"} food={"Graffi"} ></NewCompanycard>
           </CarouselItem>
         </CarouselContent>
         <CarouselPrevious />
         <CarouselNext />
-      </Carousel>
-
-
-          
-        
-     
- 
+      </Carousel>   
 
       </div>
-  
 
     </div>
 
-
+{/* Stillingsannonser og reklame for bedrifter */}
 
     <div className="flex flex-row h-screen w-screen">
 
-      <div className="flex flex-col w-1/2  justify-center px-20 py-10 bg-gray-100">
+      <div className="flex flex-col w-1/2  justify-center pl-20 pr-10 py-10 bg-gray-100">
 
         <div className="flex flex-col h-full bg-white justify-between pt-10 rounded-l-3xl shadow ">
 
@@ -160,9 +151,6 @@ export default async function Home() {
             <Adcard company={'DNV'} deadline={11112024} title={'CEO'} ></Adcard>
             <Adcard company={'DNV'} deadline={11112024} title={'CEO'} ></Adcard>
          
-           
-
-
 
           </div>
 
@@ -170,17 +158,17 @@ export default async function Home() {
 
       </div>
 
-      <div className="flex flex-col w-1/2 bg-gray-100 py-10 px-20">
+      <div className="flex flex-col w-1/2 bg-gray-100 py-10 pl-10 pr-20">
       
         <div className="flex flex-col h-full justify-between rounded-r-3xl shadow bg-white">
           
           
-          <div className="flex flex-col w-full h-60">
-              <div className="flex flex-col w-[90%] justify-normal ">
-                <h1 className="text-black font-extrabold text-2xl mt-10 ml-7">Ukens bedrift</h1>
-                <div className="mt-6 ml-7 w-full h-36 ">
+          <div className="flex flex-col w-full h-1/3 bg-red-200">
+              <div className="flex flex-col justify-normal bg-red-300">
+                <h1 className="text-black font-extrabold text-2xl mt-10 m-7">Ukens bedrift</h1>
+              <div className="px-10 ">
                   <Companycard company={'Ukens bedrift'} dateDay="mandag" date={22222}></Companycard> 
-                  </div>
+                </div>
               </div>
 
               <div className="flex flex-col w-[95%] justify-normal ">

@@ -14,7 +14,7 @@ const Card = ({company, deadline, title} : Adcard) => {
         <div className="flex flex-row h-1/4 bg-grey-100 rounded-lg  shadow-lg">
 
             <div className="flex flex-col w-1/4 items-center justify-center text-tpCream">
-                <img src="/logoer-KA/dnv_trans.png" alt= "DNV logo" className = "object-contain"/>
+                <img src="/logoerKA/dnv_trans.png" alt= "DNV logo" className = "object-contain"/>
 
             </div>
 
