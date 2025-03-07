@@ -14,38 +14,15 @@ import {
   CarouselPrevious,
 } from "@/app/components/ui/carousel";
 
-// export default async function Home() {
-//   const supabase = createClient();
 
-//   const { data, error } = await supabase.auth.getUser();
-//   // if (error || !data?.user) {
-//   //   redirect('/login')
-//   // }
-
-//   const { data: student, error: studenterror } = await supabase
-//     .from("students")
-//     .select("*")
-//     .eq("id", data.user ? data.user.id : null)
-//     .single();
-//   if (studenterror) {
-//     console.log("eroorrrr");
-//   }
-
-//   return (
-//     <div className="flex flex-col space-y-4 min-h-screen">
-//       <p>{data.user ? data.user.id : null}</p>
-//       <p>{student ? student.role : ""}</p>
-//     </div>
-//   );
-// }
 
 export default async function Home() {
   const supabase = createClient();
 
   const { data, error } = await supabase.auth.getUser();
-  // if (error || !data?.user) {
-  //   redirect('/login')
-  // }
+  if (error || !data?.user) {
+    redirect('/login')
+  }
 
   const { data: student, error: studenterror } = await supabase
     .from("students")
@@ -55,6 +32,18 @@ export default async function Home() {
   if (studenterror) {
     console.log("eroorrrr");
   }
+
+  const { data: jobads, error: jobaderror } = await supabase
+    .from("JobListing")
+    .select("*");
+
+  if (jobaderror) {
+    return jobaderror;
+  }
+
+  const companyIds = jobads.map((jobad) => jobad.company);
+  
+  const { data: event, error: eventerror } = await supabase.from("Company").select("*").in("org_number",companyIds);
 
   return (
     <>
