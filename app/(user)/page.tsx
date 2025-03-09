@@ -2,9 +2,10 @@ import { Footer } from "../components/Footer";
 import { createClient } from "@/utils/supabase/server";
 import { redirect } from "next/navigation";
 import { Student } from "@/app/global";
-import Companycard from "../components/ui/fp-company-card";
+import Companycard from "../components/user/fp-company-card";
 import Adcard from "../components/ui/job-ad-card";
 import NewCompanycard from "../components/ui/new-company-card";
+
 import Link from "next/link";
 import {
   Carousel,
@@ -13,15 +14,15 @@ import {
   CarouselNext,
   CarouselPrevious,
 } from "@/app/components/ui/carousel";
-
-
+import Jobadcard from "../components/user/jobadcard";
+import Companies from "../admin_dashboard/companies/page";
 
 export default async function Home() {
   const supabase = createClient();
 
   const { data, error } = await supabase.auth.getUser();
   if (error || !data?.user) {
-    redirect('/login')
+    redirect("/login");
   }
 
   const { data: student, error: studenterror } = await supabase
@@ -29,6 +30,7 @@ export default async function Home() {
     .select("*")
     .eq("id", data.user ? data.user.id : null)
     .single();
+
   if (studenterror) {
     console.log("eroorrrr");
   }
@@ -42,8 +44,25 @@ export default async function Home() {
   }
 
   const companyIds = jobads.map((jobad) => jobad.company);
-  
-  const { data: event, error: eventerror } = await supabase.from("Company").select("*").in("org_number",companyIds);
+
+  const { data: company, error: companyerror } = await supabase
+    .from("Company")
+    .select("*")
+    .in("org_number", companyIds);
+
+  if (companyerror) {
+    return companyerror;
+  }
+
+  const { data: event, error: eventerror } = await supabase
+    .from("Event")
+    .select("*");
+
+  if (eventerror) {
+    return eventerror;
+  }
+
+  const eventIds = event.map((event) => event.company);
 
   return (
     <>
