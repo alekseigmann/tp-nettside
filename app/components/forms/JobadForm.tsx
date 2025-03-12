@@ -4,8 +4,8 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Controller, useForm } from "react-hook-form";
 import { z } from "zod";
 
-import type { Company, Jobad } from "@/app/global";
-import { Button } from "@/components/ui/button";
+import type { Company, JobListing } from "@/app/global";
+import { Button } from "@/app/components/ui/button";
 import {
   Form,
   FormControl,
@@ -13,15 +13,15 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-} from "@/components/ui/form";
-import { Input } from "@/components/ui/input";
+} from "@/app/components/ui/form";
+import { Input } from "@/app/components/ui/input";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select";
+} from "@/app/components/ui/select";
 import { createClient } from "@/utils/supabase/client";
 import { useRouter } from "next/navigation";
 import RichTextEditor from "../texteditor";
@@ -91,8 +91,8 @@ export function JobadForm({ company }: JobadFormProps) {
   });
 
   async function onSubmit(values: any) {
-    const newjobad: Jobad = {
-      company: company,
+    const newjobad: JobListing = {
+      company: company.org_number,
       header: values.header,
       description: values.description,
       deadline: values.deadline,
