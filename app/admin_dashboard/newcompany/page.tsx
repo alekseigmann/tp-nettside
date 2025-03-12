@@ -1,11 +1,11 @@
-import { CompanyForm } from "@/components/forms/CompanyForm";
+import { CompanyForm } from "@/app/components/forms/CompanyForm";
 import { createClient } from "@/utils/supabase/server";
 
 export default async function Newcompaniy() {
   const supabase = createClient();
 
   const { data: tpmembers, error: tperror } = await supabase
-    .from("tp_members")
+    .from("TPMember")
     .select("*");
 
   if (tperror) {

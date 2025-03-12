@@ -1,7 +1,7 @@
 "use client";
 
-import EventForm from "@/components/admin/EventForm";
-import InvitedStudyFilter from "@/components/admin/invited_study_filter";
+import EventForm from "@/app/components/forms/EventForm";
+import InvitedStudyFilter from "@/app/components/admin/invited_study_filter";
 import { createClient } from "@/utils/supabase/client";
 import { useParams } from "next/navigation";
 import { useRouter } from "next/navigation";

@@ -1,43 +1,20 @@
-"use client";
-
 import type { SupportCase } from "@/app/global";
-import SupportTable from "@/components/admin/SupportTable";
-import { createClient } from "@/utils/supabase/client";
+import SupportTable from "@/app/components/admin/SupportTable";
+import { createClient } from "@/utils/supabase/server";
 import { useEffect, useState } from "react";
 
-export default function Support() {
+export default async function Support() {
   const supabase = createClient();
 
-  const [cases, setCases] = useState<SupportCase[]>([]);
+  const { data: cases, error } = await supabase
+    .from("SupportCase")
+    .select("*")
+    .order("created_at", { ascending: false });
 
-  useEffect(() => {
-    (async () => {
-      try {
-        const { data, error } = await supabase
-          .from("support_cases")
-          .select("*");
-
-        if (error) throw error; // Throw error to be caught in catch block
-
-        if (data) {
-          const sortedData = data.sort((a, b) => {
-            if (a.status !== b.status) {
-              // Sort by status
-              return a.status ? 1 : -1;
-            }
-
-            return (
-              new Date(b.created_at).getTime() -
-              new Date(a.created_at).getTime()
-            ); //Sort by created_at
-          });
-          setCases(sortedData);
-        }
-      } catch (error) {
-        console.error("Error fetching support cases:", error);
-      }
-    })();
-  }, []);
+  if (error) {
+    console.error(error);
+    return <div>Noe gikk galt</div>;
+  }
 
   return (
     <div className="min-h-screen p-4">

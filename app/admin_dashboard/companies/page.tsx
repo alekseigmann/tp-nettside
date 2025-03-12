@@ -1,31 +1,21 @@
-import { Company } from "@/app/global";
-import CompanyListItem from "@/components/admin/CompanyListItem";
-import CompanyFilter from "@/components/admin/Company_filter";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import CompanyFilter from "@/app/components/admin/Company_filter";
 import { createClient } from "@/utils/supabase/server";
-import {
-  JSXElementConstructor,
-  ReactElement,
-  ReactNode,
-  ReactPortal,
-} from "react";
 
 export default async function Companies() {
   const supabase = createClient();
 
-  const { data, error } = await supabase.from("companies").select("*");
+  const { data, error } = await supabase.from("Company").select("*");
 
   if (error) {
     return error;
   }
 
   const { data: tpmembers, error: tpmembersError } = await supabase
-    .from("tp_members")
+    .from("TPMember")
     .select("*");
 
   const { data: contactpersons, error: contacterror } = await supabase
-    .from("company_contact_person")
+    .from("CompanyContactPerson")
     .select("*");
 
   if (tpmembersError || contacterror) {

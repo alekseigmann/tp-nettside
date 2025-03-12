@@ -6,7 +6,7 @@ import type {
   CompanyContactPerson,
   TPMember,
 } from "@/app/global";
-import { ScrollArea } from "@/components/ui/scroll-area";
+import { ScrollArea } from "@/app/components/ui/scroll-area";
 import {
   Select,
   SelectContent,
@@ -107,10 +107,10 @@ const Companycard = ({
       comment: commentText,
       company: company.org_number,
       created_at: new Date().toISOString(),
-      written_by: user?.id,
+      written_by: user?.id ? user.id : null,
     };
 
-    const { error } = await supabase.from("comments").insert(newComment);
+    const { error } = await supabase.from("Comment").insert(newComment);
 
     if (error) {
       console.error("Error inserting comment:", error.message);
@@ -137,7 +137,7 @@ const Companycard = ({
 
     try {
       const { error } = await supabase
-        .from("companies")
+        .from("Company")
         .delete()
         .eq("org_number", company.org_number);
 
@@ -166,7 +166,7 @@ const Companycard = ({
       company.description !== companydescription
     ) {
       const { error } = await supabase
-        .from("companies")
+        .from("Company")
         .update({
           description: companydescription,
           responsible: responsible,
@@ -177,14 +177,16 @@ const Companycard = ({
     setEdit(!edit);
   }
 
+  console.log("Dette er contacts til bedrift" + contacts);
+
   return (
     <div className="flex flex-col ">
       {/* Card for the company displaying the logo */}
       <div className="flex flex-col border rounded-xl space-y-4 w-full sm:w-1/2 md:w-1/2 lg:w-1/3 p-4 shadow-lg bg-white">
         <img
           className=""
-          src={company.logo_url}
-          alt={`${company.name} Logo`}
+          src={company.logo_url ? company.logo_url : "/company_placeholder.png"}
+          alt={`${company} Logo`}
           width={200}
           height={200}
         />

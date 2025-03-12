@@ -20,18 +20,17 @@ type navbarprops = {
 
 const Navbar = ({ student }: navbarprops) => {
   const currentstudent = student ? student : null;
-  const role = student ? student.role : "";
 
   const handleNavigation = (url: string) => {
     window.location.href = url;
   };
 
-  const isadmin = (role: string) => {
-    if (role === "board" || role === "admin") {
-      return true;
-    }
-    return false;
-  };
+  // const isadmin = (role: string) => {
+  //   if (role === "board" || role === "admin") {
+  //     return true;
+  //   }
+  //   return false;
+  // };
 
   return (
     <nav className="flex items-center bg-tpBlue h-24 sticky top-0 text-white z-[999]">
@@ -88,7 +87,7 @@ const Navbar = ({ student }: navbarprops) => {
           <DropdownMenu>
             <DropdownMenuTrigger>
               <p className="hidden lg:block 2xl:block ">
-                Hei {currentstudent.name}!
+                Hei {currentstudent?.firstname}!
               </p>
               <img className="lg:hidden" src="/icons/user_icon.png" />
             </DropdownMenuTrigger>
@@ -99,7 +98,7 @@ const Navbar = ({ student }: navbarprops) => {
               <DropdownMenuItem onClick={() => handleNavigation("/")}>
                 Brukerinformasjon
               </DropdownMenuItem>
-              {isadmin(role) && (
+              {true && (
                 <DropdownMenuItem
                   onClick={() => handleNavigation("/admin_dashboard")}
                 >

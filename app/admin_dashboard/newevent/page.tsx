@@ -1,6 +1,6 @@
 "use client";
-import EventForm from "@/components/admin/EventForm";
-import InvitedStudyFilter from "@/components/admin/invited_study_filter";
+import EventForm from "@/app/components/forms/EventForm";
+import InvitedStudyFilter from "@/app/components/admin/invited_study_filter";
 import type React from "react";
 import { useState } from "react";
 

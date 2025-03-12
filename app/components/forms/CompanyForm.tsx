@@ -1,8 +1,8 @@
 "use client";
 
-import type { Company, Tpmember } from "@/app/global";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
+import type { Company, TPMember } from "@/app/global";
+import { Alert, AlertDescription, AlertTitle } from "@/app/components/ui/alert";
+import { Button } from "@/app/components/ui/button";
 import {
   Form,
   FormControl,
@@ -10,16 +10,16 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-} from "@/components/ui/form";
-import { Input } from "@/components/ui/input";
+} from "@/app/components/ui/form";
+import { Input } from "@/app/components/ui/input";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select";
-import { Switch } from "@/components/ui/switch";
+} from "@/app/components/ui/select";
+import { Switch } from "@/app/components/ui/switch";
 import { createClient } from "@/utils/supabase/client";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Terminal } from "lucide-react";
@@ -60,7 +60,7 @@ const formSchema = z.object({
 });
 
 interface CompanyFormProps {
-  tpMembers: Tpmember[];
+  tpMembers: TPMember[];
 }
 
 export function CompanyForm({ tpMembers }: CompanyFormProps) {

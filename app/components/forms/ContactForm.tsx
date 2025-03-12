@@ -5,7 +5,7 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 
 import type { CompanyContactPerson } from "@/app/global";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/app/components/ui/button";
 import {
   Form,
   FormControl,
@@ -59,20 +59,20 @@ export function ContactForm({ companyId, onSuccess }: ContactFormProps) {
     };
 
     const { data: current, error: currenterror } = await supabase
-      .from("company_contact_person")
+      .from("CompanyContactPerson")
       .select("*")
       .eq("company", companyId)
       .eq("iscurrent", true);
 
     if (current && current.length !== 0) {
       const { error: inserterror } = await supabase
-        .from("company_contact_person")
+        .from("CompanyContactPerson")
         .update({ iscurrent: false })
         .eq("id", current[0].id);
     }
 
     const { error } = await supabase
-      .from("company_contact_person")
+      .from("CompanyContactPerson")
       .insert(newContact);
 
     if (error) {
