@@ -1,4 +1,4 @@
-import Companycard from "@/components/admin/companycard";
+import Companycard from "@/app/components/admin/companycard";
 import { createClient } from "@/utils/supabase/server";
 import { notFound } from "next/navigation";
 
@@ -13,22 +13,22 @@ export default async function CompanyDetails({
   const orgNumber = decodeURIComponent(params.companyName);
 
   const { data: company, error } = await supabase
-    .from("companies")
+    .from("Company")
     .select("*")
     .eq("org_number", orgNumber)
     .single();
 
   const { data: contacts, error: contacterror } = await supabase
-    .from("company_contact_person")
+    .from("CompanyContactPerson")
     .select("*")
     .eq("company", orgNumber);
 
   const { data: tpmembers, error: tperror } = await supabase
-    .from("tp_members")
+    .from("TPMember")
     .select("*");
 
   const { data: comments, error: comnebterror } = await supabase
-    .from("comments")
+    .from("Comment")
     .select("*")
     .eq("company", company.org_number);
 

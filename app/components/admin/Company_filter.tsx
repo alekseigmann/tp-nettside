@@ -74,21 +74,20 @@ const CompanyFilter = ({
         </Link>
       </div>
 
-      {/* <div className="flex flex-col items-center justify-center w-full mt-10">
+      <div className="flex flex-col items-center justify-center w-full mt-10">
         {filteredcompanies.map((company, key) => (
           <CompanyListItem
             key={key}
             company={company}
             responsible={
-              tpmembers.find((member) => member.id === company.responsible)
-                ?.name
+              tpmembers.find((member) => member.id === company.responsible)?.name ?? ''
             }
             currentcontact={contacts.find(
               (e) => e.company === company.org_number || e.iscurrent === true,
             )}
           />
         ))}
-      </div> */}
+      </div>
     </div>
   );
 };

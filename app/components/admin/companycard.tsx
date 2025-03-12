@@ -6,7 +6,7 @@ import type {
   CompanyContactPerson,
   TPMember,
 } from "@/app/global";
-import { ScrollArea } from "@/components/ui/scroll-area";
+import { ScrollArea } from "@/app/components/ui/scroll-area";
 import {
   Select,
   SelectContent,
