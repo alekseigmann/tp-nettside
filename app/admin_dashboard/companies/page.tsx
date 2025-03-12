@@ -4,9 +4,7 @@ import { createClient } from "@/utils/supabase/server";
 export default async function Companies() {
   const supabase = createClient();
 
-  const { data, error } = await supabase
-    .from("Company")
-    .select("*");
+  const { data, error } = await supabase.from("Company").select("*");
 
   if (error) {
     return error;

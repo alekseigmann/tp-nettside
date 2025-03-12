@@ -10,8 +10,6 @@ import CheckIcon from "@mui/icons-material/Check";
 import CloseIcon from "@mui/icons-material/Close";
 import type { SupportCase } from "@/app/global";
 
-
-
 type SupportTableProps = {
   cases: SupportCase[];
 };

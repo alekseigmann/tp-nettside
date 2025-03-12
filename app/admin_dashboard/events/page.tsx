@@ -7,8 +7,8 @@ export default async function Arrangementer() {
   const supabase = createClient();
 
   const { data: events, error: eventError } = await supabase
-      .from("Event")
-      .select("*");
+    .from("Event")
+    .select("*");
 
   if (eventError) {
     console.error(eventError);

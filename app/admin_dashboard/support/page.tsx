@@ -7,9 +7,9 @@ export default async function Support() {
   const supabase = createClient();
 
   const { data: cases, error } = await supabase
-          .from("SupportCase")
-          .select("*")
-          .order("created_at", { ascending: false });
+    .from("SupportCase")
+    .select("*")
+    .order("created_at", { ascending: false });
 
   if (error) {
     console.error(error);

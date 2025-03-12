@@ -80,11 +80,12 @@ const CompanyFilter = ({
             key={key}
             company={company}
             responsible={
-              tpmembers.find((member) => member.id === company.responsible)?.name ?? ''
+              tpmembers.find((member) => member.id === company.responsible)
+                ?.name ?? ""
             }
             currentcontact={
               contacts.find(
-                (e) => e.company === company.org_number && e.iscurrent === true
+                (e) => e.company === company.org_number && e.iscurrent === true,
               ) || {
                 company: null,
                 created_at: "",

@@ -177,7 +177,7 @@ const Companycard = ({
     setEdit(!edit);
   }
 
-  console.log("Dette er contacts til bedrift"+contacts)
+  console.log("Dette er contacts til bedrift" + contacts);
 
   return (
     <div className="flex flex-col ">
