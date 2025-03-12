@@ -107,7 +107,7 @@ const Companycard = ({
       comment: commentText,
       company: company.org_number,
       created_at: new Date().toISOString(),
-      written_by: user?.id,
+      written_by: user?.id ? user.id : null,
     };
 
     const { error } = await supabase.from("comments").insert(newComment);

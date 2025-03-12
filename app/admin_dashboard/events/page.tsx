@@ -34,7 +34,9 @@ export default function Arrangementer() {
   useEffect(() => {
     // Fetch data from Supabase
     const fetchEvents = async () => {
-      const { data, error } = await supabase.from("events").select("*");
+      const { data, error } = await supabase
+      .from("Event")
+      .select("*");
 
       if (error) {
         console.error("Error fetching data:", error);
