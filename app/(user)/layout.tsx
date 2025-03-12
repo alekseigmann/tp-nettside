@@ -32,11 +32,10 @@ export default async function RootLayout({
   // }
 
   const { data: student, error: studentError } = await supabase
-    .from("students")
+    .from("Student")
     .select("*")
     .eq("id", data.user ? data.user.id : null)
     .single();
-  console.log("dette er student", student);
 
   return (
     <html lang="en">

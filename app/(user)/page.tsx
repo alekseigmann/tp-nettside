@@ -13,10 +13,11 @@ export default async function Home() {
   // }
 
   const { data: student, error: studenterror } = await supabase
-    .from("students")
+    .from("Student")
     .select("*")
     .eq("id", data.user ? data.user.id : null)
     .single();
+
   if (studenterror) {
     console.log("eroorrrr");
   }
@@ -24,7 +25,7 @@ export default async function Home() {
   return (
     <div className="flex flex-col space-y-4 min-h-screen">
       <p>{data.user ? data.user.id : null}</p>
-      <p>{student ? student.role : ""}</p>
+      <p>{student ? student.firstname : ""}</p>
     </div>
   );
 }

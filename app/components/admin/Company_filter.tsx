@@ -16,7 +16,7 @@ import CompanyListItem from "./CompanyListItem";
 
 type companylistitemprops = {
   companies: Company[];
-  tpmembers: TPmember[];
+  tpmembers: TPMember[];
   contacts: CompanyContactPerson[];
 };
 
@@ -74,7 +74,7 @@ const CompanyFilter = ({
         </Link>
       </div>
 
-      <div className="flex flex-col items-center justify-center w-full mt-10">
+      {/* <div className="flex flex-col items-center justify-center w-full mt-10">
         {filteredcompanies.map((company, key) => (
           <CompanyListItem
             key={key}
@@ -88,7 +88,7 @@ const CompanyFilter = ({
             )}
           />
         ))}
-      </div>
+      </div> */}
     </div>
   );
 };

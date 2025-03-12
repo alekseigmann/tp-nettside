@@ -1,13 +1,13 @@
 "use client";
 
-import type { Student, Tpmember } from "@/app/global";
+import type { Student, TPMember } from "@/app/global";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select";
+} from "@/app/components/ui/select";
 import { createClient } from "@/utils/supabase/client";
 import type { User } from "@supabase/supabase-js";
 import { useEffect, useState } from "react";
@@ -15,7 +15,7 @@ import { Button } from "../ui/button";
 import { Input } from "../ui/input";
 
 type Tpmembersprops = {
-  tpmembers: Tpmember[];
+  tpmembers: TPMember[];
   students: Student[];
   user: User;
 };
@@ -50,7 +50,7 @@ const TpmembersList = ({ tpmembers, students, user }: Tpmembersprops) => {
   const [searchTerm, setSearchTerm] = useState("");
 
   const displayedMembers = currentTpmembers.filter((member) =>
-    member.name.toLowerCase().includes(searchTerm.toLowerCase()),
+    member.name?.toLowerCase().includes(searchTerm.toLowerCase()),
   );
 
   // Function to fetch students from the database
@@ -87,7 +87,7 @@ const TpmembersList = ({ tpmembers, students, user }: Tpmembersprops) => {
   const addTpMember = async () => {
     if (!selectedStudent) return;
 
-    const newMember: Tpmember = {
+    const newMember: TPMember = {
       id: selectedStudent.id,
       name: selectedStudent.name,
       phone: Number.parseInt(phone),

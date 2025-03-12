@@ -1,15 +1,15 @@
-import TpmembersList from "@/components/admin/TpmembersList";
+import TpmembersList from "@/app/components/admin/TpmembersList";
 import { createClient } from "@/utils/supabase/server";
 
 export default async function Tpmembers() {
   const supabase = createClient();
 
   const { data: tpmembers, error: tpmemberserror } = await supabase
-    .from("tp_members")
+    .from("TPMember")
     .select("*");
 
   const { data: students, error: studentserror } = await supabase
-    .from("students")
+    .from("Student")
     .select("*");
 
   const { data: user, error: usererror } = await supabase.auth.getUser();

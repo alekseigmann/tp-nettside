@@ -25,8 +25,7 @@ export default function LoginPage() {
               placeholder="Passord"
               required
             />
-
-            <InteractiveDiv />
+            
             <div className="flex flex-row space-x-4">
               <button
                 className="bg-tpBlue text-white px-8 py-2 border-2 rounded-md"
