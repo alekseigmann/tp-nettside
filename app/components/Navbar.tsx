@@ -25,12 +25,12 @@ const Navbar = ({ student }: navbarprops) => {
     window.location.href = url;
   };
 
-  const isadmin = (role: string) => {
-    if (role === "board" || role === "admin") {
-      return true;
-    }
-    return false;
-  };
+  // const isadmin = (role: string) => {
+  //   if (role === "board" || role === "admin") {
+  //     return true;
+  //   }
+  //   return false;
+  // };
 
   return (
     <nav className="flex items-center bg-tpBlue h-24 sticky top-0 text-white z-[999]">
