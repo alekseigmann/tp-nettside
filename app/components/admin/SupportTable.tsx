@@ -5,18 +5,12 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@/components/ui/table";
+} from "@/app/components/ui/table";
 import CheckIcon from "@mui/icons-material/Check";
 import CloseIcon from "@mui/icons-material/Close";
+import type { SupportCase } from "@/app/global";
 
-type SupportCase = {
-  id: string;
-  type: string;
-  created_at: string;
-  student: string;
-  status: boolean;
-  last_response: string | null;
-};
+
 
 type SupportTableProps = {
   cases: SupportCase[];
