@@ -1,0 +1,8 @@
+---
+description: Encourage exploration of shadcn/ui and Magic UI components for UI development
+globs: ["**/*.{js,ts,jsx,tsx,svelte}"]
+---
+
+# Explore shadcn/ui and Magic UI Components
+
+To enhance our user interfaces with modern, accessible, and customizable components, team members are encouraged to explore and integrate components from **shadcn/ui** and **Magic UI** in their development workflow.
