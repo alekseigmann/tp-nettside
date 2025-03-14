@@ -1,8 +1,6 @@
-import { Student } from "@/app/global";
 import { Footer } from "@/app/components/Footer";
 import { createClient } from "@/utils/supabase/server";
 import { redirect } from "next/navigation";
-import { Student } from "@/app/global";
 import Companycard from "../components/user/fp-company-card";
 import Adcard from "../components/ui/job-ad-card";
 import NewCompanycard from "../components/ui/new-company-card";

@@ -22,7 +22,7 @@ export async function GET(request: NextRequest) {
       token_hash,
     });
 
-    //If OTP is verified, create a new student in the 'students' table
+    //If OTP is verified, create a new student in the 'Student' table
     if (!otpError) {
       const user = otpData?.user;
 
@@ -30,7 +30,7 @@ export async function GET(request: NextRequest) {
         const userid = user.id;
 
         const { data: student, error: studentError } = await supabase
-          .from("students")
+          .from("Student")
           .select("*")
           .eq("id", userid)
           .single();
@@ -40,13 +40,11 @@ export async function GET(request: NextRequest) {
         }
 
         if (!student) {
-          const { error: insertError } = await supabase
-            .from("students")
-            .insert({
-              id: userid,
-              created_at: new Date(),
-              role: "user", // Set the role to 'user' by default
-            });
+          const { error: insertError } = await supabase.from("Student").insert({
+            id: userid,
+            created_at: new Date(),
+            role: "user", // Set the role to 'user' by default
+          });
 
           if (insertError) {
             console.error("Error inserting student:", insertError.message);
