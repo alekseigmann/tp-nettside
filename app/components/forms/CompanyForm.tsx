@@ -46,14 +46,14 @@ const formSchema = z.object({
       (file) => {
         return file.type.startsWith("image/");
       },
-      { message: "Logoen må være et gyldig bildeformat" },
+      { message: "Logoen må være et gyldig bildeformat" }
     )
     .refine(
       (file) => {
         const maxSizeInBytes = 2 * 1024 * 1024;
         return file.size <= maxSizeInBytes;
       },
-      { message: "Logoen må være mindre enn 2MB" },
+      { message: "Logoen må være mindre enn 2MB" }
     ),
 
   key_account: z.boolean(),
@@ -95,7 +95,7 @@ export function CompanyForm({ tpMembers }: CompanyFormProps) {
         if (fetchError && fetchError.code !== "PGRST116") {
           console.error(
             "Error checking for existing company:",
-            fetchError.message,
+            fetchError.message
           );
           return;
         }
@@ -103,7 +103,7 @@ export function CompanyForm({ tpMembers }: CompanyFormProps) {
         if (existingCompany) {
           console.log("Company already exists:", existingCompany);
           setAlertdescription(
-            "Det finnes allerede et selskap med dette organisasjonsnummeret",
+            "Det finnes allerede et selskap med dette organisasjonsnummeret"
           );
           setAlert(true);
 
