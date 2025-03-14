@@ -1,6 +1,6 @@
 "use client";
-import useStudents from "@/app/hooks/useStudents";
-import useGroups from "@/app/hooks/useGroups";
+import useStudents from "@/hooks/useStudents";
+import useGroups from "@/hooks/useGroups";
 import { add } from "date-fns";
 
 function InteractiveDiv() {
