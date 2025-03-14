@@ -1,7 +1,7 @@
 "use client";
 
-import EventForm from "@/app/components/forms/EventForm";
-import InvitedStudyFilter from "@/app/components/admin/invited_study_filter";
+import EventForm from "@/components/forms/EventForm";
+import InvitedStudyFilter from "@/components/admin/invited_study_filter";
 import { createClient } from "@/utils/supabase/client";
 import { useParams } from "next/navigation";
 import { useRouter } from "next/navigation";
@@ -21,7 +21,7 @@ const EditEvent: React.FC = () => {
 
   const deleteEvent = async (
     eventId: string,
-    setError: (msg: string) => void,
+    setError: (msg: string) => void
   ): Promise<boolean> => {
     if (!eventId) {
       setError("No event ID provided for deletion.");
@@ -71,7 +71,7 @@ const EditEvent: React.FC = () => {
         console.error("Error fetching companies:", error);
       } else {
         const companyNames = data.map(
-          (company: { company_name: string }) => company.company_name,
+          (company: { company_name: string }) => company.company_name
         );
         setCompanies(companyNames);
         setFilteredCompanies(companyNames);

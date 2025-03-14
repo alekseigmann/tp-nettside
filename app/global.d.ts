@@ -1,4 +1,4 @@
-import type { Database as DB } from "@/app/lib/database.types";
+import type { Database as DB } from "@/lib/database.types";
 
 type Student = DB["public"]["Tables"]["Student"]["Row"];
 type Company = DB["public"]["Tables"]["Company"]["Row"];

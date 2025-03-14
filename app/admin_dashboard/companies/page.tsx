@@ -1,4 +1,4 @@
-import CompanyFilter from "@/app/components/admin/Company_filter";
+import CompanyFilter from "@/components/admin/Company_filter";
 import { createClient } from "@/utils/supabase/server";
 
 export default async function Companies() {

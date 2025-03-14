@@ -1,7 +1,7 @@
 "use client";
-import Jobadsdisplay from "@/app/components/user/jobadsdisplay";
-import useJobs from "@/app/hooks/useJobs";
-import useCompanies from "@/app/hooks/useCompanies";
+import Jobadsdisplay from "@/components/user/jobadsdisplay";
+import useJobs from "@/hooks/useJobs";
+import useCompanies from "@/hooks/useCompanies";
 
 export default function Stillingsannonser() {
   const { jobs, jobsLoading } = useJobs();

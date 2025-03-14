@@ -1,4 +1,4 @@
-import { Input } from "@/app/components/ui/input";
+import { Input } from "@/components/ui/input";
 import InteractiveDiv from "./InteractiveDiv";
 import { login, signup } from "./actions";
 

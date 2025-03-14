@@ -1,9 +1,9 @@
-import { Footer } from "@/app/components/Footer";
+import { Footer } from "@/components/Footer";
 import { createClient } from "@/utils/supabase/server";
 import { redirect } from "next/navigation";
-import Companycard from "../components/user/fp-company-card";
-import Adcard from "../components/ui/job-ad-card";
-import NewCompanycard from "../components/ui/new-company-card";
+import Companycard from "../../components/user/fp-company-card";
+import Adcard from "../../components/ui/job-ad-card";
+import NewCompanycard from "../../components/ui/new-company-card";
 
 import Link from "next/link";
 import {
@@ -12,8 +12,8 @@ import {
   CarouselItem,
   CarouselNext,
   CarouselPrevious,
-} from "@/app/components/ui/carousel";
-import Jobadcard from "../components/user/jobadcard";
+} from "@/components/ui/carousel";
+import Jobadcard from "../../components/user/jobadcard";
 import Companies from "../admin_dashboard/companies/page";
 
 export default async function Home() {

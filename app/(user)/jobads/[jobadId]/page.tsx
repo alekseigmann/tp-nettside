@@ -1,7 +1,6 @@
 "use client";
-import Jobadcard from "@/app/components/user/jobadcard";
-import useJob from "@/app/hooks/useJob";
-import useCompany from "@/app/hooks/useCompany";
+import Jobadcard from "@/components/user/jobadcard";
+import useJob from "@/hooks/useJob";
 
 export default function JobadDetails({
   params,

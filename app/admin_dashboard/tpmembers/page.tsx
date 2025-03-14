@@ -1,4 +1,4 @@
-import TpmembersList from "@/app/components/admin/TpmembersList";
+import TpmembersList from "@/components/admin/TpmembersList";
 import { createClient } from "@/utils/supabase/server";
 
 export default async function Tpmembers() {

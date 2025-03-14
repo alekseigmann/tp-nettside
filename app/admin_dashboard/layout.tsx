@@ -1,5 +1,5 @@
-import { Footer } from "../components/Footer";
-import Admin_navbar from "../components/admin/Admin_navbar";
+import { Footer } from "../../components/Footer";
+import Admin_navbar from "../../components/admin/Admin_navbar";
 import { createClient } from "@/utils/supabase/server";
 import type { Metadata } from "next";
 import localFont from "next/font/local";

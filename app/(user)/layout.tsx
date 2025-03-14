@@ -4,8 +4,8 @@ import "@/style/globals.css";
 import { TRPCProvider } from "@/server/api/trpc/client";
 import { createClient } from "@/utils/supabase/server";
 import { redirect } from "next/navigation";
-import { Footer } from "../components/Footer";
-import Navbar from "../components/Navbar";
+import { Footer } from "../../components/Footer";
+import Navbar from "../../components/Navbar";
 
 const geistSans = localFont({
   src: "../fonts/GeistVF.woff",
