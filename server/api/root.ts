@@ -3,6 +3,7 @@ import { groupsRouter } from "./routes/groups";
 import { jobsRouter } from "./routes/jobs";
 import { companiesRouter } from "./routes/companies";
 import { membershipsRouter } from "./routes/memberships";
+import { eventsRouter } from "./routes/events";
 import { createCallerFactory, createTRPCRouter } from "./trpc/init";
 
 export const appRouter = createTRPCRouter({
@@ -11,6 +12,7 @@ export const appRouter = createTRPCRouter({
   jobs: jobsRouter,
   companies: companiesRouter,
   memberships: membershipsRouter,
+  events: eventsRouter,
 });
 // export type definition of API
 export type AppRouter = typeof appRouter;
