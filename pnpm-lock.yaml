@@ -174,7 +174,7 @@ importers:
         specifier: ^8
         version: 8.4.49
       supabase:
-        specifier: ^1.192.5
+        specifier: ^1.226.4
         version: 1.226.4
       tailwindcss:
         specifier: ^3.4.1
