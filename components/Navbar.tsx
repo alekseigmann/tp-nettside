@@ -6,7 +6,7 @@ import { Button } from "./ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "./ui/sheet";
 import type { Student } from "../app/global";
 import { useRouter } from "next/navigation";
-import UserMenu from "./UserMenu";
+import UserMenuUpdated from "./UserMenuUpdated";
 
 type navbarprops = {
   student: Student | null;
@@ -83,7 +83,7 @@ const Navbar = ({ student, user }: navbarprops) => {
       </div>
 
       <div className="ml-auto flex items-center gap-4">
-        <UserMenu user={user} />
+        <UserMenuUpdated user={user} />
       </div>
     </nav>
   );

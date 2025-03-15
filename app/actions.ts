@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { headers } from "next/headers";
 import { StudentRegistrationSchema } from "@/schemas";
 import { z } from "zod";
+import { cookies } from "next/headers";
 
 // Helper function to handle redirects with encoded messages
 export const encodedRedirect = (
@@ -58,11 +59,11 @@ export const signUpAction = async (formData: FormData) => {
       return encodedRedirect(
         "error",
         "/sign-up",
-        "All required fields must be filled in"
+        "Alle påkrevde felt må fylles ut"
       );
     }
 
-    // Sign up the user with Supabase Auth
+    // Sign up the user with Supabase Auth and store all registration data in user metadata
     const { data: authData, error: authError } = await supabase.auth.signUp({
       email,
       password,
@@ -71,6 +72,13 @@ export const signUpAction = async (formData: FormData) => {
         data: {
           firstname,
           surname,
+          email, // Include email in metadata for easier access
+          year: parseInt(yearStr),
+          programId: parseInt(programIdStr),
+          specializationId: specializationIdStr
+            ? parseInt(specializationIdStr)
+            : null,
+          pendingStudentCreation: true, // Flag to indicate student record needs to be created
         },
       },
     });
@@ -80,59 +88,19 @@ export const signUpAction = async (formData: FormData) => {
       return encodedRedirect("error", "/sign-up", authError.message);
     }
 
-    // Create student record in the database
-    if (authData?.user) {
-      const { error: studentError } = await supabase.from("Student").insert({
-        id: authData.user.id,
-        firstname,
-        surname,
-        email,
-        year: parseInt(yearStr),
-        created_at: new Date().toISOString(),
-      });
+    // Log the auth data for debugging
+    console.log("Sign-up - Auth data:", {
+      id: authData?.user?.id,
+      email: authData?.user?.email,
+      email_confirmed_at: authData?.user?.email_confirmed_at,
+      confirmed_at: authData?.user?.confirmed_at,
+    });
 
-      if (studentError) {
-        console.error("Student creation error:", studentError.message);
-        return encodedRedirect(
-          "error",
-          "/sign-up",
-          "Account created but student profile failed: " + studentError.message
-        );
-      }
-
-      // Create membership records for study program and specialization
-      const programId = parseInt(programIdStr);
-
-      // Assign to program
-      const { error: programError } = await supabase.from("Membership").insert({
-        student: authData.user.id,
-        group: programId,
-        role: "student",
-      });
-
-      if (programError) {
-        console.error("Program assignment error:", programError.message);
-      }
-
-      // Assign to specialization if provided
-      if (specializationIdStr) {
-        const specializationId = parseInt(specializationIdStr);
-        const { error: specError } = await supabase.from("Membership").insert({
-          student: authData.user.id,
-          group: specializationId,
-          role: "student",
-        });
-
-        if (specError) {
-          console.error("Specialization assignment error:", specError.message);
-        }
-      }
-    }
-
+    // Student record will be created upon email confirmation via tRPC
     return encodedRedirect(
       "success",
       "/sign-up",
-      "Thanks for signing up! Please check your email for a verification link."
+      "Registrering mottatt! Sjekk e-posten din for bekreftelseslenke."
     );
   } catch (error) {
     console.error("Sign up error:", error);
@@ -140,13 +108,13 @@ export const signUpAction = async (formData: FormData) => {
       return encodedRedirect(
         "error",
         "/sign-up",
-        "Invalid form data: " + error.message
+        "Ugyldig skjemadata: " + error.message
       );
     }
     return encodedRedirect(
       "error",
       "/sign-up",
-      "An error occurred during sign up"
+      "Det oppstod en feil under registreringen"
     );
   }
 };
@@ -256,4 +224,79 @@ export const signOutAction = async () => {
   }
 
   return redirect("/sign-in");
+};
+
+// Helper function to create a student record
+export const createStudentRecord = async (userId: string, userData: any) => {
+  const supabase = await createClient();
+
+  try {
+    // Check if student record already exists
+    const { data: existingStudent, error: checkError } = await supabase
+      .from("Student")
+      .select("id")
+      .eq("id", userId)
+      .single();
+
+    if (!checkError && existingStudent) {
+      console.log("Student record already exists for user:", userId);
+      return { success: true, message: "Student record already exists" };
+    }
+
+    // Create student record
+    const { error: studentError } = await supabase.from("Student").insert({
+      id: userId,
+      firstname: userData.firstname,
+      surname: userData.surname,
+      email: userData.email,
+      year: userData.year,
+      created_at: new Date().toISOString(),
+    });
+
+    if (studentError) {
+      console.error("Student creation error:", studentError.message);
+      return { success: false, message: studentError.message };
+    }
+
+    // Create membership records for study program
+    if (userData.programId) {
+      const { error: programError } = await supabase.from("Membership").insert({
+        student: userId,
+        group: userData.programId,
+        role: "student",
+      });
+
+      if (programError) {
+        console.error("Program assignment error:", programError.message);
+      }
+    }
+
+    // Assign to specialization if provided
+    if (userData.specializationId) {
+      const { error: specError } = await supabase.from("Membership").insert({
+        student: userId,
+        group: userData.specializationId,
+        role: "student",
+      });
+
+      if (specError) {
+        console.error("Specialization assignment error:", specError.message);
+      }
+    }
+
+    // Remove the pendingStudentCreation flag from user metadata
+    await supabase.auth.updateUser({
+      data: {
+        pendingStudentCreation: false,
+      },
+    });
+
+    return { success: true, message: "Student record created successfully" };
+  } catch (error) {
+    console.error("Error creating student record:", error);
+    return {
+      success: false,
+      message: "An error occurred while creating the student record",
+    };
+  }
 };

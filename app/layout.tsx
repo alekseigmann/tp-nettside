@@ -6,6 +6,7 @@ import { createClient } from "@/utils/supabase/server";
 import { redirect } from "next/navigation";
 import { Footer } from "../components/Footer";
 import Navbar from "../components/Navbar";
+import { Toaster } from "@/components/ui/sonner";
 
 const geistSans = localFont({
   src: "../components/fonts/GeistVF.woff",
@@ -60,6 +61,7 @@ export default async function RootLayout({
           <Navbar student={student} user={data?.user} />
           {children}
           <Footer />
+          <Toaster />
         </TRPCProvider>
       </body>
     </html>

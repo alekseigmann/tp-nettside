@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import Companycard from "../../components/user/fp-company-card";
 import Adcard from "../../components/ui/job-ad-card";
 import NewCompanycard from "../../components/ui/new-company-card";
-
+import { cookies } from "next/headers";
 import Link from "next/link";
 import {
   Carousel,
@@ -15,27 +15,42 @@ import {
 } from "@/components/ui/carousel";
 import Jobadcard from "../../components/user/jobadcard";
 import Companies from "../admin_dashboard/companies/page";
+import StudentCreationHandler from "@/components/StudentCreationHandler";
+import EmailConfirmationToast from "@/components/EmailConfirmationToast";
 
 export default async function Home() {
   const supabase = await createClient();
+  const cookieStore = cookies();
 
+  // Get user data but don't redirect if not authenticated
   const { data, error } = await supabase.auth.getUser();
-  if (error || !data?.user) {
-    redirect("/sign-in");
+  // User data will be used to personalize content if available
+  const isAuthenticated = !error && data?.user;
+
+  // Check if this is a newly confirmed email
+  const isNewlyConfirmed = cookieStore.get("newly_confirmed")?.value === "true";
+  if (isNewlyConfirmed) {
+    // Clear the cookie
+    cookies().set("newly_confirmed", "", { maxAge: 0 });
   }
 
-  const { data: student, error: studenterror } = await supabase
-    .from("Student")
-    .select("*")
-    .eq("id", data.user ? data.user.id : null)
-    .single();
+  // Only fetch student data if user is authenticated
+  let student = null;
+  if (isAuthenticated) {
+    const { data: studentData, error: studenterror } = await supabase
+      .from("Student")
+      .select("*")
+      .eq("id", data.user.id)
+      .single();
 
-  if (studenterror) {
-    console.error("Error fetching student data:", studenterror.message);
-    // Handle the error gracefully instead of just logging
-    // For now, we'll continue since we might not need student data immediately
+    if (!studenterror) {
+      student = studentData;
+    } else {
+      console.error("Error fetching student data:", studenterror.message);
+    }
   }
 
+  // Continue with fetching public data regardless of authentication
   const { data: jobads, error: jobaderror } = await supabase
     .from("JobListing")
     .select("*");
@@ -67,6 +82,12 @@ export default async function Home() {
 
   return (
     <>
+      {/* Add StudentCreationHandler for authenticated users */}
+      {isAuthenticated && <StudentCreationHandler />}
+
+      {/* Show toast notification if email was just confirmed */}
+      {isNewlyConfirmed && <EmailConfirmationToast />}
+
       {/* TEKNOLOGIPORTEN */}
       <div className="flex flex-col h-screen ">
         <div className="flex flex-col h-1/6 w-screen px-10 ">

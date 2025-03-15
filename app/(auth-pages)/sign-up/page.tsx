@@ -1,7 +1,6 @@
 "use client";
 
 import { signUpAction } from "@/app/actions";
-import { FormMessage, type Message } from "@/components/ui/form-message";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -21,22 +20,17 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useEffect, useState } from "react";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import useGroups from "@/hooks/useGroups";
+import { toast } from "sonner";
+import { ReloadIcon } from "@radix-ui/react-icons";
 
 export default function SignUp() {
+  const router = useRouter();
   const searchParams = useSearchParams();
   const errorParam = searchParams.get("error");
   const successParam = searchParams.get("success");
-
-  // Create a properly typed message object
-  const message: Message | undefined =
-    errorParam || successParam
-      ? {
-          error: errorParam || undefined,
-          success: successParam || undefined,
-        }
-      : undefined;
+  const [isLoading, setIsLoading] = useState(false);
 
   // State for the form
   const [selectedProgram, setSelectedProgram] = useState<number | null>(null);
@@ -64,6 +58,33 @@ export default function SignUp() {
     }
   }, [specializations]);
 
+  // Show toast notifications if there are error or success messages in URL params
+  useEffect(() => {
+    if (errorParam) {
+      toast.error(errorParam);
+      router.replace("/sign-up"); // Remove the query params
+      setIsLoading(false); // Reset loading state if there was an error
+    }
+    if (successParam) {
+      toast.success(successParam, {
+        description:
+          "Din konto vil bli aktivert når du bekrefter e-posten din.",
+        duration: 6000, // Show for 6 seconds to ensure user sees it
+      });
+      // Redirect to home page after showing the success toast
+      router.replace("/");
+      setIsLoading(false); // Reset loading state on success
+    }
+  }, [errorParam, successParam, router]);
+
+  // Custom form submission handler
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setIsLoading(true); // Set loading state when form is submitted
+    const formData = new FormData(event.currentTarget);
+    await signUpAction(formData);
+  };
+
   return (
     <Card className="border-2 border-tpBlue shadow-lg w-full max-w-md">
       <CardHeader className="space-y-1">
@@ -81,7 +102,7 @@ export default function SignUp() {
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <form className="flex flex-col space-y-4" action={signUpAction}>
+        <form className="flex flex-col space-y-4" onSubmit={handleSubmit}>
           {/* Personal Information */}
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
@@ -93,6 +114,7 @@ export default function SignUp() {
                 placeholder="Fornavn"
                 className="border-2 border-tpBlue/50 focus:border-tpBlue focus:ring-2 focus:ring-tpBlue/20"
                 required
+                disabled={isLoading}
               />
             </div>
             <div className="space-y-2">
@@ -104,6 +126,7 @@ export default function SignUp() {
                 placeholder="Etternavn"
                 className="border-2 border-tpBlue/50 focus:border-tpBlue focus:ring-2 focus:ring-tpBlue/20"
                 required
+                disabled={isLoading}
               />
             </div>
           </div>
@@ -117,6 +140,7 @@ export default function SignUp() {
               placeholder="E-post"
               className="border-2 border-tpBlue/50 focus:border-tpBlue focus:ring-2 focus:ring-tpBlue/20"
               required
+              disabled={isLoading}
             />
           </div>
 
@@ -129,13 +153,14 @@ export default function SignUp() {
               placeholder="Passord"
               className="border-2 border-tpBlue/50 focus:border-tpBlue focus:ring-2 focus:ring-tpBlue/20"
               required
+              disabled={isLoading}
             />
           </div>
 
           {/* Year Level */}
           <div className="space-y-2">
             <Label htmlFor="year">Årstrinn</Label>
-            <Select name="year" required>
+            <Select name="year" required disabled={isLoading}>
               <SelectTrigger className="border-2 border-tpBlue/50 focus:border-tpBlue focus:ring-2 focus:ring-tpBlue/20">
                 <SelectValue placeholder="Velg årstrinn" />
               </SelectTrigger>
@@ -156,6 +181,7 @@ export default function SignUp() {
               name="programId"
               required
               onValueChange={(value) => setSelectedProgram(parseInt(value))}
+              disabled={isLoading}
             >
               <SelectTrigger className="border-2 border-tpBlue/50 focus:border-tpBlue focus:ring-2 focus:ring-tpBlue/20">
                 <SelectValue placeholder="Velg studieprogram" />
@@ -185,6 +211,7 @@ export default function SignUp() {
                 onValueChange={(value) =>
                   setSelectedSpecialization(parseInt(value))
                 }
+                disabled={isLoading}
               >
                 <SelectTrigger className="border-2 border-tpBlue/50 focus:border-tpBlue focus:ring-2 focus:ring-tpBlue/20">
                   <SelectValue placeholder="Velg spesialisering (valgfritt)" />
@@ -206,14 +233,19 @@ export default function SignUp() {
             </div>
           )}
 
-          {/* Error and success messages */}
-          <FormMessage message={message} />
-
           <Button
             type="submit"
             className="w-full bg-tpBlue hover:bg-tpBlue/90 text-white"
+            disabled={isLoading}
           >
-            Registrer deg
+            {isLoading ? (
+              <>
+                <ReloadIcon className="mr-2 h-4 w-4 animate-spin" />
+                Registrerer...
+              </>
+            ) : (
+              "Registrer deg"
+            )}
           </Button>
         </form>
       </CardContent>
