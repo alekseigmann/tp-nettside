@@ -52,6 +52,30 @@ export const groupsRouter = createTRPCRouter({
       return result.data;
     }),
 
+  // Get all study programs (top-level groups without a parent)
+  getStudyPrograms: baseProcedure.query(async ({ ctx }) => {
+    const result = await ctx.supabase
+      .from("Group")
+      .select()
+      .is("parent_group", null);
+
+    if (result.error) handleSupabaseError(result.error);
+    return result.data;
+  }),
+
+  // Get specializations for a specific study program
+  getSpecializations: baseProcedure
+    .input(GroupSchema.pick({ id: true }))
+    .query(async ({ ctx, input }) => {
+      const result = await ctx.supabase
+        .from("Group")
+        .select()
+        .eq("parent_group", input.id);
+
+      if (result.error) handleSupabaseError(result.error);
+      return result.data;
+    }),
+
   create: baseProcedure
     .input(CreateGroupSchema)
     .mutation(async ({ ctx, input }) => {

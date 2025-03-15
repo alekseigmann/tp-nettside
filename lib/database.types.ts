@@ -77,7 +77,7 @@ export type Database = {
             foreignKeyName: "companies_responsible_fkey";
             columns: ["responsible"];
             isOneToOne: false;
-            referencedRelation: "tudent";
+            referencedRelation: "Student";
             referencedColumns: ["id"];
           },
         ];
@@ -257,8 +257,8 @@ export type Database = {
             foreignKeyName: "Membership_group_fkey";
             columns: ["group"];
             isOneToOne: false;
-            referencedRelation: "Company";
-            referencedColumns: ["org_number"];
+            referencedRelation: "Group";
+            referencedColumns: ["id"];
           },
           {
             foreignKeyName: "Membership_student_fkey";

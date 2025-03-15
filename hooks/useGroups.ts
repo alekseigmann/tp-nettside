@@ -22,6 +22,24 @@ const useGroups = () => {
     return trpc.groups.create.useMutation();
   };
 
+  // Get all study programs (top-level groups)
+  const getStudyPrograms = () => {
+    return trpc.groups.getStudyPrograms.useQuery(undefined, {
+      staleTime: 1000 * 60 * 5, // 5 minutes
+    });
+  };
+
+  // Get specializations for a study program
+  const getSpecializations = (programId: number) => {
+    return trpc.groups.getSpecializations.useQuery(
+      { id: programId },
+      {
+        enabled: !!programId,
+        staleTime: 1000 * 60 * 5, // 5 minutes
+      }
+    );
+  };
+
   return {
     data: getAllGroups.data,
     isLoading: getAllGroups.isLoading,
@@ -29,6 +47,8 @@ const useGroups = () => {
     getParentById,
     getChildrenById,
     createGroup,
+    getStudyPrograms,
+    getSpecializations,
   };
 };
 

@@ -3,6 +3,8 @@
 import { createClient } from "@/utils/supabase/server";
 import { redirect } from "next/navigation";
 import { headers } from "next/headers";
+import { StudentRegistrationSchema } from "@/schemas";
+import { z } from "zod";
 
 // Helper function to handle redirects with encoded messages
 export const encodedRedirect = (
@@ -19,33 +21,132 @@ export const encodedRedirect = (
 export const signUpAction = async (formData: FormData) => {
   const email = formData.get("email")?.toString();
   const password = formData.get("password")?.toString();
+  const firstname = formData.get("firstname")?.toString();
+  const surname = formData.get("surname")?.toString();
+  const yearStr = formData.get("year")?.toString();
+  const programIdStr = formData.get("programId")?.toString();
+  const specializationIdStr = formData.get("specializationId")?.toString();
+
   const supabase = await createClient();
   const origin = (await headers()).get("origin");
 
-  if (!email || !password) {
-    return encodedRedirect(
-      "error",
-      "/sign-up",
-      "Email and password are required"
-    );
-  }
+  // Validate inputs
+  try {
+    const registrationData = {
+      email,
+      password,
+      firstname,
+      surname,
+      year: yearStr ? parseInt(yearStr) : undefined,
+      programId: programIdStr ? parseInt(programIdStr) : undefined,
+      specializationId: specializationIdStr
+        ? parseInt(specializationIdStr)
+        : undefined,
+    };
 
-  const { error } = await supabase.auth.signUp({
-    email,
-    password,
-    options: {
-      emailRedirectTo: `${origin}/auth/callback`,
-    },
-  });
+    // Optional validation - can be enabled for more robust validation
+    // StudentRegistrationSchema.parse(registrationData);
 
-  if (error) {
-    console.error(error.code + " " + error.message);
-    return encodedRedirect("error", "/sign-up", error.message);
-  } else {
+    if (
+      !email ||
+      !password ||
+      !firstname ||
+      !surname ||
+      !yearStr ||
+      !programIdStr
+    ) {
+      return encodedRedirect(
+        "error",
+        "/sign-up",
+        "All required fields must be filled in"
+      );
+    }
+
+    // Sign up the user with Supabase Auth
+    const { data: authData, error: authError } = await supabase.auth.signUp({
+      email,
+      password,
+      options: {
+        emailRedirectTo: `${origin}/auth/callback`,
+        data: {
+          firstname,
+          surname,
+        },
+      },
+    });
+
+    if (authError) {
+      console.error(authError.code + " " + authError.message);
+      return encodedRedirect("error", "/sign-up", authError.message);
+    }
+
+    // Create student record in the database
+    if (authData?.user) {
+      const { error: studentError } = await supabase.from("Student").insert({
+        id: authData.user.id,
+        firstname,
+        surname,
+        email,
+        year: parseInt(yearStr),
+        created_at: new Date().toISOString(),
+      });
+
+      if (studentError) {
+        console.error("Student creation error:", studentError.message);
+        return encodedRedirect(
+          "error",
+          "/sign-up",
+          "Account created but student profile failed: " + studentError.message
+        );
+      }
+
+      // Create membership records for study program and specialization
+      const programId = parseInt(programIdStr);
+
+      // Assign to program
+      const { error: programError } = await supabase.from("Membership").insert({
+        student: authData.user.id,
+        group: programId,
+        role: "student",
+      });
+
+      if (programError) {
+        console.error("Program assignment error:", programError.message);
+      }
+
+      // Assign to specialization if provided
+      if (specializationIdStr) {
+        const specializationId = parseInt(specializationIdStr);
+        const { error: specError } = await supabase.from("Membership").insert({
+          student: authData.user.id,
+          group: specializationId,
+          role: "student",
+        });
+
+        if (specError) {
+          console.error("Specialization assignment error:", specError.message);
+        }
+      }
+    }
+
     return encodedRedirect(
       "success",
       "/sign-up",
       "Thanks for signing up! Please check your email for a verification link."
+    );
+  } catch (error) {
+    console.error("Sign up error:", error);
+    if (error instanceof z.ZodError) {
+      return encodedRedirect(
+        "error",
+        "/sign-up",
+        "Invalid form data: " + error.message
+      );
+    }
+    return encodedRedirect(
+      "error",
+      "/sign-up",
+      "An error occurred during sign up"
     );
   }
 };
