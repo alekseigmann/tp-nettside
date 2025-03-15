@@ -12,12 +12,14 @@ import {
 import MenuIcon from "@mui/icons-material/Menu";
 import Link from "next/link";
 import { useState } from "react";
+import UserMenu from "../UserMenu";
 
 type adminnavbarprops = {
-  student: Student;
+  student: Student | null;
+  user?: any;
 };
 
-const Admin_navbar = ({ student }: adminnavbarprops) => {
+const Admin_navbar = ({ student, user }: adminnavbarprops) => {
   return (
     <nav className="flex flex-row z-[1000] bg-tpBlue h-24 sticky top-0 text-white">
       <div className="flex flex-row justify-start ml-8 items-center  w-1/5 ">
@@ -84,6 +86,9 @@ const Admin_navbar = ({ student }: adminnavbarprops) => {
             </Link>
           </DropdownMenuContent>
         </DropdownMenu>
+      </div>
+      <div className="ml-auto flex items-center gap-4 mr-8">
+        <UserMenu user={user} />
       </div>
     </nav>
   );

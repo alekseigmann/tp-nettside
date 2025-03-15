@@ -17,11 +17,11 @@ import Jobadcard from "../../components/user/jobadcard";
 import Companies from "../admin_dashboard/companies/page";
 
 export default async function Home() {
-  const supabase = createClient();
+  const supabase = await createClient();
 
   const { data, error } = await supabase.auth.getUser();
   if (error || !data?.user) {
-    redirect("/login");
+    redirect("/sign-in");
   }
 
   const { data: student, error: studenterror } = await supabase
@@ -31,7 +31,9 @@ export default async function Home() {
     .single();
 
   if (studenterror) {
-    console.log("eroorrrr");
+    console.error("Error fetching student data:", studenterror.message);
+    // Handle the error gracefully instead of just logging
+    // For now, we'll continue since we might not need student data immediately
   }
 
   const { data: jobads, error: jobaderror } = await supabase

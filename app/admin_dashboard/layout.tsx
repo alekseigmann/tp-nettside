@@ -7,12 +7,12 @@ import { redirect } from "next/navigation";
 import "@/style/globals.css";
 
 const geistSans = localFont({
-  src: "../fonts/GeistVF.woff",
+  src: "../components/fonts/GeistVF.woff",
   variable: "--font-geist-sans",
   weight: "100 900",
 });
 const geistMono = localFont({
-  src: "../fonts/GeistMonoVF.woff",
+  src: "../components/fonts/GeistMonoVF.woff",
   variable: "--font-geist-mono",
   weight: "100 900",
 });
@@ -24,15 +24,32 @@ export default async function RootLayout({
   children: React.ReactNode;
   test: string;
 }) {
-  const supabase = createClient();
+  const supabase = await createClient();
 
   const { data, error } = await supabase.auth.getUser();
 
-  const { data: student, error: studentError } = await supabase
-    .from("students")
-    .select("*")
-    .eq("id", data.user ? data.user.id : null)
-    .single();
+  // Debug authentication status
+  console.log(
+    "Admin Auth status:",
+    data?.user ? "Signed in as " + data.user.email : "Not signed in"
+  );
+
+  let student = null;
+  if (data?.user?.id) {
+    try {
+      const { data: studentData, error: studentError } = await supabase
+        .from("Student")
+        .select("*")
+        .eq("id", data.user.id)
+        .single();
+
+      if (!studentError) {
+        student = studentData;
+      }
+    } catch (err) {
+      console.error("Error fetching student data in admin:", err);
+    }
+  }
 
   //Students that are only users will not have access to all the urls in this
   // if (student.role === "user") {
@@ -44,7 +61,7 @@ export default async function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased bg-tpBg`}
       >
-        <Admin_navbar student={student} />
+        <Admin_navbar student={student} user={data?.user} />
         <main>{children}</main>
         <Footer />
       </body>

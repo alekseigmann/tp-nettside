@@ -2,36 +2,23 @@
 
 import MenuIcon from "@mui/icons-material/Menu";
 import Link from "next/link";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "./ui/dropdown-menu";
 import { Button } from "./ui/button";
-import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
 import { Sheet, SheetContent, SheetTrigger } from "./ui/sheet";
 import type { Student } from "../app/global";
+import { useRouter } from "next/navigation";
+import UserMenu from "./UserMenu";
 
 type navbarprops = {
-  student: Student;
+  student: Student | null;
+  user?: any; // Add user prop
 };
 
-const Navbar = ({ student }: navbarprops) => {
+const Navbar = ({ student, user }: navbarprops) => {
   const currentstudent = student ? student : null;
+  const router = useRouter();
 
   const handleNavigation = (url: string) => {
-    window.location.href = url;
-  };
-
-  // Get initials for avatar fallback
-  const getInitials = () => {
-    if (currentstudent?.firstname) {
-      return currentstudent.firstname.charAt(0).toUpperCase();
-    }
-    return "U";
+    router.push(url);
   };
 
   return (
@@ -96,60 +83,7 @@ const Navbar = ({ student }: navbarprops) => {
       </div>
 
       <div className="ml-auto flex items-center gap-4">
-        {student ? (
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button
-                variant="ghost"
-                className="relative h-10 w-10 rounded-full"
-              >
-                <Avatar>
-                  <AvatarImage
-                    src="/icons/user_icon.png"
-                    alt={currentstudent?.firstname || "User"}
-                  />
-                  <AvatarFallback className="bg-tpPink text-white">
-                    {getInitials()}
-                  </AvatarFallback>
-                </Avatar>
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent className="w-56" align="end">
-              <DropdownMenuLabel>
-                Hei {currentstudent?.firstname || "bruker"}!
-              </DropdownMenuLabel>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem onClick={() => handleNavigation("/")}>
-                Endre profil
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => handleNavigation("/")}>
-                Brukerinformasjon
-              </DropdownMenuItem>
-              <DropdownMenuItem
-                onClick={() => handleNavigation("/admin_dashboard")}
-              >
-                Admin
-              </DropdownMenuItem>
-              <DropdownMenuSeparator />
-              <form action="/auth/signout" method="post">
-                <DropdownMenuItem asChild>
-                  <button
-                    className="w-full text-start cursor-pointer text-red-500"
-                    type="submit"
-                  >
-                    Logg ut
-                  </button>
-                </DropdownMenuItem>
-              </form>
-            </DropdownMenuContent>
-          </DropdownMenu>
-        ) : (
-          <Link href={"/login"}>
-            <Button variant="ghost" className="text-white hover:bg-tpBlue/80">
-              Logg inn
-            </Button>
-          </Link>
-        )}
+        <UserMenu user={user} />
       </div>
     </nav>
   );

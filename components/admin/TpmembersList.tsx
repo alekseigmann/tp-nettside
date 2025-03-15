@@ -62,9 +62,9 @@ const TpmembersList = ({ tpmembers, students, user }: Tpmembersprops) => {
     }
 
     const { data, error } = await supabase
-      .from("students")
+      .from("Student")
       .select("*")
-      .ilike("name", `%${query}%`)
+      .or(`firstname.ilike.%${query}%,surname.ilike.%${query}%`)
       .limit(5);
 
     if (error) {
@@ -87,24 +87,34 @@ const TpmembersList = ({ tpmembers, students, user }: Tpmembersprops) => {
   const addTpMember = async () => {
     if (!selectedStudent) return;
 
-    const newMember: TPMember = {
+    // Combine firstname and surname for TPMember name field
+    const fullName = [selectedStudent.firstname, selectedStudent.surname]
+      .filter(Boolean)
+      .join(" ");
+
+    const newMember = {
       id: selectedStudent.id,
-      name: selectedStudent.name,
-      phone: Number.parseInt(phone),
+      name: fullName,
+      phone: phone ? Number.parseInt(phone) : null,
       position: position,
       tp_mail: tpmail,
+      created_at: new Date().toISOString(),
+      picture_url: null,
     };
 
     console.log(newMember);
 
-    const { error } = await supabase.from("tp_members").insert(newMember);
+    const { error } = await supabase.from("TPMember").insert(newMember);
 
     if (error) {
       console.error("Error adding member:", error);
       return;
     }
 
-    setCurrentTpmembers((prevMembers) => [...prevMembers, newMember]);
+    setCurrentTpmembers((prevMembers) => [
+      ...prevMembers,
+      newMember as TPMember,
+    ]);
     setSelectedStudent(null);
     setStudentSearch("");
     setTpmail("");
@@ -136,10 +146,16 @@ const TpmembersList = ({ tpmembers, students, user }: Tpmembersprops) => {
                     className="px-3 py-2 hover:bg-gray-100 cursor-pointer"
                     onClick={() => {
                       setSelectedStudent(student);
-                      setStudentSearch(`${student.name}, ${student.email}`);
+                      const fullName = [student.firstname, student.surname]
+                        .filter(Boolean)
+                        .join(" ");
+                      setStudentSearch(`${fullName}, ${student.email}`);
                     }}
                   >
-                    {student.name}, {student.email}
+                    {[student.firstname, student.surname]
+                      .filter(Boolean)
+                      .join(" ")}
+                    , {student.email}
                   </div>
                 ))}
                 {filteredStudents.length === 0 && (
