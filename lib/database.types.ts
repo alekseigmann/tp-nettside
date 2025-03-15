@@ -7,31 +7,6 @@ export type Json =
   | Json[];
 
 export type Database = {
-  graphql_public: {
-    Tables: {
-      [_ in never]: never;
-    };
-    Views: {
-      [_ in never]: never;
-    };
-    Functions: {
-      graphql: {
-        Args: {
-          operationName?: string;
-          query?: string;
-          variables?: Json;
-          extensions?: Json;
-        };
-        Returns: Json;
-      };
-    };
-    Enums: {
-      [_ in never]: never;
-    };
-    CompositeTypes: {
-      [_ in never]: never;
-    };
-  };
   public: {
     Tables: {
       Comment: {
@@ -58,13 +33,6 @@ export type Database = {
         };
         Relationships: [
           {
-            foreignKeyName: "comments_company_fkey";
-            columns: ["company"];
-            isOneToOne: false;
-            referencedRelation: "Company";
-            referencedColumns: ["org_number"];
-          },
-          {
             foreignKeyName: "comments_written_by_fkey";
             columns: ["written_by"];
             isOneToOne: false;
@@ -78,6 +46,7 @@ export type Database = {
           company_name: string;
           created_at: string;
           description: string | null;
+          id: number;
           key_account: boolean | null;
           logo_url: string | null;
           org_number: number;
@@ -87,6 +56,7 @@ export type Database = {
           company_name: string;
           created_at?: string;
           description?: string | null;
+          id?: number;
           key_account?: boolean | null;
           logo_url?: string | null;
           org_number: number;
@@ -96,6 +66,7 @@ export type Database = {
           company_name?: string;
           created_at?: string;
           description?: string | null;
+          id?: number;
           key_account?: boolean | null;
           logo_url?: string | null;
           org_number?: number;
@@ -106,7 +77,7 @@ export type Database = {
             foreignKeyName: "companies_responsible_fkey";
             columns: ["responsible"];
             isOneToOne: false;
-            referencedRelation: "Student";
+            referencedRelation: "tudent";
             referencedColumns: ["id"];
           },
         ];
@@ -139,51 +110,43 @@ export type Database = {
           name?: string | null;
           phone?: string | null;
         };
-        Relationships: [
-          {
-            foreignKeyName: "company_contact_person_company_fkey";
-            columns: ["company"];
-            isOneToOne: false;
-            referencedRelation: "Company";
-            referencedColumns: ["org_number"];
-          },
-        ];
+        Relationships: [];
       };
       Event: {
         Row: {
-          company: string | null;
-          date: string | null;
-          datePosted: string | null;
+          active: boolean | null;
+          company: number | null;
+          "date-posted": string | null;
           description: string | null;
+          end_time: string | null;
           id: number;
-          place: string | null;
-          posted: boolean | null;
+          location: string | null;
           responsible: string | null;
-          restaurant: string | null;
+          start_time: string | null;
           title: string | null;
         };
         Insert: {
-          company?: string | null;
-          date?: string | null;
-          datePosted?: string | null;
+          active?: boolean | null;
+          company?: number | null;
+          "date-posted"?: string | null;
           description?: string | null;
+          end_time?: string | null;
           id?: number;
-          place?: string | null;
-          posted?: boolean | null;
+          location?: string | null;
           responsible?: string | null;
-          restaurant?: string | null;
+          start_time?: string | null;
           title?: string | null;
         };
         Update: {
-          company?: string | null;
-          date?: string | null;
-          datePosted?: string | null;
+          active?: boolean | null;
+          company?: number | null;
+          "date-posted"?: string | null;
           description?: string | null;
+          end_time?: string | null;
           id?: number;
-          place?: string | null;
-          posted?: boolean | null;
+          location?: string | null;
           responsible?: string | null;
-          restaurant?: string | null;
+          start_time?: string | null;
           title?: string | null;
         };
         Relationships: [
@@ -268,13 +231,41 @@ export type Database = {
           search_url?: string | null;
           year_level?: number[] | null;
         };
+        Relationships: [];
+      };
+      Membership: {
+        Row: {
+          group: number | null;
+          id: number;
+          role: string | null;
+          student: string;
+        };
+        Insert: {
+          group?: number | null;
+          id?: number;
+          role?: string | null;
+          student: string;
+        };
+        Update: {
+          group?: number | null;
+          id?: number;
+          role?: string | null;
+          student?: string;
+        };
         Relationships: [
           {
-            foreignKeyName: "jobads_company_fkey";
-            columns: ["company"];
+            foreignKeyName: "Membership_group_fkey";
+            columns: ["group"];
             isOneToOne: false;
             referencedRelation: "Company";
             referencedColumns: ["org_number"];
+          },
+          {
+            foreignKeyName: "Membership_student_fkey";
+            columns: ["student"];
+            isOneToOne: false;
+            referencedRelation: "Student";
+            referencedColumns: ["id"];
           },
         ];
       };
@@ -352,6 +343,61 @@ export type Database = {
             columns: ["permission_group"];
             isOneToOne: false;
             referencedRelation: "Group";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      Registration: {
+        Row: {
+          event: number | null;
+          id: number;
+          pool: string | null;
+          presence: string | null;
+          registration_date: string | null;
+          status: string | null;
+          student: string;
+          unregistration_date: string | null;
+        };
+        Insert: {
+          event?: number | null;
+          id?: number;
+          pool?: string | null;
+          presence?: string | null;
+          registration_date?: string | null;
+          status?: string | null;
+          student: string;
+          unregistration_date?: string | null;
+        };
+        Update: {
+          event?: number | null;
+          id?: number;
+          pool?: string | null;
+          presence?: string | null;
+          registration_date?: string | null;
+          status?: string | null;
+          student?: string;
+          unregistration_date?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "Registration_event_fkey";
+            columns: ["event"];
+            isOneToOne: false;
+            referencedRelation: "Event";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "Registration_pool_fkey";
+            columns: ["pool"];
+            isOneToOne: false;
+            referencedRelation: "Pool";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "Registration_student_fkey";
+            columns: ["student"];
+            isOneToOne: false;
+            referencedRelation: "Student";
             referencedColumns: ["id"];
           },
         ];
