@@ -153,7 +153,11 @@ export default async function Dashboard() {
                 <p className="text-muted-foreground mb-6">
                   Ingen kommende arrangementer funnet for ditt studieprogram.
                 </p>
-                <Button className="w-full" asChild>
+                <Button
+                  variant="outline"
+                  className="w-full hover:text-white hover:bg-tpBlue"
+                  asChild
+                >
                   <Link href="/events">Se alle arrangementer</Link>
                 </Button>
               </CardContent>
@@ -171,7 +175,11 @@ export default async function Dashboard() {
                   Det er {Math.floor(Math.random() * 10) + 1} aktive
                   stillingsannonser som passer din profil.
                 </p>
-                <Button className="w-full" asChild>
+                <Button
+                  variant="outline"
+                  className="w-full hover:text-white hover:bg-tpBlue"
+                  asChild
+                >
                   <Link href="/jobs">Utforsk jobbmuligheter</Link>
                 </Button>
               </CardContent>

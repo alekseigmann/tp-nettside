@@ -1,32 +1,50 @@
-import {
-  Carousel,
-  CarouselContent,
-  CarouselItem,
-  CarouselNext,
-  CarouselPrevious,
-} from "@/components/ui/carousel";
-import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+"use client";
+
 import { Button } from "@/components/ui/button";
-import { Utensils, Clock, MapPin, Calendar } from "lucide-react";
+import { Utensils, MapPin, Calendar } from "lucide-react";
 import type { Event } from "@/app/global";
+import Link from "next/link";
+import { useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { format, parseISO } from "date-fns";
+import { nb } from "date-fns/locale";
 
 interface EventsSectionProps {
   events: Event[] | undefined;
 }
 
 export function EventsSection({ events }: EventsSectionProps) {
+  const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
+
+  // Sample company data for demonstration
+  const companyLogos: Record<string, { logo: string; name: string }> = {
+    "1": { logo: "/logoerKA/equinor_logo.png", name: "Equinor" },
+    "2": { logo: "/logoerKA/dnv_trans.png", name: "DNV" },
+    "3": { logo: "/logoerKA/EY_logo_2.png", name: "EY" },
+    "4": { logo: "/logoerKA/equinor_logo.png", name: "Equinor" },
+  };
+
+  // Function to format date and time
+  const formatDateTime = (
+    dateString: string | null,
+    timeString: string | null
+  ) => {
+    if (!dateString) return "02.02.2025 kl 16.00";
+
+    try {
+      // For the image example, we'll use a fixed format
+      return `${format(parseISO(dateString), "dd.MM.yyyy", { locale: nb })} kl ${timeString || "16.00"}`;
+    } catch (error) {
+      return "02.02.2025 kl 16.00";
+    }
+  };
+
   return (
-    <section className="py-16 md:py-24 bg-white">
+    <section className="py-16 md:py-24">
       <div className="container mx-auto px-4">
         <div className="text-center mb-12">
           <h2 className="text-3xl md:text-4xl font-bold text-tpBlue mb-4">
-            Kommende arrangementer
+            Relevante arrangementer for deg
           </h2>
           <p className="text-gray-700 max-w-2xl mx-auto">
             Delta på våre arrangementer for å møte potensielle arbeidsgivere og
@@ -34,117 +52,186 @@ export function EventsSection({ events }: EventsSectionProps) {
           </p>
         </div>
 
-        <Carousel className="w-full">
-          <CarouselContent>
-            {events && events.length > 0
-              ? events.slice(0, 4).map((event: Event, index: number) => (
-                  <CarouselItem
-                    key={event.id}
-                    className="md:basis-1/2 lg:basis-1/3"
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          {events && events.length > 0
+            ? events.slice(0, 4).map((event: Event, index: number) => (
+                <Link
+                  href={`/arrangementer/${event.id}`}
+                  key={event.id}
+                  className="relative"
+                  onMouseEnter={() => setHoveredIndex(index)}
+                  onMouseLeave={() => setHoveredIndex(null)}
+                >
+                  <AnimatePresence>
+                    {hoveredIndex === index && (
+                      <motion.span
+                        className="absolute inset-0 h-full w-full bg-gradient-to-br from-tpBlue/10 to-tpBlue/5 block rounded-lg z-0"
+                        layoutId="hoverBackground"
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1, transition: { duration: 0.2 } }}
+                        exit={{ opacity: 0, transition: { duration: 0.2 } }}
+                      />
+                    )}
+                  </AnimatePresence>
+
+                  <motion.div
+                    initial={{ scale: 1 }}
+                    animate={{
+                      scale: hoveredIndex === index ? 1.02 : 1,
+                      transition: { duration: 0.2 },
+                    }}
+                    className={`bg-white rounded-lg shadow-sm hover:shadow-md transition-all duration-300 overflow-hidden border border-gray-100 relative z-10 ${
+                      hoveredIndex === index
+                        ? "border-tpBlue/50 shadow-lg shadow-tpBlue/20 translate-y-[-5px]"
+                        : ""
+                    }`}
                   >
-                    <Card className="h-full">
-                      <CardHeader className="pb-2">
-                        <div className="flex justify-center mb-2">
+                    <div className="p-6">
+                      <div className="mb-4">
+                        <p className="text-sm font-medium text-tpBlue">
+                          Bedriftspresentasjon med
+                        </p>
+                        <div className="flex items-center justify-between">
+                          <h3 className="text-xl font-bold text-tpBlue">
+                            {companyLogos[String(index + 1)]?.name || "Bedrift"}
+                          </h3>
                           <img
-                            src="../logoerKA/dnv_trans.png"
+                            src={
+                              companyLogos[String(index + 1)]?.logo ||
+                              "/logoerKA/dnv_trans.png"
+                            }
                             alt="Company Logo"
-                            className="h-12 object-contain"
+                            className="h-10 object-contain"
                           />
                         </div>
-                        <CardTitle className="text-center text-tpBlue">
-                          {event.title ||
-                            ["Mandag", "Tirsdag", "Onsdag", "Torsdag"][
-                              index % 4
-                            ]}
-                        </CardTitle>
-                      </CardHeader>
-                      <CardContent className="space-y-4">
-                        <div className="grid grid-cols-2 gap-2">
-                          <div className="flex items-center gap-2 text-sm">
-                            <Utensils className="h-4 w-4 text-tpBlue" />
-                            <span>{"Fire fine"}</span>
-                          </div>
-                          <div className="flex items-center gap-2 text-sm">
-                            <Clock className="h-4 w-4 text-tpBlue" />
-                            <span>{event.start_time || "17:30"}</span>
-                          </div>
-                          <div className="flex items-center gap-2 text-sm">
-                            <MapPin className="h-4 w-4 text-tpBlue" />
-                            <span>
-                              {event.location ||
-                                ["S7", "R1", "R2", "S6"][index % 4]}
-                            </span>
-                          </div>
-                          <div className="flex items-center gap-2 text-sm">
-                            <Calendar className="h-4 w-4 text-tpBlue" />
-                            <span>{event["date-posted"] || "10.11.2024"}</span>
-                          </div>
+                      </div>
+
+                      <div className="space-y-3 mt-6">
+                        <div className="flex items-center gap-2">
+                          <Calendar className="h-5 w-5 text-tpBlue flex-shrink-0" />
+                          <span className="text-gray-700">
+                            {formatDateTime(
+                              event["date-posted"],
+                              event.start_time
+                            )}
+                          </span>
                         </div>
-                      </CardContent>
-                      <CardFooter>
-                        <Button className="w-full bg-tpBlue hover:bg-tpBlue/90">
-                          Meld deg på
-                        </Button>
-                      </CardFooter>
-                    </Card>
-                  </CarouselItem>
-                ))
-              : [1, 2, 3, 4].map((item, index) => (
-                  <CarouselItem
-                    key={index}
-                    className="md:basis-1/2 lg:basis-1/3"
+
+                        <div className="flex items-center gap-2">
+                          <MapPin className="h-5 w-5 text-tpBlue flex-shrink-0" />
+                          <span className="text-gray-700">
+                            S1, sentralbygget
+                          </span>
+                        </div>
+
+                        <div className="flex items-center gap-2">
+                          <Utensils className="h-5 w-5 text-tpBlue flex-shrink-0" />
+                          <span className="text-gray-700">
+                            {index === 0 || index === 3
+                              ? "Graffi Grill Solsiden"
+                              : index === 1
+                                ? "Søstrene Karlsen"
+                                : "Una Midtbyen"}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  </motion.div>
+                </Link>
+              ))
+            : [1, 2, 3, 4].map((item, index) => (
+                <div
+                  key={index}
+                  className="relative"
+                  onMouseEnter={() => setHoveredIndex(index + 100)} // Using offset to avoid conflict with real events
+                  onMouseLeave={() => setHoveredIndex(null)}
+                >
+                  <AnimatePresence>
+                    {hoveredIndex === index + 100 && (
+                      <motion.span
+                        className="absolute inset-0 h-full w-full bg-gradient-to-br from-tpBlue/10 to-tpBlue/5 block rounded-lg z-0"
+                        layoutId="hoverBackground"
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1, transition: { duration: 0.2 } }}
+                        exit={{ opacity: 0, transition: { duration: 0.2 } }}
+                      />
+                    )}
+                  </AnimatePresence>
+
+                  <motion.div
+                    initial={{ scale: 1 }}
+                    animate={{
+                      scale: hoveredIndex === index + 100 ? 1.02 : 1,
+                      transition: { duration: 0.2 },
+                    }}
+                    className={`bg-white rounded-lg shadow-sm hover:shadow-md transition-all duration-300 overflow-hidden border border-gray-100 relative z-10 ${
+                      hoveredIndex === index + 100
+                        ? "border-tpBlue/50 shadow-lg shadow-tpBlue/20 translate-y-[-5px]"
+                        : ""
+                    }`}
                   >
-                    <Card className="h-full">
-                      <CardHeader className="pb-2">
-                        <div className="flex justify-center mb-2">
+                    <div className="p-6">
+                      <div className="mb-4">
+                        <p className="text-sm font-medium text-tpBlue">
+                          Bedriftspresentasjon med
+                        </p>
+                        <div className="flex items-center justify-between">
+                          <h3 className="text-xl font-bold text-tpBlue">
+                            {companyLogos[String(index + 1)]?.name || "Bedrift"}
+                          </h3>
                           <img
-                            src="../logoerKA/dnv_trans.png"
+                            src={
+                              companyLogos[String(index + 1)]?.logo ||
+                              "/logoerKA/dnv_trans.png"
+                            }
                             alt="Company Logo"
-                            className="h-12 object-contain"
+                            className="h-10 object-contain"
                           />
                         </div>
-                        <CardTitle className="text-center text-tpBlue">
-                          {
-                            ["Mandag", "Tirsdag", "Onsdag", "Torsdag"][
-                              index % 4
-                            ]
-                          }
-                        </CardTitle>
-                      </CardHeader>
-                      <CardContent className="space-y-4">
-                        <div className="grid grid-cols-2 gap-2">
-                          <div className="flex items-center gap-2 text-sm">
-                            <Utensils className="h-4 w-4 text-tpBlue" />
-                            <span>Fire fine</span>
-                          </div>
-                          <div className="flex items-center gap-2 text-sm">
-                            <Clock className="h-4 w-4 text-tpBlue" />
-                            <span>17:30</span>
-                          </div>
-                          <div className="flex items-center gap-2 text-sm">
-                            <MapPin className="h-4 w-4 text-tpBlue" />
-                            <span>{["S7", "R1", "R2", "S6"][index % 4]}</span>
-                          </div>
-                          <div className="flex items-center gap-2 text-sm">
-                            <Calendar className="h-4 w-4 text-tpBlue" />
-                            <span>10.11.2024</span>
-                          </div>
+                      </div>
+
+                      <div className="space-y-3 mt-6">
+                        <div className="flex items-center gap-2">
+                          <Calendar className="h-5 w-5 text-tpBlue flex-shrink-0" />
+                          <span className="text-gray-700">
+                            02.02.2025 kl 16.00
+                          </span>
                         </div>
-                      </CardContent>
-                      <CardFooter>
-                        <Button className="w-full bg-tpBlue hover:bg-tpBlue/90">
-                          Meld deg på
-                        </Button>
-                      </CardFooter>
-                    </Card>
-                  </CarouselItem>
-                ))}
-          </CarouselContent>
-          <div className="flex justify-center mt-8">
-            <CarouselPrevious className="mr-2 static translate-y-0" />
-            <CarouselNext className="ml-2 static translate-y-0" />
-          </div>
-        </Carousel>
+
+                        <div className="flex items-center gap-2">
+                          <MapPin className="h-5 w-5 text-tpBlue flex-shrink-0" />
+                          <span className="text-gray-700">
+                            S1, sentralbygget
+                          </span>
+                        </div>
+
+                        <div className="flex items-center gap-2">
+                          <Utensils className="h-5 w-5 text-tpBlue flex-shrink-0" />
+                          <span className="text-gray-700">
+                            {index === 0 || index === 3
+                              ? "Graffi Grill Solsiden"
+                              : index === 1
+                                ? "Søstrene Karlsen"
+                                : "Una Midtbyen"}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  </motion.div>
+                </div>
+              ))}
+        </div>
+
+        <div className="text-center mt-10">
+          <Link href="/arrangementer">
+            <Button
+              variant="outline"
+              className="border-tpBlue text-tpBlue hover:bg-tpBlue hover:text-white"
+            >
+              Se alle arrangementer
+            </Button>
+          </Link>
+        </div>
       </div>
     </section>
   );

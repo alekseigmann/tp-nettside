@@ -70,7 +70,7 @@ export default async function RootLayout({
   return (
     <html lang="en">
       <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased bg-tpBg`}
+        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
         <TRPCProvider>
           <Navbar student={student} user={data?.user} isAdmin={isAdmin} />

@@ -100,7 +100,7 @@ export function JobListingsSection({
             <CardFooter>
               <Button
                 variant="outline"
-                className="w-full border-tpBlue text-tpBlue hover:bg-tpBlue/10"
+                className="w-full border-tpBlue text-tpBlue hover:bg-tpBlue hover:text-white"
               >
                 Se alle stillinger
               </Button>
@@ -145,7 +145,7 @@ export function JobListingsSection({
                 <div className="mt-4">
                   <Button
                     variant="outline"
-                    className="w-full border-tpBlue text-tpBlue hover:bg-tpBlue/10"
+                    className="w-full border-tpBlue text-tpBlue hover:bg-tpBlue hover:text-white"
                   >
                     Les mer om Equinor
                   </Button>
