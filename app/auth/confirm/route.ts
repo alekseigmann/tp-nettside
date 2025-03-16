@@ -29,6 +29,6 @@ export async function GET(request: Request) {
     }
   }
 
-  // Redirect to dashboard after successful confirmation
-  return NextResponse.redirect(`${origin}/`);
+  // Redirect to min-side after successful confirmation
+  return NextResponse.redirect(`${origin}/min-side`);
 }

@@ -186,7 +186,21 @@ const Navbar = ({ student, user, isAdmin }: NavbarProps) => {
               </div>
             </>
           ) : (
-            <UserMenuUpdated user={user} />
+            <UserMenuUpdated
+              user={
+                user
+                  ? {
+                      ...user,
+                      user_metadata: {
+                        ...user.user_metadata,
+                        profile_image_url:
+                          student?.profile_image_url ||
+                          user?.user_metadata?.profile_image_url,
+                      },
+                    }
+                  : null
+              }
+            />
           )}
 
           {/* Mobile menu toggle */}

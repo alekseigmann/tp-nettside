@@ -12,7 +12,12 @@ export const createClient = async () => {
     {
       cookies: {
         getAll() {
-          return cookieStore.getAll();
+          try {
+            return cookieStore.getAll();
+          } catch (error) {
+            console.error("Error getting cookies in server client:", error);
+            return [];
+          }
         },
         setAll(cookiesToSet) {
           try {
@@ -20,6 +25,7 @@ export const createClient = async () => {
               cookieStore.set(name, value, options)
             );
           } catch (error) {
+            console.error("Error setting cookies in server client:", error);
             // The `set` method was called from a Server Component.
             // This can be ignored if you have middleware refreshing
             // user sessions.

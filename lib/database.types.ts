@@ -408,6 +408,7 @@ export type Database = {
           email: string | null;
           firstname: string | null;
           id: string;
+          profile_image_url: string | null;
           surname: string | null;
           year: number | null;
         };
@@ -416,6 +417,7 @@ export type Database = {
           email?: string | null;
           firstname?: string | null;
           id?: string;
+          profile_image_url?: string | null;
           surname?: string | null;
           year?: number | null;
         };
@@ -424,6 +426,7 @@ export type Database = {
           email?: string | null;
           firstname?: string | null;
           id?: string;
+          profile_image_url?: string | null;
           surname?: string | null;
           year?: number | null;
         };
@@ -505,12 +508,48 @@ export type Database = {
           },
         ];
       };
+      user_roles: {
+        Row: {
+          created_at: string;
+          id: string;
+          role: string;
+          updated_at: string;
+        };
+        Insert: {
+          created_at?: string;
+          id: string;
+          role?: string;
+          updated_at?: string;
+        };
+        Update: {
+          created_at?: string;
+          id?: string;
+          role?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
     };
     Views: {
       [_ in never]: never;
     };
     Functions: {
-      [_ in never]: never;
+      demote_to_user: {
+        Args: {
+          user_id: string;
+        };
+        Returns: undefined;
+      };
+      get_my_role: {
+        Args: Record<PropertyKey, never>;
+        Returns: string;
+      };
+      promote_to_admin: {
+        Args: {
+          user_id: string;
+        };
+        Returns: undefined;
+      };
     };
     Enums: {
       [_ in never]: never;

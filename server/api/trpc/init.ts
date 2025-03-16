@@ -1,7 +1,6 @@
 import { supabase } from "@/server/db";
 import { initTRPC, TRPCError } from "@trpc/server";
 import { cache } from "react";
-import { cookies } from "next/headers";
 import { createClient } from "@/utils/supabase/server";
 
 /**
@@ -30,15 +29,6 @@ export const createTRPCContext = cache(
 
       if (error) {
         console.error("Error getting session in tRPC context:", error);
-      }
-
-      // Debug the session data
-      console.log("tRPC Context - Session Exists:", !!session);
-      console.log("tRPC Context - User Exists:", !!session?.user);
-
-      if (session?.user) {
-        console.log("tRPC Context - User ID:", session.user.id);
-        console.log("tRPC Context - User Email:", session.user.email);
       }
 
       return {
@@ -120,22 +110,14 @@ const timingMiddleware = t.middleware(async ({ next, path }) => {
  */
 const authMiddleware = t.middleware(async ({ ctx, next }) => {
   // Log the authentication attempt for debugging
-  console.log("Auth middleware - Checking authentication");
-  console.log("Auth middleware - Session:", !!ctx.session);
-  console.log("Auth middleware - User:", !!ctx.user);
-
   if (!ctx.session || !ctx.user) {
-    console.error("Auth middleware - No session or user found");
+    console.error("[TRPC] Auth middleware - No session or user found");
     throw new TRPCError({
       code: "UNAUTHORIZED",
       message: "You must be logged in to access this resource",
     });
   }
 
-  console.log(
-    "Auth middleware - Authentication successful for user:",
-    ctx.user.id
-  );
   return next({
     ctx: {
       // Infers the `session` as non-nullable

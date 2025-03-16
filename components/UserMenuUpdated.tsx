@@ -21,6 +21,7 @@ type UserMenuProps = {
     user_metadata?: {
       first_name?: string;
       last_name?: string;
+      profile_image_url?: string;
     };
   } | null;
 };
@@ -56,7 +57,9 @@ export default function UserMenuUpdated({ user }: UserMenuProps) {
         <Button variant="ghost" className="relative h-10 w-10 rounded-full">
           <Avatar>
             <AvatarImage
-              src="/icons/user_icon.png"
+              src={
+                user?.user_metadata?.profile_image_url || "/icons/user_icon.png"
+              }
               alt={user.email || "User"}
             />
             <AvatarFallback className="bg-tpPink text-white">
@@ -74,14 +77,8 @@ export default function UserMenuUpdated({ user }: UserMenuProps) {
           !
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
-        <DropdownMenuItem onClick={() => handleNavigation("/dashboard")}>
-          Dashbord
-        </DropdownMenuItem>
-        <DropdownMenuItem onClick={() => handleNavigation("/profile")}>
-          Endre profil
-        </DropdownMenuItem>
-        <DropdownMenuItem onClick={() => handleNavigation("/")}>
-          Brukerinformasjon
+        <DropdownMenuItem onClick={() => handleNavigation("/min-side")}>
+          Min side
         </DropdownMenuItem>
         <DropdownMenuItem onClick={() => handleNavigation("/admin_dashboard")}>
           Admin

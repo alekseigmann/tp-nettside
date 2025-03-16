@@ -88,14 +88,10 @@ export default function StudentCreationHandler() {
         });
 
         // Show success toast
-        toast.success("Studentprofil opprettet", {
-          description: "Din studentprofil har blitt opprettet.",
-        });
-
-        // Redirect to dashboard
+        toast.success("Profil opprettet!");
         setTimeout(() => {
-          toast.message("Går til dashbord...");
-          router.push("/dashboard");
+          toast.message("Går til min side...");
+          router.push("/min-side");
         }, 2000);
       } else {
         console.error(

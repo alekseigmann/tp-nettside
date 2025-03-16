@@ -21,6 +21,7 @@ type UserMenuProps = {
     user_metadata?: {
       first_name?: string;
       last_name?: string;
+      profile_image_url?: string;
     };
   } | null;
 };
@@ -56,7 +57,9 @@ export default function UserMenu({ user }: UserMenuProps) {
         <Button variant="ghost" className="relative h-10 w-10 rounded-full">
           <Avatar>
             <AvatarImage
-              src="/icons/user_icon.png"
+              src={
+                user?.user_metadata?.profile_image_url || "/icons/user_icon.png"
+              }
               alt={user.email || "User"}
             />
             <AvatarFallback className="bg-tpPink text-white">

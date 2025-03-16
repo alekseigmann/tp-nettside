@@ -33,6 +33,30 @@ export const StudentRegistrationSchema = z.object({
 });
 
 /**
+ * Validation schema for profile forms
+ */
+export const ProfileFormSchema = z.object({
+  firstname: z.string().min(1, "Fornavn er påkrevd"),
+  surname: z.string().min(1, "Etternavn er påkrevd"),
+  email: z.string().email("Ugyldig e-postadresse"),
+  year: z.number().int().min(1).max(5),
+  profilePictureUrl: z.string().optional(),
+});
+
+export type ProfileFormValues = z.infer<typeof ProfileFormSchema>;
+
+export const ProfileUpdateSchema = z.object({
+  userId: z.string(),
+  firstname: z.string().optional(),
+  surname: z.string().optional(),
+  email: z.string().email("Ugyldig e-postadresse").optional(),
+  year: z.number().int().min(1).max(5).optional(),
+  profilePictureUrl: z.string().url("Ugyldig URL format").optional(),
+});
+
+export type ProfileUpdateValues = z.infer<typeof ProfileUpdateSchema>;
+
+/**
  * Validation schema for event forms
  */
 export const EventFormSchema = z

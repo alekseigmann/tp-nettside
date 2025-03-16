@@ -144,8 +144,6 @@ export const adminRouter = createTRPCRouter({
 
   // Check if the current user is an admin
   isAdmin: protectedProcedure.query(async ({ ctx }) => {
-    console.log("isAdmin check - User ID:", ctx.user.id);
-
     const { data, error } = await ctx.supabase
       .from("user_roles")
       .select("role")
@@ -153,11 +151,9 @@ export const adminRouter = createTRPCRouter({
       .single();
 
     if (error) {
-      console.error("isAdmin check - Error:", error);
       return false;
     }
 
-    console.log("isAdmin check - Role data:", data);
     return data?.role === "admin";
   }),
 });

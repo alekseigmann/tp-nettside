@@ -16,18 +16,28 @@ export const updateSession = async (request: NextRequest) => {
       {
         cookies: {
           getAll() {
-            return request.cookies.getAll();
+            try {
+              return request.cookies.getAll();
+            } catch (error) {
+              console.error("Error getting cookies:", error);
+              return [];
+            }
           },
           setAll(cookiesToSet) {
-            cookiesToSet.forEach(({ name, value }) =>
-              request.cookies.set(name, value)
-            );
-            response = NextResponse.next({
-              request,
-            });
-            cookiesToSet.forEach(({ name, value, options }) =>
-              response.cookies.set(name, value, options)
-            );
+            try {
+              cookiesToSet.forEach(({ name, value }) =>
+                request.cookies.set(name, value)
+              );
+              response = NextResponse.next({
+                request,
+              });
+              cookiesToSet.forEach(({ name, value, options }) =>
+                response.cookies.set(name, value, options)
+              );
+            } catch (error) {
+              console.error("Error setting cookies:", error);
+              // Continue without setting cookies
+            }
           },
         },
       }
@@ -35,59 +45,78 @@ export const updateSession = async (request: NextRequest) => {
 
     // This will refresh session if expired - required for Server Components
     // https://supabase.com/docs/guides/auth/server-side/nextjs
-    const { data, error } = await supabase.auth.getUser();
-    const user = data?.user;
+    try {
+      const { data, error } = await supabase.auth.getUser();
+      const user = data?.user;
 
-    // Protected routes
-    if (request.nextUrl.pathname.startsWith("/arrangementer") && error) {
-      return NextResponse.redirect(new URL("/sign-in", request.url));
-    }
+      // Debug logging for profil page
+      if (request.nextUrl.pathname.startsWith("/profil")) {
+        // Explicitly allow access to /profil without redirection
+        if (user) {
+          return response;
+        }
+      }
 
-    // Admin routes protection
-    if (request.nextUrl.pathname.startsWith("/admin")) {
-      // If no user or error, redirect to sign-in
-      if (error || !user) {
-        console.log("Middleware - No user found, redirecting to sign-in");
+      // Protected routes
+      if (request.nextUrl.pathname.startsWith("/arrangementer") && error) {
         return NextResponse.redirect(new URL("/sign-in", request.url));
       }
 
-      try {
-        // Check if user has admin role using the user_roles table
-        const { data: roleData, error: roleError } = await supabase
-          .from("user_roles")
-          .select("role")
-          .eq("id", user.id)
-          .single();
+      // Admin routes protection
+      if (request.nextUrl.pathname.startsWith("/admin")) {
+        // If no user or error, redirect to sign-in
+        if (error || !user) {
+          console.log("Middleware - No user found, redirecting to sign-in");
+          return NextResponse.redirect(new URL("/sign-in", request.url));
+        }
 
-        console.log("Middleware - User ID:", user.id);
-        console.log("Middleware - Role data:", roleData);
+        try {
+          // Check if user has admin role using the user_roles table
+          const { data: roleData, error: roleError } = await supabase
+            .from("user_roles")
+            .select("role")
+            .eq("id", user.id)
+            .single();
 
-        if (roleError || roleData?.role !== "admin") {
-          console.log(
-            "Middleware - User is not an admin, redirecting to unauthorized"
+          console.log("Middleware - User ID:", user.id);
+          console.log("Middleware - Role data:", roleData);
+
+          if (roleError || roleData?.role !== "admin") {
+            console.log(
+              "Middleware - User is not an admin, redirecting to unauthorized"
+            );
+            return NextResponse.redirect(new URL("/unauthorized", request.url));
+          }
+
+          console.log("Middleware - User is admin, allowing access");
+        } catch (roleCheckError) {
+          console.error(
+            "Middleware - Error checking admin role:",
+            roleCheckError
           );
           return NextResponse.redirect(new URL("/unauthorized", request.url));
         }
-
-        console.log("Middleware - User is admin, allowing access");
-      } catch (roleCheckError) {
-        console.error(
-          "Middleware - Error checking admin role:",
-          roleCheckError
-        );
-        return NextResponse.redirect(new URL("/unauthorized", request.url));
       }
-    }
 
-    // Redirect from auth pages to dashboard when user is logged in
-    if (
-      (request.nextUrl.pathname === "/sign-in" ||
-        request.nextUrl.pathname === "/sign-up" ||
-        request.nextUrl.pathname === "/forgot-password" ||
-        request.nextUrl.pathname === "/reset-password") &&
-      !error
-    ) {
-      return NextResponse.redirect(new URL("/", request.url));
+      // Redirect from auth pages to min-side when user is logged in
+      if (
+        (request.nextUrl.pathname === "/sign-in" ||
+          request.nextUrl.pathname === "/sign-up" ||
+          request.nextUrl.pathname === "/forgot-password" ||
+          request.nextUrl.pathname === "/reset-password") &&
+        !error
+      ) {
+        return NextResponse.redirect(new URL("/min-side", request.url));
+      }
+    } catch (authError) {
+      console.error("Middleware - Auth error:", authError);
+      // If there's an error with auth but we're trying to access a protected route, redirect to sign-in
+      if (
+        request.nextUrl.pathname.startsWith("/admin") ||
+        request.nextUrl.pathname.startsWith("/arrangementer")
+      ) {
+        return NextResponse.redirect(new URL("/sign-in", request.url));
+      }
     }
 
     return response;
