@@ -11,6 +11,9 @@ export default async function OmOss() {
   // Fetch students using tRPC
   const students = await trpc.students.getAll();
 
+  // Fetch companies for stats
+  const companies = await trpc.companies.getAll();
+
   // Get storage URL for subgroup images
   const supabase = await createClient();
   const { data: url } = await supabase.storage
@@ -38,9 +41,20 @@ export default async function OmOss() {
     tp_mail: student.email || null,
   }));
 
+  // Calculate stats for the hero section
+  const stats = {
+    memberCount: students.length,
+    partnerCount: companies?.length || 0,
+    yearEstablished: 2010, // Hardcoded for now, could be stored in a config or database
+  };
+
   return (
     <div className="bg-background">
-      <AboutUsPage members={mappedStudents} imageUrl={url.publicUrl} />
+      <AboutUsPage
+        members={mappedStudents}
+        imageUrl={url.publicUrl}
+        stats={stats}
+      />
     </div>
   );
 }
@@ -48,13 +62,19 @@ export default async function OmOss() {
 function AboutUsPage({
   members,
   imageUrl,
+  stats,
 }: {
   members: any[];
   imageUrl: string;
+  stats: {
+    memberCount: number;
+    partnerCount: number;
+    yearEstablished: number;
+  };
 }) {
   return (
     <>
-      <HeroSection imageUrl={imageUrl} />
+      <HeroSection imageUrl={imageUrl} stats={stats} />
       <CoreValuesSection />
       <OrganizationSection />
       <InfoAccordion />

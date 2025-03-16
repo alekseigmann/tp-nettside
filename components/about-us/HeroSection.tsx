@@ -1,10 +1,30 @@
 import Image from "next/image";
+import { Users, Building, Calendar, Clock } from "lucide-react";
 
 interface HeroSectionProps {
   imageUrl: string;
+  stats?: {
+    memberCount?: number;
+    partnerCount?: number;
+    yearEstablished?: number;
+  };
 }
 
-export function HeroSection({ imageUrl }: HeroSectionProps) {
+export function HeroSection({
+  imageUrl,
+  stats = {
+    memberCount: 30,
+    partnerCount: 50,
+    yearEstablished: 2010,
+  },
+}: HeroSectionProps) {
+  const currentYear = new Date().getFullYear();
+
+  // Format numbers with thousand separators
+  const formatNumber = (num: number) => {
+    return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+  };
+
   return (
     <section className="pt-32 pb-24">
       <div className="max-w-screen-xl mx-auto px-4 sm:px-6 flex flex-col items-center text-center gap-20">
@@ -18,6 +38,40 @@ export function HeroSection({ imageUrl }: HeroSectionProps) {
             teknologistudenter ved NTNU.
           </p>
         </div>
+
+        {/* Stats Section */}
+        <div className="grid grid-cols-2 md:grid-cols-3 gap-8 w-full mb-8">
+          <div className="flex flex-col items-center">
+            <Users className="w-8 h-8 mb-4 text-primary" />
+            <div className="flex flex-col items-center">
+              <span className="text-4xl font-bold text-primary">
+                {formatNumber(stats.memberCount || 0)}
+              </span>
+              <p className="text-base text-muted-foreground mt-2">Medlemmer</p>
+            </div>
+          </div>
+          <div className="flex flex-col items-center">
+            <Building className="w-8 h-8 mb-4 text-primary" />
+            <div className="flex flex-col items-center">
+              <span className="text-4xl font-bold text-primary">
+                {formatNumber(stats.partnerCount || 0)}
+              </span>
+              <p className="text-base text-muted-foreground mt-2">
+                Partnerbedrifter
+              </p>
+            </div>
+          </div>
+          <div className="flex flex-col items-center">
+            <Calendar className="w-8 h-8 mb-4 text-primary" />
+            <div className="flex flex-col items-center">
+              <span className="text-4xl font-bold text-primary">
+                {stats.yearEstablished || 2010}
+              </span>
+              <p className="text-base text-muted-foreground mt-2">Etablert</p>
+            </div>
+          </div>
+        </div>
+
         <div className="grid gap-6 md:grid-cols-2 w-full">
           <div className="size-full max-h-80 rounded-2xl bg-muted flex items-center justify-center overflow-hidden">
             <Image
