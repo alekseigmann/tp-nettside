@@ -3,7 +3,10 @@ import type { Database as DB } from "@/lib/database.types";
 type Student = DB["public"]["Tables"]["Student"]["Row"];
 type Company = DB["public"]["Tables"]["Company"]["Row"];
 type JobListing = DB["public"]["Tables"]["JobListing"]["Row"];
-type Event = DB["public"]["Tables"]["Event"]["Row"];
+type Event = DB["public"]["Tables"]["Event"]["Row"] & {
+  Company?: Company | null;
+  Student?: Student | null;
+};
 type TPMember = DB["public"]["Tables"]["TPMember"]["Row"];
 type CompanyContactPerson =
   DB["public"]["Tables"]["CompanyContactPerson"]["Row"];
