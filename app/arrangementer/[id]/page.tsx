@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
+import TiptapRenderer from "@/components/TiptapRenderer";
 
 export default async function EventPage({
   params,
@@ -121,9 +122,10 @@ export default async function EventPage({
                     <h3 className="text-xl font-medium mb-4 text-tpBlue">
                       Beskrivelse
                     </h3>
-                    <p className="whitespace-pre-line text-gray-700">
-                      {event.description}
-                    </p>
+                    <TiptapRenderer
+                      content={event.description}
+                      className="text-gray-700"
+                    />
                   </div>
                 )}
               </div>

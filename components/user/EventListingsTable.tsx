@@ -6,7 +6,7 @@ import Image from "next/image";
 import type { Company, Event } from "@/app/global";
 import { DataTable } from "@/components/ui/data-table";
 import { Badge } from "@/components/ui/badge";
-import { ColumnDef } from "@tanstack/react-table";
+import { ColumnDef, Row, CellContext } from "@tanstack/react-table";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import {
@@ -17,6 +17,9 @@ import {
   Calendar,
   Clock,
   MapPin,
+  Plus,
+  Trash2,
+  MoreVertical,
 } from "lucide-react";
 import {
   Select,
@@ -25,27 +28,80 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { toast } from "sonner";
+import { trpc } from "@/server/api/trpc/client";
 import { format } from "date-fns";
 import { nb } from "date-fns/locale";
 import FilterToolbar from "./FilterToolbar";
 import useGroups from "@/hooks/useGroups";
 import { TableSortHeader } from "@/components/ui/table-sort-header";
+import Link from "next/link";
 
 type EventListingsTableProps = {
   events: Event[];
   companies: Company[];
-  eventPools?: any[]; // Add eventPools prop
+  eventPools?: any[];
+  isAdmin?: boolean;
 };
 
 export default function EventListingsTable({
   events,
   companies,
   eventPools = [],
+  isAdmin = false,
 }: EventListingsTableProps) {
   const router = useRouter();
   const [searchquery, setSearchquery] = useState("");
   const [eventType, setEventType] = useState("all");
   const [selectedLine, setSelectedLine] = useState<string | null>(null);
+
+  // State for delete confirmation dialog
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [eventToDelete, setEventToDelete] = useState<Event | null>(null);
+
+  // tRPC mutation for deleting an event
+  const deleteEventMutation = trpc.events.deleteEvent.useMutation({
+    onSuccess: () => {
+      toast.success("Arrangement slettet");
+      // Refresh the page to update the list
+      router.refresh();
+    },
+    onError: (error) => {
+      toast.error(`Feil ved sletting: ${error.message}`);
+    },
+  });
+
+  // Function to handle delete button click
+  const handleDeleteClick = (e: React.MouseEvent, event: Event) => {
+    e.stopPropagation(); // Prevent row click event
+    setEventToDelete(event);
+    setDeleteDialogOpen(true);
+  };
+
+  // Function to confirm deletion
+  const confirmDelete = () => {
+    if (eventToDelete && eventToDelete.id) {
+      deleteEventMutation.mutate(eventToDelete.id);
+    }
+    setDeleteDialogOpen(false);
+    setEventToDelete(null);
+  };
 
   // Fetch study programs using the useGroups hook
   const { getStudyPrograms } = useGroups();
@@ -201,7 +257,7 @@ export default function EventListingsTable({
         header: ({ column }) => (
           <TableSortHeader column={column} title="Arrangør" />
         ),
-        cell: ({ row }) => {
+        cell: ({ row }: CellContext<Event, unknown>) => {
           const companyId = row.getValue("company") as number | null;
           const logoUrl = getCompanyLogo(companyId);
           return (
@@ -230,7 +286,7 @@ export default function EventListingsTable({
         header: ({ column }) => (
           <TableSortHeader column={column} title="Arrangement" />
         ),
-        cell: ({ row }) => {
+        cell: ({ row }: { row: Row<Event> }) => {
           return (
             <div className="font-medium text-base py-4">
               {row.getValue("title") as string}
@@ -243,7 +299,7 @@ export default function EventListingsTable({
         header: ({ column }) => (
           <TableSortHeader column={column} title="Sted" />
         ),
-        cell: ({ row }) => {
+        cell: ({ row }: { row: Row<Event> }) => {
           return (
             <div className="py-4 flex items-center">
               <MapPin className="h-4 w-4 mr-2 text-gray-500" />
@@ -257,7 +313,7 @@ export default function EventListingsTable({
         header: ({ column }) => (
           <TableSortHeader column={column} title="Dato" />
         ),
-        cell: ({ row }) => {
+        cell: ({ row }: { row: Row<Event> }) => {
           const startTime = row.getValue("start_time") as string | null;
           return (
             <div className="py-4">
@@ -280,7 +336,7 @@ export default function EventListingsTable({
         header: ({ column }) => (
           <TableSortHeader column={column} title="Status" />
         ),
-        cell: ({ row }) => {
+        cell: ({ row }: { row: Row<Event> }) => {
           const isActive = row.getValue("active") as boolean;
           return (
             <div className="py-4">
@@ -294,8 +350,43 @@ export default function EventListingsTable({
           );
         },
       },
+      // Add actions column for admin users
+      ...(isAdmin
+        ? [
+            {
+              id: "actions",
+              cell: ({ row }: { row: Row<Event> }) => {
+                const event = row.original as Event;
+                return (
+                  <div
+                    className="flex justify-end"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button variant="ghost" className="h-8 w-8 p-0">
+                          <span className="sr-only">Åpne meny</span>
+                          <MoreVertical className="h-4 w-4" />
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end">
+                        <DropdownMenuItem
+                          className="text-red-600 cursor-pointer"
+                          onClick={(e) => handleDeleteClick(e, event)}
+                        >
+                          <Trash2 className="mr-2 h-4 w-4" />
+                          Slett
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  </div>
+                );
+              },
+            },
+          ]
+        : []),
     ],
-    []
+    [isAdmin]
   );
 
   const handleRowClick = (event: Event) => {
@@ -304,6 +395,18 @@ export default function EventListingsTable({
 
   return (
     <div className="container mx-auto px-4 py-8">
+      <div className="flex justify-between items-center mb-6">
+        <h2 className="text-2xl font-bold text-tpBlue">Arrangementer</h2>
+        {isAdmin && (
+          <Link href="/arrangementer/ny">
+            <Button className="flex items-center gap-2 bg-tpBlue hover:bg-tpPink">
+              <Plus className="h-4 w-4" />
+              Nytt arrangement
+            </Button>
+          </Link>
+        )}
+      </div>
+
       {/* Filter Toolbar */}
       <FilterToolbar
         searchQuery={searchquery}
@@ -321,6 +424,29 @@ export default function EventListingsTable({
           onRowClick={handleRowClick}
         />
       </div>
+
+      {/* Delete Confirmation Dialog */}
+      <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Er du sikker?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Dette vil permanent slette arrangementet
+              {eventToDelete ? ` "${eventToDelete.title}"` : ""}. Denne
+              handlingen kan ikke angres.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Avbryt</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={confirmDelete}
+              className="bg-red-600 hover:bg-red-700"
+            >
+              Slett
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

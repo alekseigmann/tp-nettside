@@ -31,3 +31,148 @@ export const StudentRegistrationSchema = z.object({
   programId: z.number(),
   specializationId: z.number().optional(),
 });
+
+/**
+ * Validation schema for event forms
+ */
+export const EventFormSchema = z
+  .object({
+    title: z
+      .string()
+      .min(1, "Tittel er påkrevd")
+      .max(100, "Tittel kan ikke være lengre enn 100 tegn"),
+    description: z
+      .string()
+      .min(1, "Beskrivelse er påkrevd")
+      .max(10000, "Beskrivelse kan ikke være lengre enn 10000 tegn"),
+    start_time: z
+      .date({
+        required_error: "Starttidspunkt er påkrevd",
+        invalid_type_error: "Ugyldig dato",
+      })
+      .refine((date) => date > new Date(), {
+        message: "Starttidspunkt må være i fremtiden",
+      }),
+    end_time: z
+      .date({
+        invalid_type_error: "Ugyldig dato",
+      })
+      .optional(),
+    location: z
+      .string()
+      .min(1, "Sted er påkrevd")
+      .max(100, "Sted kan ikke være lengre enn 100 tegn"),
+    company: z.number({
+      required_error: "Bedrift er påkrevd",
+      invalid_type_error: "Velg en bedrift",
+    }),
+    responsible: z.string().optional(),
+    active: z.boolean().default(false),
+  })
+  .refine(
+    (data) => {
+      if (
+        data.end_time &&
+        data.start_time &&
+        data.end_time <= data.start_time
+      ) {
+        return false;
+      }
+      return true;
+    },
+    {
+      message: "Sluttidspunkt må være etter starttidspunkt",
+      path: ["end_time"],
+    }
+  );
+
+export type EventFormValues = z.infer<typeof EventFormSchema>;
+
+/**
+ * Validation schema for job ad forms
+ */
+export const JobadFormSchema = z.object({
+  header: z
+    .string()
+    .min(1, "Tittel er påkrevd")
+    .max(100, "Tittel kan ikke være lengre enn 100 tegn"),
+  description: z
+    .string()
+    .min(1, "Beskrivelse er påkrevd")
+    .max(10000, "Beskrivelse kan ikke være lengre enn 10000 tegn"),
+  position: z
+    .string()
+    .min(1, "Stillingstype er påkrevd")
+    .max(100, "Stillingstype kan ikke være lengre enn 100 tegn"),
+  location: z
+    .string()
+    .min(1, "Sted er påkrevd")
+    .max(100, "Sted kan ikke være lengre enn 100 tegn"),
+  deadline: z
+    .date({
+      required_error: "Søknadsfrist er påkrevd",
+      invalid_type_error: "Ugyldig dato",
+    })
+    .refine((date) => date > new Date(), {
+      message: "Søknadsfrist må være i fremtiden",
+    }),
+  company: z.number({
+    required_error: "Bedrift er påkrevd",
+    invalid_type_error: "Velg en bedrift",
+  }),
+  contact_info: z
+    .string()
+    .max(200, "Kontaktinformasjon kan ikke være lengre enn 200 tegn")
+    .optional(),
+  search_url: z
+    .string()
+    .url("Ugyldig URL format. Inkluder http:// eller https://")
+    .optional()
+    .or(z.literal("")),
+  industry: z
+    .array(z.string())
+    .min(1, "Velg minst én bransje")
+    .max(5, "Du kan ikke velge mer enn 5 bransjer"),
+  year_level: z
+    .array(z.number())
+    .min(1, "Velg minst ett årstrinn")
+    .max(5, "Du kan ikke velge mer enn 5 årstrinn"),
+});
+
+export type JobadFormValues = z.infer<typeof JobadFormSchema>;
+
+/**
+ * Validation schema for contact forms
+ */
+export const ContactFormSchema = z.object({
+  name: z
+    .string()
+    .min(1, "Navn er påkrevd")
+    .max(100, "Navn kan ikke være lengre enn 100 tegn"),
+  email: z.string().min(1, "E-post er påkrevd").email("Ugyldig e-postadresse"),
+  message: z
+    .string()
+    .min(10, "Meldingen må være minst 10 tegn")
+    .max(1000, "Meldingen kan ikke være lengre enn 1000 tegn"),
+});
+
+export type ContactFormValues = z.infer<typeof ContactFormSchema>;
+
+/**
+ * Validation schema for company contact person forms
+ */
+export const CompanyContactPersonSchema = z.object({
+  name: z
+    .string()
+    .min(1, "Navn er påkrevd")
+    .max(100, "Navn kan ikke være lengre enn 100 tegn"),
+  email: z.string().min(1, "E-post er påkrevd").email("Ugyldig e-postadresse"),
+  phone: z
+    .string()
+    .length(8, { message: "Telefonnummer må ha lengde 8" })
+    .regex(/^[0-9]+$/, { message: "Telefonnummer kan bare inneholde tall" }),
+});
+
+export type CompanyContactPersonValues = z.infer<
+  typeof CompanyContactPersonSchema
+>;

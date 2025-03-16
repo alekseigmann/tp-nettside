@@ -1,6 +1,19 @@
 import { baseProcedure, createTRPCRouter } from "../trpc/init";
 import { TRPCError } from "@trpc/server";
 import { handleSupabaseError } from "@/server/errorHandlers";
+import { z } from "zod";
+
+// Define the schema for event creation
+const createEventSchema = z.object({
+  title: z.string().min(1, "Title is required"),
+  description: z.string().optional(),
+  start_time: z.string().optional(),
+  end_time: z.string().optional(),
+  location: z.string().optional(),
+  company: z.number().optional(),
+  responsible: z.string().optional(),
+  active: z.boolean().optional(),
+});
 
 export const eventsRouter = createTRPCRouter({
   getAll: baseProcedure.query(async ({ ctx }) => {
@@ -119,4 +132,96 @@ export const eventsRouter = createTRPCRouter({
       });
     }
   }),
+  // Add createEvent mutation
+  createEvent: baseProcedure
+    .input(createEventSchema)
+    .mutation(async ({ ctx, input }) => {
+      try {
+        const { data, error } = await ctx.supabase
+          .from("Event")
+          .insert([
+            {
+              title: input.title,
+              description: input.description,
+              start_time: input.start_time,
+              end_time: input.end_time,
+              location: input.location,
+              company: input.company,
+              responsible: input.responsible,
+              active: input.active ?? false,
+              "date-posted": new Date().toISOString(),
+            },
+          ])
+          .select();
+
+        if (error) {
+          console.error("Error creating event:", error);
+          handleSupabaseError(error);
+        }
+
+        return data?.[0] || null;
+      } catch (error) {
+        console.error("Error creating event:", error);
+        throw new TRPCError({
+          code: "INTERNAL_SERVER_ERROR",
+          message: "Failed to create event",
+        });
+      }
+    }),
+
+  // Add updateEvent mutation
+  updateEvent: baseProcedure
+    .input(
+      z.object({
+        id: z.number(),
+        data: createEventSchema.partial(),
+      })
+    )
+    .mutation(async ({ ctx, input }) => {
+      try {
+        const { data, error } = await ctx.supabase
+          .from("Event")
+          .update(input.data)
+          .eq("id", input.id)
+          .select();
+
+        if (error) {
+          console.error("Error updating event:", error);
+          handleSupabaseError(error);
+        }
+
+        return data?.[0] || null;
+      } catch (error) {
+        console.error("Error updating event:", error);
+        throw new TRPCError({
+          code: "INTERNAL_SERVER_ERROR",
+          message: "Failed to update event",
+        });
+      }
+    }),
+
+  // Add deleteEvent mutation
+  deleteEvent: baseProcedure
+    .input(z.number())
+    .mutation(async ({ ctx, input }) => {
+      try {
+        const { error } = await ctx.supabase
+          .from("Event")
+          .delete()
+          .eq("id", input);
+
+        if (error) {
+          console.error("Error deleting event:", error);
+          handleSupabaseError(error);
+        }
+
+        return { success: true };
+      } catch (error) {
+        console.error("Error deleting event:", error);
+        throw new TRPCError({
+          code: "INTERNAL_SERVER_ERROR",
+          message: "Failed to delete event",
+        });
+      }
+    }),
 });
