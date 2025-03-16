@@ -55,17 +55,17 @@ export function DataTable<TData, TValue>({
 
   return (
     <div className="space-y-4">
-      <div>
+      <div className="overflow-hidden">
         <Table>
           <TableHeader>
             {table.getHeaderGroups().map((headerGroup) => (
               <TableRow
                 key={headerGroup.id}
-                className="border-b border-gray-200"
+                className="border-b border-gray-200 hover:bg-transparent"
               >
                 {headerGroup.headers.map((header) => {
                   return (
-                    <TableHead key={header.id} className="bg-white">
+                    <TableHead key={header.id} className="bg-white py-4">
                       {header.isPlaceholder
                         ? null
                         : flexRender(
@@ -80,15 +80,23 @@ export function DataTable<TData, TValue>({
           </TableHeader>
           <TableBody>
             {table.getRowModel().rows?.length ? (
-              table.getRowModel().rows.map((row) => (
+              table.getRowModel().rows.map((row, index) => (
                 <TableRow
                   key={row.id}
                   data-state={row.getIsSelected() && "selected"}
                   onClick={() => handleRowClick(row)}
                   className={
                     onRowClick
-                      ? "cursor-pointer hover:bg-gray-50 border-b border-gray-100"
-                      : "border-b border-gray-100"
+                      ? `cursor-pointer hover:bg-gray-50 ${
+                          index === table.getRowModel().rows.length - 1
+                            ? ""
+                            : "border-b border-gray-100"
+                        }`
+                      : `${
+                          index === table.getRowModel().rows.length - 1
+                            ? ""
+                            : "border-b border-gray-100"
+                        }`
                   }
                 >
                   {row.getVisibleCells().map((cell) => (

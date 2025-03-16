@@ -2,6 +2,7 @@
 
 import { useState, useMemo } from "react";
 import { useRouter } from "next/navigation";
+import Image from "next/image";
 import type { Company, JobListing } from "@/app/global";
 import { DataTable } from "@/components/ui/data-table";
 import { Badge } from "@/components/ui/badge";
@@ -9,7 +10,14 @@ import { ColumnDef } from "@tanstack/react-table";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Search, ChevronDown, RotateCcw, ArrowUpDown } from "lucide-react";
+import {
+  Search,
+  ChevronDown,
+  RotateCcw,
+  ArrowUpDown,
+  MapPin,
+  Calendar,
+} from "lucide-react";
 import {
   Select,
   SelectContent,
@@ -23,6 +31,8 @@ import {
   DropdownMenuCheckboxItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import FilterToolbar from "./FilterToolbar";
+import { TableSortHeader } from "@/components/ui/table-sort-header";
 
 type JobListingsTableProps = {
   jobads: JobListing[];
@@ -63,6 +73,66 @@ export default function JobListingsTable({
     "Shipping",
   ];
 
+  // Position types for filter
+  const positionTypes = [
+    { value: "all", label: "Alle stillingstitler" },
+    { value: "Fast stilling", label: "Fast stilling" },
+    { value: "Deltid", label: "Deltid" },
+    { value: "Internship", label: "Internship" },
+    { value: "Trainee", label: "Trainee" },
+    { value: "Annet", label: "Annet" },
+  ];
+
+  // Industry types for filter
+  const industryTypes = [
+    { value: "all", label: "Alle bransjer" },
+    ...industry.map((ind) => ({ value: ind, label: ind })),
+  ];
+
+  // Filter configuration for the toolbar
+  const filterConfig = [
+    {
+      id: "positionType",
+      label: "Stillingstype",
+      value: positiontype,
+      setValue: setPositiontype,
+      options: positionTypes,
+    },
+    {
+      id: "industryType",
+      label: "Bransje",
+      value: industrytype,
+      setValue: setIndustrytype,
+      options: industryTypes,
+    },
+    {
+      id: "yearLevel",
+      label: "Årstrinn",
+      value: "all", // This is not used for multi-select
+      setValue: (value: string) => {
+        if (value === "all") {
+          setYears([]);
+          setChecked([false, false, false, false, false]);
+        }
+      },
+      multiSelect: true,
+      selectedValues: years.map((y) => y.toString()),
+      onToggleOption: (value: string) => {
+        const yearNum = parseInt(value);
+        if (!isNaN(yearNum)) {
+          handleyear(yearNum);
+        }
+      },
+      options: [
+        { value: "all", label: "Alle årstrinn" },
+        ...Array.from({ length: 5 }, (_, i) => i + 1).map((year) => ({
+          value: year.toString(),
+          label: `${year}. årstrinn`,
+        })),
+      ],
+    },
+  ];
+
   // Helper functions
   function getCompanyLogo(companyId: number | null) {
     if (!companyId) return null;
@@ -78,11 +148,16 @@ export default function JobListingsTable({
 
   function formatDeadline(deadline: string | null) {
     if (!deadline) return "Ingen frist";
-    return new Date(deadline).toLocaleDateString("no-NO", {
-      day: "2-digit",
-      month: "2-digit",
-      year: "numeric",
-    });
+    try {
+      return new Date(deadline).toLocaleDateString("no-NO", {
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric",
+      });
+    } catch (error) {
+      console.error("Error formatting deadline:", error);
+      return "Ingen frist";
+    }
   }
 
   const handleyear = (year: number) => {
@@ -155,65 +230,41 @@ export default function JobListingsTable({
     () => [
       {
         accessorKey: "company",
-        header: ({ column }) => {
-          return (
-            <Button
-              variant="ghost"
-              onClick={() =>
-                column.toggleSorting(column.getIsSorted() === "asc")
-              }
-              className="hover:bg-transparent"
-            >
-              Bedrift
-              <ArrowUpDown className="ml-2 h-4 w-4" />
-            </Button>
-          );
-        },
+        header: ({ column }) => (
+          <TableSortHeader column={column} title="Bedrift" />
+        ),
         cell: ({ row }) => {
           const companyId = row.getValue("company") as number | null;
+          const logoUrl = getCompanyLogo(companyId);
           return (
-            <div className="flex items-center gap-4 py-3">
-              <div className="w-16 h-16 flex items-center justify-center">
-                {getCompanyLogo(companyId) ? (
-                  <img
-                    src={getCompanyLogo(companyId) || ""}
+            <div className="py-4 flex items-center">
+              {logoUrl ? (
+                <div className="w-10 h-10 relative">
+                  <Image
+                    src={logoUrl}
                     alt={getCompanyName(companyId)}
-                    className="max-h-16 max-w-16 object-contain"
+                    fill
+                    style={{ objectFit: "contain" }}
+                    className="rounded-md"
                   />
-                ) : (
-                  <div className="w-16 h-16 bg-muted flex items-center justify-center rounded-md">
-                    <span className="text-lg font-semibold">
-                      {getCompanyName(companyId).substring(0, 2).toUpperCase()}
-                    </span>
-                  </div>
-                )}
-              </div>
-              <div className="font-medium text-base">
-                {getCompanyName(companyId)}
-              </div>
+                </div>
+              ) : (
+                <div className="w-10 h-10 bg-gray-100 rounded-md flex items-center justify-center text-gray-500 text-xs">
+                  {getCompanyName(companyId).substring(0, 2).toUpperCase()}
+                </div>
+              )}
             </div>
           );
         },
       },
       {
         accessorKey: "header",
-        header: ({ column }) => {
-          return (
-            <Button
-              variant="ghost"
-              onClick={() =>
-                column.toggleSorting(column.getIsSorted() === "asc")
-              }
-              className="hover:bg-transparent"
-            >
-              Stilling
-              <ArrowUpDown className="ml-2 h-4 w-4" />
-            </Button>
-          );
-        },
+        header: ({ column }) => (
+          <TableSortHeader column={column} title="Stilling" />
+        ),
         cell: ({ row }) => {
           return (
-            <div className="font-medium text-base py-3">
+            <div className="font-medium text-base py-4">
               {row.getValue("header") as string}
             </div>
           );
@@ -221,46 +272,30 @@ export default function JobListingsTable({
       },
       {
         accessorKey: "location",
-        header: ({ column }) => {
-          return (
-            <Button
-              variant="ghost"
-              onClick={() =>
-                column.toggleSorting(column.getIsSorted() === "asc")
-              }
-              className="hover:bg-transparent"
-            >
-              Sted
-              <ArrowUpDown className="ml-2 h-4 w-4" />
-            </Button>
-          );
-        },
+        header: ({ column }) => (
+          <TableSortHeader column={column} title="Sted" />
+        ),
         cell: ({ row }) => {
           return (
-            <div className="py-3">{row.getValue("location") as string}</div>
+            <div className="py-4 flex items-center">
+              <MapPin className="h-4 w-4 mr-2 text-gray-500" />
+              <span>{row.getValue("location") as string}</span>
+            </div>
           );
         },
       },
       {
         accessorKey: "position",
-        header: ({ column }) => {
-          return (
-            <Button
-              variant="ghost"
-              onClick={() =>
-                column.toggleSorting(column.getIsSorted() === "asc")
-              }
-              className="hover:bg-transparent"
-            >
-              Type
-              <ArrowUpDown className="ml-2 h-4 w-4" />
-            </Button>
-          );
-        },
+        header: ({ column }) => (
+          <TableSortHeader column={column} title="Type" />
+        ),
         cell: ({ row }) => {
           return (
-            <div className="py-3">
-              <Badge variant="outline" className="px-3 py-1 text-sm">
+            <div className="py-4">
+              <Badge
+                variant="outline"
+                className="px-3 py-1 text-sm border-gray-300 text-gray-700"
+              >
                 {row.getValue("position") as string}
               </Badge>
             </div>
@@ -269,30 +304,23 @@ export default function JobListingsTable({
       },
       {
         accessorKey: "deadline",
-        header: ({ column }) => {
-          return (
-            <Button
-              variant="ghost"
-              onClick={() =>
-                column.toggleSorting(column.getIsSorted() === "asc")
-              }
-              className="hover:bg-transparent"
-            >
-              Søknadsfrist
-              <ArrowUpDown className="ml-2 h-4 w-4" />
-            </Button>
-          );
-        },
+        header: ({ column }) => (
+          <TableSortHeader column={column} title="Søknadsfrist" />
+        ),
         cell: ({ row }) => {
+          const deadline = row.getValue("deadline") as string | null;
           return (
-            <div className="py-3">
-              {formatDeadline(row.getValue("deadline") as string | null)}
+            <div className="py-4">
+              <div className="flex items-center">
+                <Calendar className="h-4 w-4 mr-2 text-gray-500" />
+                <span>{formatDeadline(deadline)}</span>
+              </div>
             </div>
           );
         },
       },
     ],
-    [companies]
+    []
   );
 
   // Handle row click to navigate to job details
@@ -303,160 +331,17 @@ export default function JobListingsTable({
   return (
     <div className="flex flex-col w-full min-h-screen items-center bg-white pt-16">
       <div className="container mx-auto px-4 py-8">
-        {/* Search and Filter Bar */}
-        <div className="mb-8 flex items-center justify-between">
-          <div className="flex items-center w-[400px] bg-white rounded-md border border-gray-200 px-3">
-            <Search className="text-gray-400 mr-2 h-5 w-5" />
-            <Input
-              onChange={(e) => setSearchquery(e.target.value)}
-              value={searchquery}
-              placeholder="Filter stillinger..."
-              className="border-0 bg-transparent focus-visible:ring-0 focus-visible:ring-offset-0 h-10"
-            />
-          </div>
-          <div className="flex items-center gap-2">
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button
-                  variant="outline"
-                  className="bg-white border-gray-200 hover:bg-gray-50"
-                >
-                  Stillingstype
-                  <ChevronDown className="ml-2 h-4 w-4" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-[200px]">
-                <DropdownMenuCheckboxItem
-                  checked={positiontype === "all"}
-                  onCheckedChange={() => setPositiontype("all")}
-                >
-                  Alle stillingstitler
-                </DropdownMenuCheckboxItem>
-                <DropdownMenuCheckboxItem
-                  checked={positiontype === "Fast stilling"}
-                  onCheckedChange={() =>
-                    setPositiontype(
-                      positiontype === "Fast stilling" ? "all" : "Fast stilling"
-                    )
-                  }
-                >
-                  Fast stilling
-                </DropdownMenuCheckboxItem>
-                <DropdownMenuCheckboxItem
-                  checked={positiontype === "Deltid"}
-                  onCheckedChange={() =>
-                    setPositiontype(
-                      positiontype === "Deltid" ? "all" : "Deltid"
-                    )
-                  }
-                >
-                  Deltid
-                </DropdownMenuCheckboxItem>
-                <DropdownMenuCheckboxItem
-                  checked={positiontype === "Internship"}
-                  onCheckedChange={() =>
-                    setPositiontype(
-                      positiontype === "Internship" ? "all" : "Internship"
-                    )
-                  }
-                >
-                  Internship
-                </DropdownMenuCheckboxItem>
-                <DropdownMenuCheckboxItem
-                  checked={positiontype === "Trainee"}
-                  onCheckedChange={() =>
-                    setPositiontype(
-                      positiontype === "Trainee" ? "all" : "Trainee"
-                    )
-                  }
-                >
-                  Trainee
-                </DropdownMenuCheckboxItem>
-                <DropdownMenuCheckboxItem
-                  checked={positiontype === "Annet"}
-                  onCheckedChange={() =>
-                    setPositiontype(positiontype === "Annet" ? "all" : "Annet")
-                  }
-                >
-                  Annet
-                </DropdownMenuCheckboxItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button
-                  variant="outline"
-                  className="bg-white border-gray-200 hover:bg-gray-50"
-                >
-                  Årstrinn
-                  <ChevronDown className="ml-2 h-4 w-4" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-[200px]">
-                {[1, 2, 3, 4, 5].map((year) => (
-                  <DropdownMenuCheckboxItem
-                    key={year}
-                    checked={checked[year - 1]}
-                    onCheckedChange={() => handleyear(year)}
-                  >
-                    {year}. årstrinn
-                  </DropdownMenuCheckboxItem>
-                ))}
-              </DropdownMenuContent>
-            </DropdownMenu>
-
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button
-                  variant="outline"
-                  className="bg-white border-gray-200 hover:bg-gray-50"
-                >
-                  Bransje
-                  <ChevronDown className="ml-2 h-4 w-4" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent
-                align="end"
-                className="w-[200px] max-h-[300px] overflow-y-auto"
-              >
-                <DropdownMenuCheckboxItem
-                  checked={industrytype === "all"}
-                  onCheckedChange={() => setIndustrytype("all")}
-                >
-                  Alle bransjer
-                </DropdownMenuCheckboxItem>
-                {industry.map((ind) => (
-                  <DropdownMenuCheckboxItem
-                    key={ind}
-                    checked={industrytype === ind}
-                    onCheckedChange={() =>
-                      setIndustrytype(industrytype === ind ? "all" : ind)
-                    }
-                  >
-                    {ind}
-                  </DropdownMenuCheckboxItem>
-                ))}
-              </DropdownMenuContent>
-            </DropdownMenu>
-
-            {(searchquery ||
-              positiontype !== "all" ||
-              industrytype !== "all" ||
-              years.length > 0) && (
-              <Button
-                variant="outline"
-                className="bg-white border-gray-200 hover:bg-gray-50"
-                onClick={resetFilters}
-              >
-                <RotateCcw className="h-4 w-4" />
-              </Button>
-            )}
-          </div>
-        </div>
+        {/* Filter Toolbar */}
+        <FilterToolbar
+          searchQuery={searchquery}
+          setSearchQuery={setSearchquery}
+          filters={filterConfig}
+          resetFilters={resetFilters}
+          searchPlaceholder="Søk etter stillinger..."
+        />
 
         {/* Job Listings Table */}
-        <div className="bg-white">
+        <div className="bg-white rounded-lg">
           <DataTable
             columns={columns}
             data={filteredJobs}

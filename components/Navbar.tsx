@@ -70,32 +70,6 @@ const Navbar = ({ student, user, isAdmin }: NavbarProps) => {
       title: "Kalender",
       href: "/kalender",
     },
-    {
-      title: "Dashboard",
-      href: "/dashboard",
-      description: "Administrer din profil og se dine arrangementer",
-    },
-    // Admin section - only shown to admin users
-    ...(isAdmin
-      ? [
-          {
-            title: "Admin",
-            description: "Administrer nettstedet og brukere.",
-            items: [
-              {
-                title: "Dashboard",
-                href: "/admin",
-                description: "Administrasjonspanel for nettstedet",
-              },
-              {
-                title: "Brukere",
-                href: "/admin/users",
-                description: "Administrer brukere og roller",
-              },
-            ],
-          },
-        ]
-      : []),
   ];
 
   // Close mobile menu when screen size changes to desktop
