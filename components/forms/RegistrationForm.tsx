@@ -1,0 +1,429 @@
+"use client";
+
+import { useState } from "react";
+import { trpc } from "@/server/api/trpc/client";
+import { Button } from "@/components/ui/button";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { LoadingSpinner } from "@/components/ui/loading-spinner";
+import { toast } from "sonner";
+import { format } from "date-fns";
+import { Badge } from "@/components/ui/badge";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import {
+  CheckCircle2,
+  Clock,
+  AlertTriangle,
+  Info,
+  AlertCircle,
+} from "lucide-react";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+
+interface RegistrationFormProps {
+  eventId: number;
+  onRegistrationSuccess?: () => Promise<void>;
+  onUnregistrationSuccess?: () => Promise<void>;
+}
+
+export function RegistrationForm({
+  eventId,
+  onRegistrationSuccess,
+  onUnregistrationSuccess,
+}: RegistrationFormProps) {
+  const [selectedPool, setSelectedPool] = useState<string>("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [showUnregisterDialog, setShowUnregisterDialog] = useState(false);
+
+  // Get pools for this event
+  const { data: pools, isLoading: loadingPools } =
+    trpc.pools.getByEvent.useQuery(eventId);
+
+  // Get the current user's registration status
+  const {
+    data: userRegistration,
+    isLoading: checkingRegistration,
+    refetch: refetchUserRegistration,
+  } = trpc.registrations.checkUserRegistration.useQuery(eventId);
+
+  // Get the current user's groups
+  const { data: userGroups, isLoading: loadingUserGroups } =
+    trpc.memberships.getMyGroups.useQuery();
+
+  // Get all groups to display group names
+  const { data: allGroups, isLoading: loadingAllGroups } =
+    trpc.groups.getAll.useQuery();
+
+  // Register mutation
+  const registerMutation = trpc.registrations.createRegistration.useMutation({
+    onSuccess: async () => {
+      toast.success("Du er nå påmeldt arrangementet");
+      await refetchUserRegistration();
+      setIsSubmitting(false);
+      // Call the success callback if provided
+      if (onRegistrationSuccess) {
+        await onRegistrationSuccess();
+      }
+    },
+    onError: (error) => {
+      toast.error(`Feil ved påmelding: ${error.message}`);
+      setIsSubmitting(false);
+    },
+  });
+
+  // Unregister mutation
+  const unregisterMutation = trpc.registrations.cancelRegistration.useMutation({
+    onSuccess: (data) => {
+      toast.success("Du er nå avmeldt arrangementet");
+
+      // Force a complete refetch of user registration status
+      setTimeout(() => {
+        refetchUserRegistration();
+      }, 500);
+
+      setIsSubmitting(false);
+
+      // Log the result for debugging
+      console.log(
+        "Unregistration successful, original registration data:",
+        data
+      );
+
+      // If onUnregistrationSuccess callback exists, call it to refresh the participants list
+      if (onUnregistrationSuccess) {
+        onUnregistrationSuccess();
+      } else if (onRegistrationSuccess) {
+        // Fallback to onRegistrationSuccess if onUnregistrationSuccess is not provided
+        onRegistrationSuccess();
+      }
+    },
+    onError: (error) => {
+      console.error("Unregistration error:", error);
+      toast.error(`Feil ved avmelding: ${error.message}`);
+      setIsSubmitting(false);
+    },
+  });
+
+  // Automatically select the best pool for the user
+  const getBestPool = () => {
+    if (!eligibleActivePools || eligibleActivePools.length === 0) return null;
+
+    // If there's only one pool, use that
+    if (eligibleActivePools.length === 1) return eligibleActivePools[0].id;
+
+    // Otherwise, try to find a pool with available capacity
+    const poolWithCapacity = eligibleActivePools.find((pool) => {
+      const registeredCount =
+        pool.registrations?.filter((r: any) => r.status === "registered")
+          .length || 0;
+      return pool.capacity === null || registeredCount < pool.capacity;
+    });
+
+    // If found a pool with capacity, use that
+    if (poolWithCapacity) return poolWithCapacity.id;
+
+    // Otherwise, just use the first pool (user will be waitlisted)
+    return eligibleActivePools[0].id;
+  };
+
+  const handleRegister = () => {
+    // Get the best pool automatically
+    const bestPool = getBestPool();
+
+    if (!bestPool) {
+      toast.error("Ingen tilgjengelige påmeldingspooler funnet");
+      return;
+    }
+
+    setIsSubmitting(true);
+    registerMutation.mutate({
+      event: eventId,
+      pool: bestPool,
+    });
+  };
+
+  const handleUnregister = () => {
+    if (!userRegistration?.id) {
+      toast.error("Ingen påmelding funnet");
+      return;
+    }
+
+    // Show the confirmation dialog
+    setShowUnregisterDialog(true);
+  };
+
+  const handleConfirmUnregister = () => {
+    if (!userRegistration?.id) return;
+
+    setIsSubmitting(true);
+    console.log(
+      `Attempting to cancel registration with ID: ${userRegistration.id}`
+    );
+    unregisterMutation.mutate(userRegistration.id);
+    setShowUnregisterDialog(false);
+  };
+
+  const isLoading =
+    loadingPools ||
+    checkingRegistration ||
+    loadingUserGroups ||
+    loadingAllGroups;
+
+  if (isLoading) {
+    return (
+      <div className="flex justify-center items-center py-2">
+        <LoadingSpinner size={20} />
+      </div>
+    );
+  }
+
+  // Check if any pools exist
+  const hasNoPools = !pools || pools.length === 0;
+
+  // Check if all pools are full (no capacity left)
+  const allPoolsFull = pools?.every((pool) => {
+    const registeredCount =
+      pool.registrations?.filter((r: any) => r.status === "registered")
+        .length || 0;
+    return pool.capacity !== null && registeredCount >= pool.capacity;
+  });
+
+  // Check if user is eligible for any pools
+  const userEligiblePools =
+    pools?.filter((pool) => {
+      // If no permission groups, everyone can register
+      if (pool.permission_group === null || !pool.permission_group) {
+        return true;
+      }
+
+      // Check if user is in the required permission group
+      return userGroups?.some((group) => group.id === pool.permission_group);
+    }) || [];
+
+  const noEligiblePools = userEligiblePools.length === 0 && !hasNoPools;
+
+  // Get active pools (pools that are currently open for registration)
+  const now = new Date();
+  const activePools =
+    pools?.filter((pool) => {
+      if (!pool.activation_date) return true;
+      const activationDate = new Date(pool.activation_date);
+      return activationDate <= now;
+    }) || [];
+
+  const noActivePools = activePools.length === 0 && !hasNoPools;
+
+  // Get eligible active pools (intersection of eligible and active)
+  const eligibleActivePools = userEligiblePools.filter((pool) => {
+    if (!pool.activation_date) return true;
+    const activationDate = new Date(pool.activation_date);
+    return activationDate <= now;
+  });
+
+  // If user is already registered
+  if (userRegistration) {
+    const registeredPool = pools?.find((p) => p.id === userRegistration.pool);
+    const poolGroup = registeredPool?.permission_group
+      ? allGroups?.find((g) => g.id === registeredPool.permission_group)
+      : null;
+
+    return (
+      <>
+        <Button
+          variant="outline"
+          size="default"
+          className="w-full border-red-300 text-red-600 hover:bg-red-50 hover:text-red-700"
+          onClick={handleUnregister}
+          disabled={isSubmitting}
+        >
+          {isSubmitting ? (
+            <LoadingSpinner size="sm" className="mr-1.5" />
+          ) : null}
+          Meld meg av
+        </Button>
+
+        {/* Unregister Confirmation Dialog */}
+        <AlertDialog
+          open={showUnregisterDialog}
+          onOpenChange={setShowUnregisterDialog}
+        >
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Bekreft avmelding</AlertDialogTitle>
+              <AlertDialogDescription>
+                Er du sikker på at du vil melde deg av dette arrangementet?
+                {userRegistration.status === "waitlist" &&
+                  " Du står for øyeblikket på venteliste."}
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>Avbryt</AlertDialogCancel>
+              <AlertDialogAction
+                onClick={handleConfirmUnregister}
+                className="bg-red-600 hover:bg-red-700"
+              >
+                {isSubmitting ? (
+                  <LoadingSpinner size="sm" className="mr-1.5" />
+                ) : null}
+                Meld meg av
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+      </>
+    );
+  }
+
+  // If no pools exist
+  if (hasNoPools) {
+    return (
+      <div className="text-center">
+        <div className="bg-amber-50 border border-amber-200 rounded-lg p-4 mb-4">
+          <div className="flex items-start gap-3">
+            <div className="text-amber-600">
+              <AlertTriangle className="h-5 w-5" />
+            </div>
+            <div>
+              <h3 className="font-medium text-amber-800 mb-1">NB!</h3>
+              <p className="text-sm text-amber-700">
+                Dette arrangementet har ingen påmeldingspooler ennå.
+              </p>
+            </div>
+          </div>
+        </div>
+        <Button size="default" className="w-full" disabled={true}>
+          Påmelding ikke tilgjengelig
+        </Button>
+      </div>
+    );
+  }
+
+  // If user is not eligible for any pools
+  if (noEligiblePools) {
+    return (
+      <div className="text-center">
+        <div className="bg-amber-50 border border-amber-200 rounded-lg p-4 mb-4">
+          <div className="flex items-start gap-3">
+            <div className="text-amber-600">
+              <AlertTriangle className="h-5 w-5" />
+            </div>
+            <div>
+              <h3 className="font-medium text-amber-800 mb-1">NB!</h3>
+              <p className="text-sm text-amber-700">
+                Dette arrangementet er kun tilgjengelig for studenter i bestemte
+                studieprogram eller grupper.
+              </p>
+            </div>
+          </div>
+        </div>
+        <Button size="default" className="w-full" disabled={true}>
+          Du kan ikke melde deg på
+        </Button>
+      </div>
+    );
+  }
+
+  // If no active pools
+  if (noActivePools) {
+    // Find the earliest activation date
+    const earliestPool = pools
+      ?.filter((pool) => pool.activation_date)
+      .sort(
+        (a, b) =>
+          new Date(a.activation_date!).getTime() -
+          new Date(b.activation_date!).getTime()
+      )[0];
+
+    return (
+      <div className="text-center">
+        <div className="bg-amber-50 border border-amber-200 rounded-lg p-4 mb-4">
+          <div className="flex items-start gap-3">
+            <div className="text-amber-600">
+              <AlertTriangle className="h-5 w-5" />
+            </div>
+            <div>
+              <h3 className="font-medium text-amber-800 mb-1">NB!</h3>
+              <p className="text-sm text-amber-700">
+                {earliestPool?.activation_date ? (
+                  <>
+                    Påmeldingen åpner{" "}
+                    {format(
+                      new Date(earliestPool.activation_date),
+                      "dd.MM.yy HH:mm"
+                    )}
+                  </>
+                ) : (
+                  "Påmeldingen har ikke åpnet ennå."
+                )}
+              </p>
+            </div>
+          </div>
+        </div>
+        <Button size="default" className="w-full" disabled={true}>
+          Påmelding ikke åpen
+        </Button>
+      </div>
+    );
+  }
+
+  // If all pools are full
+  if (allPoolsFull) {
+    return (
+      <div className="text-center">
+        <p className="text-sm text-gray-600 mb-3">
+          Alle plasser er fylt opp, men du kan melde deg på for å komme på
+          venteliste.
+        </p>
+        <Button
+          size="default"
+          className="w-full bg-tpBlue text-white hover:bg-tpBlue/90"
+          onClick={handleRegister}
+          disabled={isSubmitting || eligibleActivePools.length === 0}
+        >
+          {isSubmitting ? <LoadingSpinner className="mr-2" /> : null}
+          Meld deg på venteliste
+        </Button>
+        <p className="text-xs text-gray-500 mt-2">
+          Ved å melde deg på arrangementet samtykker du til{" "}
+          <a href="#" className="text-tpBlue hover:underline">
+            arrangementsreglene
+          </a>
+        </p>
+      </div>
+    );
+  }
+
+  // Normal registration form
+  return (
+    <div className="text-center">
+      <Button
+        size="default"
+        className="w-full bg-tpBlue text-white hover:bg-tpBlue/90"
+        onClick={handleRegister}
+        disabled={isSubmitting || eligibleActivePools.length === 0}
+      >
+        {isSubmitting ? <LoadingSpinner className="mr-2" /> : null}
+        Meld deg på
+      </Button>
+      <p className="text-xs text-gray-500 mt-2">
+        Ved å melde deg på arrangementet samtykker du til{" "}
+        <a href="#" className="text-tpBlue hover:underline">
+          arrangementsreglene
+        </a>
+      </p>
+    </div>
+  );
+}

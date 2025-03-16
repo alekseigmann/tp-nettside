@@ -113,6 +113,27 @@ export const EventFormSchema = z
 export type EventFormValues = z.infer<typeof EventFormSchema>;
 
 /**
+ * Validation schema for pool forms
+ */
+export const PoolFormSchema = z.object({
+  name: z.string().min(1, "Navn er påkrevd"),
+  capacity: z.number().int().positive().optional(),
+  activation_date: z.date().optional(),
+  permission_group: z.number().optional(),
+});
+
+export type PoolFormValues = z.infer<typeof PoolFormSchema>;
+
+/**
+ * Validation schema for registration forms
+ */
+export const RegistrationFormSchema = z.object({
+  pool: z.string().optional(),
+});
+
+export type RegistrationFormValues = z.infer<typeof RegistrationFormSchema>;
+
+/**
  * Validation schema for job ad forms
  */
 export const JobadFormSchema = z.object({

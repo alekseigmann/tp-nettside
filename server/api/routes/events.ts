@@ -51,12 +51,9 @@ export const eventsRouter = createTRPCRouter({
       }
 
       const event = eventResult.data;
-      console.log("Event data:", event);
 
       let company = null;
       if (event && event.company) {
-        console.log("Fetching company with ID:", event.company);
-
         // Try fetching by ID first
         let companyResult = await ctx.supabase
           .from("Company")
@@ -66,7 +63,6 @@ export const eventsRouter = createTRPCRouter({
 
         // If that fails, try fetching by org_number
         if (companyResult.error) {
-          console.log("Trying to fetch company by org_number instead");
           companyResult = await ctx.supabase
             .from("Company")
             .select(`*`)
@@ -78,7 +74,6 @@ export const eventsRouter = createTRPCRouter({
           console.error("Error fetching company:", companyResult.error);
         } else {
           company = companyResult.data;
-          console.log("Company data:", company);
         }
       }
 

@@ -12,10 +12,20 @@ import {
   Building,
   User,
   CalendarCheck,
+  Users,
+  GraduationCap,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import TiptapRenderer from "@/components/TiptapRenderer";
+import { EventRegistration } from "@/components/EventRegistration";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 
 export default async function EventPage({
   params,
@@ -54,17 +64,14 @@ export default async function EventPage({
     const company = event.Company;
     const responsible = event.Student;
 
-    // Log company data for debugging
-    console.log("Company data:", company);
+    // Get pools for this event to display eligibility information
+    const pools = await trpc.pools.getByEvent(parseInt(eventId));
+
+    // Get all groups to display group names
+    const groups = await trpc.groups.getAll();
 
     return (
       <div className="min-h-screen bg-white">
-        {event.active && (
-          <div className="bg-green-500 text-white text-center py-1.5 text-sm font-medium sticky top-0 z-10">
-            Aktivt arrangement
-          </div>
-        )}
-
         <div className="w-full px-4 pt-20 pb-8 sm:px-6 lg:px-8">
           <div className="mb-6">
             <Link href="/arrangementer">
@@ -103,115 +110,207 @@ export default async function EventPage({
                     )}
                   </div>
                 </div>
-
-                {event.start_time && (
-                  <Badge className="text-md py-1.5 px-3 bg-tpBlue/10 text-tpBlue hover:bg-tpBlue/20 border-0 self-start">
-                    <Calendar className="h-4 w-4 mr-1" />
-                    {format(new Date(event.start_time), "d. MMMM yyyy", {
-                      locale: nb,
-                    })}
-                  </Badge>
-                )}
+                <div className="flex flex-wrap gap-2">
+                  {event.active && (
+                    <Badge className="bg-green-500 hover:bg-green-600">
+                      Aktivt
+                    </Badge>
+                  )}
+                </div>
               </div>
             </header>
 
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-12">
               <div className="lg:col-span-2">
-                {event.description && (
-                  <div className="prose max-w-none">
-                    <h3 className="text-xl font-medium mb-4 text-tpBlue">
-                      Beskrivelse
-                    </h3>
-                    <TiptapRenderer
-                      content={event.description}
-                      className="text-gray-700"
-                    />
-                  </div>
-                )}
-              </div>
-
-              <div className="bg-gray-50 p-6 rounded-lg h-fit">
-                <h3 className="text-lg font-medium mb-4 text-tpBlue">
-                  Detaljer
-                </h3>
-
-                <div className="space-y-4">
-                  {event.start_time && (
-                    <div className="flex items-start gap-3">
-                      <div className="bg-white p-2 rounded-full">
-                        <Clock className="h-5 w-5 text-tpBlue" />
-                      </div>
-                      <div>
-                        <p className="font-medium text-gray-700">Tidspunkt</p>
-                        <p className="text-gray-600">
-                          {format(new Date(event.start_time), "'kl.' HH:mm", {
-                            locale: nb,
-                          })}
-                          {event.end_time && (
-                            <>
-                              {" "}
-                              -{" "}
-                              {format(new Date(event.end_time), "HH:mm", {
-                                locale: nb,
-                              })}
-                            </>
-                          )}
-                        </p>
-                      </div>
-                    </div>
-                  )}
-
-                  {event.location && (
-                    <div className="flex items-start gap-3">
-                      <div className="bg-white p-2 rounded-full">
-                        <MapPin className="h-5 w-5 text-tpBlue" />
-                      </div>
-                      <div>
-                        <p className="font-medium text-gray-700">Sted</p>
-                        <p className="text-gray-600">{event.location}</p>
-                      </div>
-                    </div>
-                  )}
-
-                  {company && (
-                    <div className="flex items-start gap-3">
-                      <div className="bg-white p-2 rounded-full">
-                        <Building className="h-5 w-5 text-tpBlue" />
-                      </div>
-                      <div>
-                        <p className="font-medium text-gray-700">Bedrift</p>
-                        <p className="text-gray-600">{company.company_name}</p>
-                      </div>
-                    </div>
-                  )}
-
-                  {responsible && (
-                    <div className="flex items-start gap-3">
-                      <div className="bg-white p-2 rounded-full">
-                        <User className="h-5 w-5 text-tpBlue" />
-                      </div>
-                      <div>
-                        <p className="font-medium text-gray-700">Ansvarlig</p>
-                        <p className="text-gray-600">
-                          {responsible.firstname} {responsible.surname}
-                        </p>
-                      </div>
-                    </div>
+                <div className="prose max-w-none">
+                  {event.description ? (
+                    <TiptapRenderer content={event.description} />
+                  ) : (
+                    <p className="text-gray-500 italic">
+                      Ingen beskrivelse tilgjengelig
+                    </p>
                   )}
                 </div>
               </div>
-            </div>
 
-            <Separator className="mb-8" />
+              <div className="space-y-6">
+                <div className="bg-gray-50 rounded-lg p-6 shadow-sm">
+                  <h3 className="text-lg font-semibold mb-4">Detaljer</h3>
+                  <div className="space-y-4">
+                    {event.start_time && (
+                      <div className="flex items-start gap-3">
+                        <Calendar className="h-5 w-5 text-tpBlue mt-0.5" />
+                        <div>
+                          <p className="font-medium">Dato</p>
+                          <p className="text-gray-600">
+                            {format(
+                              new Date(event.start_time),
+                              "EEEE d. MMMM yyyy",
+                              {
+                                locale: nb,
+                              }
+                            )}
+                          </p>
+                        </div>
+                      </div>
+                    )}
 
-            <div className="flex justify-center md:justify-start mb-12">
-              <Button
-                size="lg"
-                className="bg-tpBlue hover:bg-tpPink text-white gap-2"
-              >
-                <CalendarCheck className="h-5 w-5" />
-                Meld deg på arrangementet
-              </Button>
+                    {event.start_time && (
+                      <div className="flex items-start gap-3">
+                        <Clock className="h-5 w-5 text-tpBlue mt-0.5" />
+                        <div>
+                          <p className="font-medium">Tidspunkt</p>
+                          <p className="text-gray-600">
+                            {format(new Date(event.start_time), "HH:mm")}
+                            {event.end_time &&
+                              ` - ${format(new Date(event.end_time), "HH:mm")}`}
+                          </p>
+                        </div>
+                      </div>
+                    )}
+
+                    {event.location && (
+                      <div className="flex items-start gap-3">
+                        <MapPin className="h-5 w-5 text-tpBlue mt-0.5" />
+                        <div>
+                          <p className="font-medium">Sted</p>
+                          <p className="text-gray-600">{event.location}</p>
+                        </div>
+                      </div>
+                    )}
+
+                    {company && (
+                      <div className="flex items-start gap-3">
+                        <Building className="h-5 w-5 text-tpBlue mt-0.5" />
+                        <div>
+                          <p className="font-medium">Bedrift</p>
+                          <p className="text-gray-600">
+                            {company.company_name}
+                          </p>
+                        </div>
+                      </div>
+                    )}
+
+                    {responsible && (
+                      <div className="flex items-start gap-3">
+                        <User className="h-5 w-5 text-tpBlue mt-0.5" />
+                        <div>
+                          <p className="font-medium">Ansvarlig</p>
+                          <p className="text-gray-600">
+                            {responsible.firstname} {responsible.surname}
+                          </p>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                {/* Registration Section */}
+                {pools && pools.length > 0 && (
+                  <>
+                    {/* Eligibility information */}
+                    <div className="bg-white border rounded-lg shadow-sm mb-4">
+                      <div className="p-4 border-b">
+                        <div className="flex items-center gap-2">
+                          <GraduationCap className="h-4 w-4 text-tpBlue" />
+                          <h3 className="text-lg font-semibold">
+                            Hvem kan melde seg på?
+                          </h3>
+                        </div>
+                      </div>
+                      <div className="p-4">
+                        <div className="flex flex-wrap gap-1 mb-2">
+                          {pools.some((pool) => !pool.permission_group) ? (
+                            <Badge
+                              variant="outline"
+                              className="bg-green-50 text-green-700 border-green-200 text-xs"
+                            >
+                              Alle{" "}
+                              <span className="ml-1 text-xs">
+                                (
+                                {pools.find((p) => !p.permission_group)
+                                  ?.capacity || "20"}
+                                )
+                              </span>
+                            </Badge>
+                          ) : (
+                            pools.map((pool) => {
+                              const group = groups?.find(
+                                (g) => g.id === pool.permission_group
+                              );
+                              return (
+                                <Badge
+                                  key={pool.id}
+                                  className="bg-blue-50 text-blue-700 border-blue-200 text-xs"
+                                >
+                                  {group?.name || "Ukjent gruppe"}
+                                  {pool.capacity && (
+                                    <span className="ml-1">
+                                      ({pool.capacity})
+                                    </span>
+                                  )}
+                                </Badge>
+                              );
+                            })
+                          )}
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Registration status */}
+                    <div className="bg-white border rounded-lg shadow-sm">
+                      <div className="p-4 border-b">
+                        <h3 className="text-lg font-semibold">Påmelding</h3>
+                      </div>
+                      <div className="p-4">
+                        <div className="flex flex-wrap gap-1 mb-4">
+                          {pools.some((pool) => !pool.activation_date) ? (
+                            <Badge
+                              variant="outline"
+                              className="bg-green-50 text-green-700 border-green-200 text-xs"
+                            >
+                              Åpen: Påmelding er åpen
+                            </Badge>
+                          ) : (
+                            pools
+                              .filter((pool) => pool.activation_date)
+                              .sort(
+                                (a, b) =>
+                                  new Date(a.activation_date!).getTime() -
+                                  new Date(b.activation_date!).getTime()
+                              )
+                              .map((pool) => {
+                                const activationDate = new Date(
+                                  pool.activation_date!
+                                );
+                                const isActive = activationDate <= new Date();
+                                return (
+                                  <Badge
+                                    key={pool.id}
+                                    variant="outline"
+                                    className={
+                                      isActive
+                                        ? "bg-green-50 text-green-700 border-green-200 text-xs"
+                                        : "bg-amber-50 text-amber-700 border-amber-200 text-xs"
+                                    }
+                                  >
+                                    {isActive ? "Åpen for" : "Åpner snart for"}
+                                    {pool.name ? ` ${pool.name} ` : ": "}
+                                    {!isActive &&
+                                      format(activationDate, "d. MMM HH:mm", {
+                                        locale: nb,
+                                      })}
+                                  </Badge>
+                                );
+                              })
+                          )}
+                        </div>
+                        <EventRegistration eventId={parseInt(eventId)} />
+                      </div>
+                    </div>
+                  </>
+                )}
+              </div>
             </div>
           </div>
         </div>

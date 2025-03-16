@@ -1,7 +1,7 @@
 "use client";
 
 import { trpc } from "@/server/api/trpc/client";
-import { EventFormNew } from "@/components/forms/EventFormNew";
+import { EventStepperForm } from "@/components/forms/EventStepperForm";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft } from "lucide-react";
@@ -26,7 +26,20 @@ export default function NewEventPage() {
   const { data: students, isLoading: studentsLoading } =
     trpc.students.getAll.useQuery();
 
-  const isLoading = companiesLoading || studentsLoading || isAdminLoading;
+  // Fetch groups for pool permissions
+  const { data: groups, isLoading: groupsLoading } =
+    trpc.groups.getAll.useQuery();
+
+  // Fetch study programs for pool creation
+  const { data: studyPrograms, isLoading: programsLoading } =
+    trpc.groups.getStudyPrograms.useQuery();
+
+  const isLoading =
+    companiesLoading ||
+    studentsLoading ||
+    isAdminLoading ||
+    groupsLoading ||
+    programsLoading;
 
   // Set a timeout to hide the full-page loader after data is loaded or after 3 seconds
   useEffect(() => {
@@ -113,9 +126,11 @@ export default function NewEventPage() {
           Opprett nytt arrangement
         </h1>
 
-        <EventFormNew
+        <EventStepperForm
           companies={companies || []}
           responsibles={students || []}
+          groups={groups || []}
+          studyPrograms={studyPrograms || []}
         />
       </div>
     </div>

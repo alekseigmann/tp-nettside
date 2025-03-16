@@ -1,0 +1,189 @@
+import {
+  baseProcedure,
+  createTRPCRouter,
+  protectedProcedure,
+} from "../trpc/init";
+import { TRPCError } from "@trpc/server";
+import { handleSupabaseError } from "@/server/errorHandlers";
+import { z } from "zod";
+
+// Define the schema for pool creation
+const createPoolSchema = z.object({
+  name: z.string().min(1, "Name is required"),
+  event: z.number(),
+  capacity: z.number().int().positive().optional(),
+  activation_date: z.string().optional(),
+  permission_group: z.number().optional(),
+});
+
+export const poolsRouter = createTRPCRouter({
+  getAll: baseProcedure.query(async ({ ctx }) => {
+    try {
+      const result = await ctx.supabase.from("Pool").select(`
+        *,
+        Event(*),
+        Group:permission_group(*)
+      `);
+
+      if (result.error) {
+        handleSupabaseError(result.error);
+      }
+
+      return result.data;
+    } catch (error) {
+      console.error("Error fetching pools:", error);
+      throw new TRPCError({
+        code: "INTERNAL_SERVER_ERROR",
+        message: "Failed to fetch pools",
+      });
+    }
+  }),
+
+  getByEvent: baseProcedure.input(z.number()).query(async ({ ctx, input }) => {
+    try {
+      const result = await ctx.supabase
+        .from("Pool")
+        .select(
+          `
+          *,
+          Event(*),
+          Group:permission_group(*)
+        `
+        )
+        .eq("event", input);
+
+      if (result.error) {
+        handleSupabaseError(result.error);
+      }
+
+      return result.data;
+    } catch (error) {
+      console.error("Error fetching pools for event:", error);
+      throw new TRPCError({
+        code: "INTERNAL_SERVER_ERROR",
+        message: "Failed to fetch pools for event",
+      });
+    }
+  }),
+
+  getOne: baseProcedure.input(z.string()).query(async ({ ctx, input }) => {
+    try {
+      const result = await ctx.supabase
+        .from("Pool")
+        .select(
+          `
+          *,
+          Event(*),
+          Group:permission_group(*)
+        `
+        )
+        .eq("id", input)
+        .single();
+
+      if (result.error) {
+        if (result.error.code === "PGRST116") {
+          return null;
+        }
+        handleSupabaseError(result.error);
+      }
+
+      return result.data;
+    } catch (error) {
+      console.error("Error fetching pool:", error);
+      throw new TRPCError({
+        code: "INTERNAL_SERVER_ERROR",
+        message: "Failed to fetch pool details",
+      });
+    }
+  }),
+
+  createPool: protectedProcedure
+    .input(createPoolSchema)
+    .mutation(async ({ ctx, input }) => {
+      try {
+        // No need to manually generate an ID - Supabase will generate a UUID automatically
+        // when we don't provide an id field
+
+        const { data, error } = await ctx.supabase
+          .from("Pool")
+          .insert([
+            {
+              // Remove the id field to let Supabase generate a UUID
+              name: input.name,
+              event: input.event,
+              capacity: input.capacity,
+              activation_date: input.activation_date,
+              permission_group: input.permission_group,
+            },
+          ])
+          .select();
+
+        if (error) {
+          console.error("Error creating pool:", error);
+          handleSupabaseError(error);
+        }
+
+        return data?.[0] || null;
+      } catch (error) {
+        console.error("Error creating pool:", error);
+        throw new TRPCError({
+          code: "INTERNAL_SERVER_ERROR",
+          message: "Failed to create pool",
+        });
+      }
+    }),
+
+  updatePool: protectedProcedure
+    .input(
+      z.object({
+        id: z.string(),
+        data: createPoolSchema.partial(),
+      })
+    )
+    .mutation(async ({ ctx, input }) => {
+      try {
+        const { data, error } = await ctx.supabase
+          .from("Pool")
+          .update(input.data)
+          .eq("id", input.id)
+          .select();
+
+        if (error) {
+          console.error("Error updating pool:", error);
+          handleSupabaseError(error);
+        }
+
+        return data?.[0] || null;
+      } catch (error) {
+        console.error("Error updating pool:", error);
+        throw new TRPCError({
+          code: "INTERNAL_SERVER_ERROR",
+          message: "Failed to update pool",
+        });
+      }
+    }),
+
+  deletePool: protectedProcedure
+    .input(z.string())
+    .mutation(async ({ ctx, input }) => {
+      try {
+        const { error } = await ctx.supabase
+          .from("Pool")
+          .delete()
+          .eq("id", input);
+
+        if (error) {
+          console.error("Error deleting pool:", error);
+          handleSupabaseError(error);
+        }
+
+        return { success: true };
+      } catch (error) {
+        console.error("Error deleting pool:", error);
+        throw new TRPCError({
+          code: "INTERNAL_SERVER_ERROR",
+          message: "Failed to delete pool",
+        });
+      }
+    }),
+});

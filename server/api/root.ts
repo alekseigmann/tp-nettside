@@ -5,6 +5,8 @@ import { companiesRouter } from "./routes/companies";
 import { membershipsRouter } from "./routes/memberships";
 import { eventsRouter } from "./routes/events";
 import { adminRouter } from "./routes/admin";
+import { poolsRouter } from "./routes/pools";
+import { registrationsRouter } from "./routes/registrations";
 import { createCallerFactory, createTRPCRouter } from "./trpc/init";
 
 export const appRouter = createTRPCRouter({
@@ -15,6 +17,8 @@ export const appRouter = createTRPCRouter({
   memberships: membershipsRouter,
   events: eventsRouter,
   admin: adminRouter,
+  pools: poolsRouter,
+  registrations: registrationsRouter,
 });
 // export type definition of API
 export type AppRouter = typeof appRouter;
