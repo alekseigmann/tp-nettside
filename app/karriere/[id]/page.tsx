@@ -2,16 +2,16 @@
 import Jobadcard from "@/components/user/jobadcard";
 import useJob from "@/hooks/useJob";
 
-export default function JobadDetails({
-  params,
-}: {
-  params: { jobadId: string };
-}) {
+export default function JobadDetails({ params }: { params: { id: string } }) {
   const { job, jobLoading, jobError, company, companyLoading, companyError } =
-    useJob(params.jobadId);
+    useJob(params.id);
 
   if (jobLoading || companyLoading) {
     return <div>Loading...</div>;
+  }
+
+  if (!job || !company) {
+    return <div>Job or company not found</div>;
   }
 
   return (

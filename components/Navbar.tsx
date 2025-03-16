@@ -30,8 +30,8 @@ const Navbar = ({ student, user, isAdmin }: NavbarProps) => {
       href: "/arrangementer",
     },
     {
-      title: "Stillingsannonser",
-      href: "/jobads",
+      title: "Karriere",
+      href: "/karriere",
     },
     {
       title: "Om oss",

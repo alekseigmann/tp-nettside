@@ -55,14 +55,16 @@ const Jobadsdisplay = ({ jobads, companies }: jobadsdisplayprops) => {
       ? jobad.position === positiontype
       : true;
     const matchesSearchQuery = searchquery
-      ? jobad.header.toLowerCase().includes(searchquery.toLowerCase())
+      ? (jobad.header?.toLowerCase().includes(searchquery.toLowerCase()) ??
+        false)
       : true;
     const matchesIndustry = industrytype
-      ? jobad.industry.includes(industrytype)
+      ? (jobad.industry?.includes(industrytype) ?? false)
       : true;
     const matchesYear =
       years.length > 0
-        ? jobad.year_level.some((year: number) => years.includes(year))
+        ? (jobad.year_level?.some((year: number) => years.includes(year)) ??
+          false)
         : true;
 
     // Only include job ads that match all active filters
@@ -211,24 +213,24 @@ const Jobadsdisplay = ({ jobads, companies }: jobadsdisplayprops) => {
 
         <div className="flex flex-col w-4/5 mx-8 space-y-8">
           {displayedjobads.map((jobad) => {
-            const formattedDeadline = new Date(
-              jobad.deadline,
-            ).toLocaleDateString("no-NO", {
-              day: "2-digit",
-              month: "2-digit",
-              year: "numeric",
-            });
+            const formattedDeadline = jobad.deadline
+              ? new Date(jobad.deadline).toLocaleDateString("no-NO", {
+                  day: "2-digit",
+                  month: "2-digit",
+                  year: "numeric",
+                })
+              : "Ingen frist";
             const companyurl = companies.find(
-              (company) => company.org_number === jobad.company,
+              (company) => company.org_number === jobad.company
             )?.logo_url;
             return (
               <Link
                 className="flex flex-row w-full border border-tpBlue mt-8 sm:mt-0 rounded-lg md:h-40 sm:h-44 h-52 py-2 px-4 bg-white shadow-md hover:shadow-xl"
                 key={jobad.id}
-                href={`/jobads/${jobad.id}`}
+                href={`/karriere/${jobad.id}`}
               >
                 <div className="flex flex-col justify-center w-2/5 lg:w-1/5 p-4 bg-white">
-                  <img src={companyurl} className="lg:w-32 w-20" alt="" />
+                  <img src={companyurl || ""} className="lg:w-32 w-20" alt="" />
                 </div>
                 <div className="flex flex-col w-4/5 justify-center lg:w-full lg:flex-row ">
                   <div className="flex flex-col w-full lg:w-3/5 justify-center">

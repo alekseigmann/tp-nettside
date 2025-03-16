@@ -3,7 +3,7 @@ import Jobadsdisplay from "@/components/user/jobadsdisplay";
 import useJobs from "@/hooks/useJobs";
 import useCompanies from "@/hooks/useCompanies";
 
-export default function Stillingsannonser() {
+export default function Karriere() {
   const { jobs, jobsLoading } = useJobs();
   const { companies, companiesLoading } = useCompanies();
 
@@ -13,7 +13,7 @@ export default function Stillingsannonser() {
 
   return (
     <div className="flex flex-col min-h-screen max-w-screen">
-      <Jobadsdisplay jobads={jobs} companies={companies} />
+      <Jobadsdisplay jobads={jobs || []} companies={companies || []} />
     </div>
   );
 }
