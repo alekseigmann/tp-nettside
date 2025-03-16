@@ -38,25 +38,41 @@ const Navbar = ({ student, user }: NavbarProps) => {
       items: [
         {
           title: "Om oss",
-          href: "/about",
-        },
-        {
-          title: "Kontakt oss",
-          href: "/contact",
+          href: "/om-oss",
+          description: "Lær mer om Teknologiporten, vår historie og verdier",
         },
         {
           title: "Vårt team",
-          href: "/team",
+          href: "/om-oss#team",
+          description: "Møt studentene som driver Teknologiporten",
         },
         {
           title: "For bedrifter",
           href: "/for-bedrifter",
+          description:
+            "Informasjon for bedrifter som ønsker å samarbeide med oss",
+        },
+        {
+          title: "Kontakt oss",
+          href: "/kontakt",
+          description: "Ta kontakt med Teknologiporten",
+        },
+        {
+          title: "Bli medlem",
+          href: "/om-oss#join-us",
+          description:
+            "Informasjon om hvordan du kan bli medlem i Teknologiporten",
         },
       ],
     },
     {
       title: "Kalender",
       href: "/kalender",
+    },
+    {
+      title: "Dashboard",
+      href: "/dashboard",
+      description: "Administrer din profil og se dine arrangementer",
     },
   ];
 
@@ -125,9 +141,18 @@ const Navbar = ({ student, user }: NavbarProps) => {
                                 legacyBehavior
                                 passHref
                               >
-                                <NavigationMenuLink className="flex flex-row justify-between items-center hover:bg-muted py-2 px-4 rounded">
-                                  <span>{subItem.title}</span>
-                                  <MoveRight className="w-4 h-4 text-muted-foreground" />
+                                <NavigationMenuLink className="flex flex-col hover:bg-muted py-2 px-4 rounded mb-1">
+                                  <div className="flex flex-row justify-between items-center">
+                                    <span className="font-medium">
+                                      {subItem.title}
+                                    </span>
+                                    <MoveRight className="w-4 h-4 text-muted-foreground" />
+                                  </div>
+                                  {subItem.description && (
+                                    <span className="text-xs text-muted-foreground mt-1">
+                                      {subItem.description}
+                                    </span>
+                                  )}
                                 </NavigationMenuLink>
                               </Link>
                             ))}
@@ -216,11 +241,20 @@ const Navbar = ({ student, user }: NavbarProps) => {
                             <Link
                               key={subItem.title}
                               href={subItem.href}
-                              className="flex justify-between items-center text-white/90 py-1"
+                              className="flex flex-col text-white/90 py-1"
                               onClick={() => setOpen(false)}
                             >
-                              <span className="text-base">{subItem.title}</span>
-                              <MoveRight className="w-4 h-4 stroke-1" />
+                              <div className="flex justify-between items-center">
+                                <span className="text-base">
+                                  {subItem.title}
+                                </span>
+                                <MoveRight className="w-4 h-4 stroke-1" />
+                              </div>
+                              {subItem.description && (
+                                <span className="text-sm text-white/60 mt-1">
+                                  {subItem.description}
+                                </span>
+                              )}
                             </Link>
                           ))}
                         </div>
