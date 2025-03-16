@@ -6,6 +6,7 @@ import { useState } from "react";
 import { Button } from "../ui/button";
 import { Checkbox } from "../ui/checkbox";
 import { Input } from "../ui/input";
+import { Search } from "lucide-react";
 import {
   Select,
   SelectContent,
@@ -54,10 +55,28 @@ const Jobadsdisplay = ({ jobads, companies }: jobadsdisplayprops) => {
     const matchesPosition = positiontype
       ? jobad.position === positiontype
       : true;
+
+    // Enhanced search query to check multiple fields
     const matchesSearchQuery = searchquery
-      ? (jobad.header?.toLowerCase().includes(searchquery.toLowerCase()) ??
-        false)
+      ? // Check header
+        (jobad.header?.toLowerCase().includes(searchquery.toLowerCase()) ??
+          false) ||
+        // Check position
+        (jobad.position?.toLowerCase().includes(searchquery.toLowerCase()) ??
+          false) ||
+        // Check location
+        (jobad.location?.toLowerCase().includes(searchquery.toLowerCase()) ??
+          false) ||
+        // Check company name
+        companies.some(
+          (company) =>
+            company.org_number === jobad.company &&
+            company.company_name
+              .toLowerCase()
+              .includes(searchquery.toLowerCase())
+        )
       : true;
+
     const matchesIndustry = industrytype
       ? (jobad.industry?.includes(industrytype) ?? false)
       : true;
@@ -96,30 +115,23 @@ const Jobadsdisplay = ({ jobads, companies }: jobadsdisplayprops) => {
   }
 
   return (
-    <div className="flex flex-col w-full min-h-screen items-center bg-tpBg">
-      <div className="relative z-[10]">
-        <img
-          className="flex w-sc"
-          src="./pagecontent/forsidebilde_hvit_lite.png"
-          alt=""
-        />
-        <h1 className="absolute bottom-5 left-10 text-2xl sm:text-header text-tpBlue font-semibold underline ">
-          Stillingsannonser
-        </h1>
-      </div>
-
-      <div className="flex flex-col items-center sm:flex-row sm:items-start w-full mt-20">
-        <div className="flex flex-col w-4/5 sm:w-1/4 sm:ml-8 py-8 px-8 border border-tpBlue rounded-lg bg-white shadow-md space-y-8">
-          <Input
-            onChange={(e) => setSearchquery(e.target.value)}
-            value={searchquery}
-            placeholder="Søk..."
-          />
+    <div className="flex flex-col w-full min-h-screen items-center bg-white">
+      <div className="flex flex-col items-center sm:flex-row sm:items-start w-full mt-10">
+        <div className="flex flex-col w-4/5 sm:w-1/4 sm:ml-8 py-8 px-8 border border-gray-200 rounded-lg bg-white shadow-md space-y-8">
+          <div className="flex items-center w-full bg-gray-50 rounded-md border border-gray-200 px-3 py-2">
+            <Search className="text-gray-400 mr-2 h-5 w-5" />
+            <Input
+              onChange={(e) => setSearchquery(e.target.value)}
+              value={searchquery}
+              placeholder="Søk..."
+              className="border-0 bg-transparent focus-visible:ring-0 focus-visible:ring-offset-0"
+            />
+          </div>
 
           <div className="flex flex-col items-center">
             <h1 className="text-lg font-semibold mb-2">Stillingstype</h1>
             <Select onValueChange={setPositiontype}>
-              <SelectTrigger className="text-sm lg:text-lg">
+              <SelectTrigger className="text-sm lg:text-lg border-gray-200 bg-white hover:bg-gray-50">
                 <SelectValue placeholder="Alle stillingstitler">
                   {positiontype || "Velg stillingstype"}
                 </SelectValue>

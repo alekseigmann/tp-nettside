@@ -13,6 +13,7 @@ import type { User } from "@supabase/supabase-js";
 import { useEffect, useState } from "react";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
+import { Search, RotateCcw } from "lucide-react";
 
 type Tpmembersprops = {
   tpmembers: TPMember[];
@@ -49,9 +50,22 @@ const TpmembersList = ({ tpmembers, students, user }: Tpmembersprops) => {
 
   const [searchTerm, setSearchTerm] = useState("");
 
-  const displayedMembers = currentTpmembers.filter((member) =>
-    member.name?.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  const displayedMembers = currentTpmembers.filter((member) => {
+    // Enhanced search to check multiple fields
+    return searchTerm
+      ? // Check name
+        (member.name?.toLowerCase().includes(searchTerm.toLowerCase()) ??
+          false) ||
+          // Check position
+          (member.position?.toLowerCase().includes(searchTerm.toLowerCase()) ??
+            false) ||
+          // Check tp_mail
+          (member.tp_mail?.toLowerCase().includes(searchTerm.toLowerCase()) ??
+            false) ||
+          // Check phone (convert to string first)
+          (member.phone?.toString().includes(searchTerm) ?? false)
+      : true;
+  });
 
   // Function to fetch students from the database
   const fetchStudents = async (query: string) => {
@@ -129,17 +143,20 @@ const TpmembersList = ({ tpmembers, students, user }: Tpmembersprops) => {
       </h1>
 
       <div className="flex flex-col w-full px-4 sm:w-2/3 md:w-1/2">
-        <div className="flex w-full flex-col items-center space-y-4 mt-8 p-4 border-2 rounded-lg">
-          <h1>Legg til nytt medlem: </h1>
+        <div className="flex w-full flex-col items-center space-y-4 mt-8 p-4 border border-gray-200 rounded-lg shadow-md">
+          <h1 className="text-xl font-semibold">Legg til nytt medlem</h1>
           <div className="w-full relative">
-            <Input
-              value={studentSearch}
-              onChange={(e) => setStudentSearch(e.target.value)}
-              placeholder="Search for a student"
-              className="w-full px-3 py-2"
-            />
+            <div className="flex items-center w-full bg-gray-50 rounded-md border border-gray-200 px-3 py-2">
+              <Search className="text-gray-400 mr-2 h-5 w-5" />
+              <Input
+                value={studentSearch}
+                onChange={(e) => setStudentSearch(e.target.value)}
+                placeholder="Search for a student"
+                className="border-0 bg-transparent focus-visible:ring-0 focus-visible:ring-offset-0"
+              />
+            </div>
             {studentSearch.length !== 0 && !selectedStudent && (
-              <div className="absolute w-full bg-white border border-gray-300 rounded shadow-md max-h-60 overflow-y-auto">
+              <div className="absolute w-full bg-white border border-gray-300 rounded shadow-md max-h-60 overflow-y-auto z-10">
                 {filteredStudents.map((student) => (
                   <div
                     key={student.id}
@@ -198,12 +215,27 @@ const TpmembersList = ({ tpmembers, students, user }: Tpmembersprops) => {
           </div>
         </div>
 
-        <Input
-          placeholder="Søk etter medlem"
-          className="mt-8"
-          value={searchTerm}
-          onChange={(e) => setSearchTerm(e.target.value)}
-        />
+        <div className="flex items-center w-full mt-8">
+          <div className="flex items-center w-[400px] bg-white rounded-md border border-gray-200 px-3">
+            <Search className="text-gray-400 mr-2 h-5 w-5" />
+            <Input
+              placeholder="Søk etter medlem"
+              className="border-0 bg-transparent focus-visible:ring-0 focus-visible:ring-offset-0 h-10"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+            />
+          </div>
+
+          {searchTerm && (
+            <Button
+              variant="outline"
+              className="ml-2 bg-white border-gray-200 hover:bg-gray-50"
+              onClick={() => setSearchTerm("")}
+            >
+              <RotateCcw className="h-4 w-4" />
+            </Button>
+          )}
+        </div>
       </div>
 
       <div className="flex flex-col w-full px-2 md:px-6 mt-8 space-y-4">
