@@ -7,6 +7,8 @@ import { redirect } from "next/navigation";
 import { Footer } from "../components/Footer";
 import Navbar from "../components/Navbar";
 import { Toaster } from "@/components/ui/sonner";
+import { createCaller } from "@/server/api/root";
+import { createTRPCContext } from "@/server/api/trpc/init";
 
 const geistSans = localFont({
   src: "../components/fonts/GeistVF.woff",
@@ -25,6 +27,9 @@ export default async function RootLayout({
   children: React.ReactNode;
 }>) {
   const supabase = await createClient();
+  const trpc = createCaller(
+    await createTRPCContext({ headers: new Headers() })
+  );
 
   const { data, error } = await supabase.auth.getUser();
 
@@ -52,13 +57,23 @@ export default async function RootLayout({
     }
   }
 
+  // Check if the user is an admin using tRPC
+  let isAdmin = false;
+  if (data?.user?.id) {
+    try {
+      isAdmin = await trpc.admin.isAdmin();
+    } catch (err) {
+      console.error("Error checking admin status:", err);
+    }
+  }
+
   return (
     <html lang="en">
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased bg-tpBg`}
       >
         <TRPCProvider>
-          <Navbar student={student} user={data?.user} />
+          <Navbar student={student} user={data?.user} isAdmin={isAdmin} />
           {children}
           <Footer />
           <Toaster />

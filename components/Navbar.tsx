@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { Button } from "./ui/button";
 import { Menu, MoveRight, X } from "lucide-react";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import type { Student } from "../app/global";
 import UserMenuUpdated from "./UserMenuUpdated";
 import {
@@ -18,9 +18,10 @@ import {
 type NavbarProps = {
   student: Student | null;
   user?: any;
+  isAdmin?: boolean;
 };
 
-const Navbar = ({ student, user }: NavbarProps) => {
+const Navbar = ({ student, user, isAdmin }: NavbarProps) => {
   const [isOpen, setOpen] = useState(false);
 
   const navigationItems = [
@@ -74,6 +75,27 @@ const Navbar = ({ student, user }: NavbarProps) => {
       href: "/dashboard",
       description: "Administrer din profil og se dine arrangementer",
     },
+    // Admin section - only shown to admin users
+    ...(isAdmin
+      ? [
+          {
+            title: "Admin",
+            description: "Administrer nettstedet og brukere.",
+            items: [
+              {
+                title: "Dashboard",
+                href: "/admin",
+                description: "Administrasjonspanel for nettstedet",
+              },
+              {
+                title: "Brukere",
+                href: "/admin/users",
+                description: "Administrer brukere og roller",
+              },
+            ],
+          },
+        ]
+      : []),
   ];
 
   // Close mobile menu when screen size changes to desktop

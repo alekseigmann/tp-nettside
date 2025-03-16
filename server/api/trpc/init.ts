@@ -1,6 +1,8 @@
 import { supabase } from "@/server/db";
-import { initTRPC } from "@trpc/server";
+import { initTRPC, TRPCError } from "@trpc/server";
 import { cache } from "react";
+import { cookies } from "next/headers";
+import { createClient } from "@/utils/supabase/server";
 
 /**
  * 1. CONTEXT
@@ -14,10 +16,46 @@ import { cache } from "react";
  *
  * @see https://trpc.io/docs/server/context
  */
-export const createTRPCContext = cache(async (opts: { headers: Headers }) => {
-  // TODO: get auth session here and pass it into context
-  return { supabase };
-});
+export const createTRPCContext = cache(
+  async (opts: { headers?: Headers } = {}) => {
+    try {
+      // Create a fresh Supabase client instance with cookies
+      const serverSupabase = await createClient();
+
+      // Get the session using the client with cookies
+      const {
+        data: { session },
+        error,
+      } = await serverSupabase.auth.getSession();
+
+      if (error) {
+        console.error("Error getting session in tRPC context:", error);
+      }
+
+      // Debug the session data
+      console.log("tRPC Context - Session Exists:", !!session);
+      console.log("tRPC Context - User Exists:", !!session?.user);
+
+      if (session?.user) {
+        console.log("tRPC Context - User ID:", session.user.id);
+        console.log("tRPC Context - User Email:", session.user.email);
+      }
+
+      return {
+        supabase: serverSupabase,
+        session,
+        user: session?.user,
+      };
+    } catch (error) {
+      console.error("Error in createTRPCContext:", error);
+      return {
+        supabase,
+        session: null,
+        user: null,
+      };
+    }
+  }
+);
 
 /**
  * 2. INITIALIZATION
@@ -78,6 +116,36 @@ const timingMiddleware = t.middleware(async ({ next, path }) => {
 });
 
 /**
+ * Authentication middleware to ensure the user is logged in
+ */
+const authMiddleware = t.middleware(async ({ ctx, next }) => {
+  // Log the authentication attempt for debugging
+  console.log("Auth middleware - Checking authentication");
+  console.log("Auth middleware - Session:", !!ctx.session);
+  console.log("Auth middleware - User:", !!ctx.user);
+
+  if (!ctx.session || !ctx.user) {
+    console.error("Auth middleware - No session or user found");
+    throw new TRPCError({
+      code: "UNAUTHORIZED",
+      message: "You must be logged in to access this resource",
+    });
+  }
+
+  console.log(
+    "Auth middleware - Authentication successful for user:",
+    ctx.user.id
+  );
+  return next({
+    ctx: {
+      // Infers the `session` as non-nullable
+      session: ctx.session,
+      user: ctx.user,
+    },
+  });
+});
+
+/**
  * Public (unauthenticated) procedure
  *
  * This is the base piece you use to build new queries and mutations on your tRPC API. It does not
@@ -85,3 +153,13 @@ const timingMiddleware = t.middleware(async ({ next, path }) => {
  * are logged in.
  */
 export const baseProcedure = t.procedure.use(timingMiddleware);
+
+/**
+ * Protected (authenticated) procedure
+ *
+ * This is the base piece you use to build new queries and mutations that require authentication.
+ * It verifies the session is valid and guarantees ctx.session.user is not null.
+ */
+export const protectedProcedure = t.procedure
+  .use(authMiddleware)
+  .use(timingMiddleware);
