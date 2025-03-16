@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { Button } from "./ui/button";
 import { Menu, MoveRight, X } from "lucide-react";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import type { Student } from "../app/global";
 import UserMenuUpdated from "./UserMenuUpdated";
 import {

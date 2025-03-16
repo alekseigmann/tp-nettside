@@ -74,7 +74,7 @@ export default async function RootLayout({
       >
         <TRPCProvider>
           <Navbar student={student} user={data?.user} isAdmin={isAdmin} />
-          {children}
+          <div className="pt-24">{children}</div>
           <Footer />
           <Toaster />
         </TRPCProvider>
