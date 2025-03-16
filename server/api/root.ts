@@ -4,7 +4,7 @@ import { jobsRouter } from "./routes/jobs";
 import { companiesRouter } from "./routes/companies";
 import { membershipsRouter } from "./routes/memberships";
 import { eventsRouter } from "./routes/events";
-import { adminRouter } from "./routers/admin";
+import { adminRouter } from "./routes/admin";
 import { createCallerFactory, createTRPCRouter } from "./trpc/init";
 
 export const appRouter = createTRPCRouter({
