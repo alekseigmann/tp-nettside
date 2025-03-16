@@ -5,13 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import Link from "next/link";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import Image from "next/image";
 import {
   Select,
   SelectContent,
@@ -86,12 +80,21 @@ export default function SignUp() {
   };
 
   return (
-    <Card className="border-2 border-tpBlue shadow-lg w-full max-w-md">
-      <CardHeader className="space-y-1">
-        <CardTitle className="text-2xl font-bold text-center text-tpBlue">
+    <div className="bg-white p-6 w-full max-w-md">
+      <div className="flex justify-center mb-6">
+        <Image
+          src="/logo/tp_helmork.png"
+          alt="Teknologiporten"
+          width={300}
+          height={60}
+          priority
+        />
+      </div>
+      <div className="space-y-1 mb-6">
+        <h1 className="text-2xl font-bold text-center text-tpBlue">
           Registrer deg
-        </CardTitle>
-        <CardDescription className="text-center">
+        </h1>
+        <p className="text-center text-muted-foreground">
           Har du allerede en konto?{" "}
           <Link
             className="text-tpBlue font-medium underline hover:text-tpPink"
@@ -99,9 +102,9 @@ export default function SignUp() {
           >
             Logg inn
           </Link>
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
+        </p>
+      </div>
+      <div>
         <form className="flex flex-col space-y-4" onSubmit={handleSubmit}>
           {/* Personal Information */}
           <div className="grid grid-cols-2 gap-4">
@@ -248,7 +251,7 @@ export default function SignUp() {
             )}
           </Button>
         </form>
-      </CardContent>
-    </Card>
+      </div>
+    </div>
   );
 }
