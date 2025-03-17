@@ -79,11 +79,6 @@ const Navbar = ({ student, user, isAdmin }: NavbarProps) => {
   // Admin navigation items
   const adminItems = [
     {
-      title: "Dashboard",
-      href: "/admin",
-      description: "Administrer brukere og roller",
-    },
-    {
       title: "Administrer brukere",
       href: "/admin/users",
       description: "Administrer brukere og roller",
