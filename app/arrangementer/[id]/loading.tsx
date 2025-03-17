@@ -6,20 +6,20 @@ import Link from "next/link";
 export default function EventLoading() {
   return (
     <div className="min-h-screen bg-white">
-      <div className="w-full px-4 pt-20 pb-8 sm:px-6 lg:px-8">
-        <div className="mb-6">
-          <Link href="/arrangementer">
-            <Button
-              variant="ghost"
-              className="flex items-center gap-2 pl-0 hover:pl-2 transition-all"
-            >
-              <ArrowLeft size={18} />
-              Tilbake til arrangementer
-            </Button>
-          </Link>
-        </div>
-
+      <div className="w-full px-4 pt-8 pb-8 sm:px-6 lg:px-8">
         <div className="max-w-7xl mx-auto">
+          <div className="mb-6">
+            <Link href="/arrangementer">
+              <Button
+                variant="ghost"
+                className="flex items-center gap-2 pl-0 hover:pl-2 transition-all"
+              >
+                <ArrowLeft size={18} />
+                Tilbake til arrangementer
+              </Button>
+            </Link>
+          </div>
+
           <header className="mb-8 pb-4 border-b">
             <div className="flex flex-col md:flex-row md:justify-between md:items-center gap-4">
               <div className="flex items-center gap-4">

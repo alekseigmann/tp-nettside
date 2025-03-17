@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { trpc } from "@/server/api/trpc/client";
 import { Button } from "@/components/ui/button";
 import {
@@ -50,22 +50,37 @@ export function RegistrationForm({
 
   // Get pools for this event
   const { data: pools, isLoading: loadingPools } =
-    trpc.pools.getByEvent.useQuery(eventId);
+    trpc.pools.getByEvent.useQuery(eventId, {
+      refetchOnMount: true,
+      refetchOnWindowFocus: true,
+    });
 
   // Get the current user's registration status
   const {
     data: userRegistration,
     isLoading: checkingRegistration,
     refetch: refetchUserRegistration,
-  } = trpc.registrations.checkUserRegistration.useQuery(eventId);
+  } = trpc.registrations.checkUserRegistration.useQuery(eventId, {
+    refetchOnMount: true,
+    refetchOnWindowFocus: true,
+  });
 
   // Get the current user's groups
   const { data: userGroups, isLoading: loadingUserGroups } =
-    trpc.memberships.getMyGroups.useQuery();
+    trpc.memberships.getMyGroups.useQuery(undefined, {
+      refetchOnMount: true,
+    });
 
   // Get all groups to display group names
   const { data: allGroups, isLoading: loadingAllGroups } =
-    trpc.groups.getAll.useQuery();
+    trpc.groups.getAll.useQuery(undefined, {
+      refetchOnMount: true,
+    });
+
+  // Force refetch on component mount
+  useEffect(() => {
+    refetchUserRegistration();
+  }, [eventId, refetchUserRegistration]);
 
   // Register mutation
   const registerMutation = trpc.registrations.createRegistration.useMutation({
@@ -410,12 +425,18 @@ export function RegistrationForm({
   return (
     <div className="text-center">
       <Button
+        variant="outline"
         size="default"
-        className="w-full bg-tpBlue text-white hover:bg-tpBlue/90"
+        className="w-full bg-tpBlue text-white hover:bg-tpWhite hover:text-tpBlue border-tpBlue"
         onClick={handleRegister}
         disabled={isSubmitting || eligibleActivePools.length === 0}
       >
-        {isSubmitting ? <LoadingSpinner className="mr-2" /> : null}
+        {isSubmitting ? (
+          <LoadingSpinner
+            className="mr-2 bg-white text-tpBlue hover:bg-white hover:text-tpBlue"
+            size={20}
+          />
+        ) : null}
         Meld deg på
       </Button>
       <p className="text-xs text-gray-500 mt-2">
