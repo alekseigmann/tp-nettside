@@ -324,7 +324,7 @@ export function UserAdministrationPanel({
           resetFilters();
           // Update URL without refreshing
           router.push(
-            `/admin/users${value === "admins" ? "?tab=admins" : ""}`,
+            `/admin/brukere${value === "admins" ? "?tab=admins" : ""}`,
             { scroll: false }
           );
         }}
@@ -367,7 +367,7 @@ export function UserAdministrationPanel({
             setSearchTerm={setSearchTerm}
             studyPrograms={studyPrograms || []}
             onRowClick={(student) => {
-              router.push(`/admin/users/${student.id}`);
+              router.push(`/admin/brukere/${student.id}`);
             }}
             resetFilters={resetFilters}
           />
@@ -396,7 +396,7 @@ export function UserAdministrationPanel({
             resetFilters={resetFilters}
             studyPrograms={studyPrograms || []}
             onRowClick={(student) => {
-              router.push(`/admin/users/${student.id}`);
+              router.push(`/admin/brukere/${student.id}`);
             }}
           />
         </TabsContent>

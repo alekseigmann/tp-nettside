@@ -80,7 +80,7 @@ const Navbar = ({ student, user, isAdmin }: NavbarProps) => {
   const adminItems = [
     {
       title: "Administrer brukere",
-      href: "/admin/users",
+      href: "/admin/brukere",
       description: "Administrer brukere og roller",
     },
     {
