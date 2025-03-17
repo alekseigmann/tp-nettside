@@ -268,6 +268,11 @@ export function RegistrationForm({
         return true;
       }
 
+      // Special case: If the pool or related group is named "Alle", everyone can register
+      if (pool.name === "Alle" || pool.Group?.name === "Alle") {
+        return true;
+      }
+
       // Check if user is in the required permission group
       return userGroups?.some((group) => group.id === pool.permission_group);
     }) || [];

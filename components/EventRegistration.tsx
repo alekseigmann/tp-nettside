@@ -209,8 +209,6 @@ export function EventRegistration({ eventId }: EventRegistrationProps) {
         )}
       </div>
 
-      <h2 className="text-xl font-bold mb-4">Påmelding</h2>
-
       <RegistrationForm
         eventId={eventId}
         onRegistrationSuccess={handleRegistrationSuccess}
