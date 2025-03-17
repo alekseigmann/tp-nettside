@@ -288,8 +288,6 @@ export const registrationsRouter = createTRPCRouter({
           handleSupabaseError(registration.error);
         }
 
-        console.log("Found registration to cancel:", registration.data);
-
         // Store pool information before deleting
         const poolId = registration.data.pool;
 
@@ -304,8 +302,6 @@ export const registrationsRouter = createTRPCRouter({
           console.error("Error deleting registration:", deleteError);
           handleSupabaseError(deleteError);
         }
-
-        console.log("Registration successfully deleted");
 
         // If a waitlisted user exists, promote them
         if (poolId) {
@@ -330,11 +326,6 @@ export const registrationsRouter = createTRPCRouter({
                 promotionResult.error
               );
               // Don't throw here, as the main operation succeeded
-            } else {
-              console.log(
-                "Promoted user from waitlist:",
-                promotionResult.data?.[0]
-              );
             }
           }
         }

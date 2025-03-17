@@ -110,7 +110,6 @@ export function EventStepperForm({
 
   // Handle next step
   const handleNext = async () => {
-    console.log("handleNext called, activeStep:", activeStep);
     if (activeStep === 2) {
       // Validate and submit the form before moving to pools step
       try {
@@ -174,25 +173,6 @@ export function EventStepperForm({
 
     setActiveStep(step);
   };
-
-  // For debugging
-  useEffect(() => {
-    console.log("Debug info:");
-    console.log("- activeStep:", activeStep);
-    console.log("- isSubmitting:", isSubmitting);
-    console.log("- createdEventId:", createdEventId);
-    console.log("- createdPools:", createdPools);
-    console.log("- createdPools.length:", createdPools.length);
-
-    // Calculate if next should be disabled
-    const shouldBeDisabled =
-      (activeStep < 3 && methods.formState.isSubmitting) ||
-      isSubmitting ||
-      (activeStep === 3 && createdEventId === null) ||
-      (activeStep === 3 && createdPools.length === 0);
-
-    console.log("- Next button should be disabled:", shouldBeDisabled);
-  }, [activeStep, isSubmitting, createdEventId, createdPools]);
 
   return (
     <FormProvider {...methods}>

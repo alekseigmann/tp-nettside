@@ -90,16 +90,6 @@ export function PoolForm({
     },
   });
 
-  // Debug log
-  useEffect(() => {
-    console.log("Selected Program ID:", selectedProgramId);
-    console.log("Specializations:", specializations);
-    console.log(
-      "Current permission_group value:",
-      form.getValues("permission_group")
-    );
-  }, [selectedProgramId, specializations, form]);
-
   // Get the createPool mutation
   const createPool = trpc.pools.createPool.useMutation({
     onSuccess: (data) => {

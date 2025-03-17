@@ -19,24 +19,10 @@ export async function GET(request: Request) {
       if (error) {
         console.error("Auth callback error:", error);
       } else if (data?.user) {
-        // Log user data for debugging
-        console.log("Auth callback - User data:", {
-          id: data.user.id,
-          email: data.user.email,
-          email_confirmed_at: data.user.email_confirmed_at,
-          confirmed_at: data.user.confirmed_at,
-          metadata: data.user.user_metadata,
-        });
-
         // Check if email is confirmed
         const isEmailConfirmed =
           data.user.email_confirmed_at || data.user.confirmed_at;
         const userData = data.user.user_metadata;
-
-        console.log("Auth callback - Conditions:", {
-          hasPendingFlag: !!userData.pendingStudentCreation,
-          isEmailConfirmed: !!isEmailConfirmed,
-        });
 
         if (isEmailConfirmed && userData.pendingStudentCreation) {
           // Set a cookie to trigger student creation on the home page via tRPC
@@ -44,10 +30,6 @@ export async function GET(request: Request) {
             maxAge: 60 * 5, // 5 minutes
             path: "/",
           });
-
-          console.log(
-            "Auth callback - Set newly_confirmed cookie for student creation via tRPC"
-          );
         }
       }
     } catch (err) {

@@ -84,8 +84,6 @@ export default function ProfileImageUpload({
 
       const publicUrl = urlData.publicUrl;
 
-      console.log("Image uploaded successfully. Public URL:", publicUrl);
-
       // Update image in the Student table
       const { error: updateError } = await supabase
         .from("Student")

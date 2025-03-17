@@ -168,12 +168,6 @@ export function RegistrationForm({
       }, 500);
 
       setIsSubmitting(false);
-
-      // Log the result for debugging
-      console.log(
-        "Unregistration successful, original registration data:",
-        data
-      );
     },
     onError: (error) => {
       console.error("Unregistration error:", error);
@@ -234,9 +228,6 @@ export function RegistrationForm({
     if (!userRegistration?.id) return;
 
     setIsSubmitting(true);
-    console.log(
-      `Attempting to cancel registration with ID: ${userRegistration.id}`
-    );
     unregisterMutation.mutate(userRegistration.id);
     setShowUnregisterDialog(false);
   };

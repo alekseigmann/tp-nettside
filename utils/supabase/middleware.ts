@@ -66,7 +66,6 @@ export const updateSession = async (request: NextRequest) => {
       if (request.nextUrl.pathname.startsWith("/admin")) {
         // If no user or error, redirect to sign-in
         if (error || !user) {
-          console.log("Middleware - No user found, redirecting to sign-in");
           return NextResponse.redirect(new URL("/sign-in", request.url));
         }
 
@@ -78,17 +77,9 @@ export const updateSession = async (request: NextRequest) => {
             .eq("id", user.id)
             .single();
 
-          console.log("Middleware - User ID:", user.id);
-          console.log("Middleware - Role data:", roleData);
-
           if (roleError || roleData?.role !== "admin") {
-            console.log(
-              "Middleware - User is not an admin, redirecting to unauthorized"
-            );
             return NextResponse.redirect(new URL("/unauthorized", request.url));
           }
-
-          console.log("Middleware - User is admin, allowing access");
         } catch (roleCheckError) {
           console.error(
             "Middleware - Error checking admin role:",

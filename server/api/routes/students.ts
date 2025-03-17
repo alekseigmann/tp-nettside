@@ -135,8 +135,6 @@ export const studentsRouter = createTRPCRouter({
       })
     )
     .mutation(async ({ ctx, input }) => {
-      console.log("[TRPC] Creating student record for user:", input.userId);
-
       try {
         // Check if student already exists
         const { data: existingStudent } = await ctx.supabase
@@ -146,7 +144,6 @@ export const studentsRouter = createTRPCRouter({
           .single();
 
         if (existingStudent) {
-          console.log("[TRPC] Student already exists, skipping creation");
           return {
             success: true,
             message: "Student already exists",
@@ -206,7 +203,6 @@ export const studentsRouter = createTRPCRouter({
           }
         }
 
-        console.log("[TRPC] Student record created successfully");
         return {
           success: true,
           message: "Student record created successfully",
@@ -235,44 +231,27 @@ export const studentsRouter = createTRPCRouter({
         throw new Error(`Failed to fetch admin users: ${adminError.message}`);
       }
 
-      console.log("[TRPC] Found admin users:", adminUsers?.length || 0);
-
       if (!adminUsers || adminUsers.length === 0) {
         return [];
       }
 
       // Get the admin user IDs
       const adminIds = adminUsers.map((user) => user.id);
-      console.log("[TRPC] Admin IDs:", adminIds);
 
       // TEMP FIX: Check for users with internal roles but no admin role
       const { data: internalRoleUsers, error: internalError } =
         await ctx.supabase.from("internal_roles").select("student_id, role");
 
       if (!internalError && internalRoleUsers) {
-        console.log(
-          "[TRPC] Found internal role users:",
-          internalRoleUsers.length
-        );
-
         // Find users who have internal roles but no admin role
         const missingAdminUsers = internalRoleUsers.filter(
           (user) => !adminIds.includes(user.student_id)
         );
 
         if (missingAdminUsers.length > 0) {
-          console.log(
-            "[TRPC] Users with internal roles but no admin role:",
-            missingAdminUsers
-          );
-
           // Add these users to adminIds for this request (temporary solution)
           const missingIds = missingAdminUsers.map((user) => user.student_id);
           adminIds.push(...missingIds);
-          console.log(
-            "[TRPC] Updated admin IDs to include all internal role users:",
-            adminIds
-          );
         }
       }
 

@@ -43,10 +43,8 @@ export function useAuth(): UseAuthReturn {
         }
 
         setUser(user);
-        console.log("Authenticated user:", user?.email);
       } else {
         setUser(null);
-        console.log("No active session found");
       }
     } catch (error) {
       console.error("Error getting auth session:", error);
@@ -70,8 +68,6 @@ export function useAuth(): UseAuthReturn {
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange(async (event, session) => {
-      console.log("Auth state change event:", event);
-
       // When auth state changes, trigger a full refresh
       await getSession();
     });

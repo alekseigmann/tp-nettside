@@ -27,16 +27,9 @@ export default function StudentCreationHandler() {
         const { data, error } = await supabase.auth.getUser();
 
         if (error || !data?.user) {
-          console.log("No authenticated user found or error:", error);
           setIsLoading(false);
           return;
         }
-
-        console.log("StudentCreationHandler - User data:", {
-          id: data.user.id,
-          email: data.user.email,
-          metadata: data.user.user_metadata,
-        });
 
         setUserId(data.user.id);
         setUserData(data.user.user_metadata);
@@ -75,11 +68,6 @@ export default function StudentCreationHandler() {
       });
 
       if (result.success) {
-        console.log(
-          "StudentCreationHandler - Student record created successfully"
-        );
-
-        // Update user metadata to remove the pendingStudentCreation flag
         const supabase = createClient();
         await supabase.auth.updateUser({
           data: {
@@ -131,9 +119,6 @@ export default function StudentCreationHandler() {
 
       // Check if we need to create a student record
       if (userData.pendingStudentCreation) {
-        console.log(
-          "StudentCreationHandler - Creating student record via tRPC"
-        );
         setHasAttemptedCreation(true);
         await handleCreateStudent();
       }

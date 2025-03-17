@@ -35,12 +35,6 @@ export default async function RootLayout({
   const trpcContext = await createTRPCContext({ headers: new Headers() });
   const trpcCaller = createCaller(trpcContext);
 
-  // Debug authentication status
-  console.log(
-    "Auth status:",
-    user ? "Signed in as " + user.email : "Not signed in"
-  );
-
   // Check if the user is an admin using tRPC
   let isAdmin = false;
   if (user?.id) {

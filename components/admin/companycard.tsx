@@ -68,9 +68,9 @@ const Companycard = ({
 
   const [lastcontacted, setLastContacted] = useState("");
   const [companydescription, setcompanydescription] = useState(
-    company.description
+    company.description || ""
   );
-  const [responsible, setResponsible] = useState(company.responsible);
+  const [responsible, setResponsible] = useState(company.responsible || "");
 
   const [commentText, setcommentText] = useState("");
 
@@ -103,28 +103,36 @@ const Companycard = ({
       return;
     }
 
-    const newComment: Comment = {
+    const newComment = {
       comment: commentText,
       company: company.org_number,
       created_at: new Date().toISOString(),
       written_by: user?.id ? user.id : null,
     };
 
-    const { error } = await supabase.from("Comment").insert(newComment);
+    const { data, error } = await supabase
+      .from("Comment")
+      .insert(newComment)
+      .select();
 
     if (error) {
       console.error("Error inserting comment:", error.message);
       return;
     }
 
-    setDisplayedComments((prevComments) => [...prevComments, newComment]);
+    // Add the newly created comment with its ID to the displayed comments
+    if (data && data.length > 0) {
+      setDisplayedComments((prevComments) => [
+        ...prevComments,
+        data[0] as Comment,
+      ]);
+    }
     setcommentText("");
   }
 
   // Callback function to handle successful contact addition
   const handleContactSuccess = useCallback(
     (newContact: CompanyContactPerson) => {
-      console.log("Kontaktperson lagt til!", newContact);
       setDisplayedContacts([...displayedContacts, newContact]);
       setIsOpen(false); // Close the Sheet
     },
@@ -176,8 +184,6 @@ const Companycard = ({
     }
     setEdit(!edit);
   }
-
-  console.log("Dette er contacts til bedrift" + contacts);
 
   return (
     <div className="flex flex-col ">
@@ -277,8 +283,8 @@ const Companycard = ({
                   >
                     <Checkbox
                       className="p-2"
-                      id={contact.id}
-                      checked={contact.iscurrent}
+                      id={String(contact.id)}
+                      checked={contact.iscurrent || false}
                       onClick={(e) => setCurrent(contact.id)}
                     />
                     <p>{contact.name}</p>
@@ -313,7 +319,11 @@ const Companycard = ({
             <p className="w-1/4">Sist kontaktet:</p>
             {/* Må endre verdi her til sist kontaktet, usikker på om det blir dato eller bare tekst.  */}
             <Input
-              value={company.key_account}
+              value={
+                typeof company.key_account === "boolean"
+                  ? String(company.key_account)
+                  : company.key_account || ""
+              }
               disabled={!edit}
               className={`w-2/3 cursor-text bg-tpBg ${!edit ? "border-none shadow-none" : ""}`}
             />

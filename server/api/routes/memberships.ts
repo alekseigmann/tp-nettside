@@ -44,7 +44,6 @@ export const membershipsRouter = createTRPCRouter({
     }
 
     const userId = ctx.user.id;
-    console.log("[TRPC] Getting groups for authenticated user:", userId);
 
     // The Student.id is the same as auth user.id in this application
     const studentId = userId;
@@ -65,13 +64,11 @@ export const membershipsRouter = createTRPCRouter({
       }
 
       if (!membershipResult.data || membershipResult.data.length === 0) {
-        console.log("[TRPC] No memberships found for student:", studentId);
         return []; // No memberships found
       }
 
       // Extract group IDs
       const groupIds = membershipResult.data.map((m) => m.group);
-      console.log("[TRPC] Found group IDs:", groupIds);
 
       // Fetch the complete group details
       const result = await ctx.supabase
@@ -83,12 +80,6 @@ export const membershipsRouter = createTRPCRouter({
         console.error("[TRPC] Error fetching groups:", result.error);
         handleSupabaseError(result.error);
       }
-
-      console.log(
-        "[TRPC] Successfully fetched groups for user:",
-        result.data?.length || 0,
-        "groups found"
-      );
 
       return result.data || [];
     } catch (err) {
@@ -167,11 +158,6 @@ export const membershipsRouter = createTRPCRouter({
   getStudentProgramAndSpecialization: baseProcedure
     .input(z.object({ student: z.string() }))
     .query(async ({ ctx, input }) => {
-      console.log(
-        "[TRPC] Getting program and specialization for student:",
-        input.student
-      );
-
       try {
         // Get all memberships with their associated groups
         const result = await ctx.supabase
@@ -187,10 +173,6 @@ export const membershipsRouter = createTRPCRouter({
         if (result.error) handleSupabaseError(result.error);
 
         if (!result.data || result.data.length === 0) {
-          console.log(
-            "[TRPC] No memberships found for student:",
-            input.student
-          );
           return { program: null, specialization: null };
         }
 
@@ -209,12 +191,6 @@ export const membershipsRouter = createTRPCRouter({
             }
           }
         }
-
-        console.log("[TRPC] Found program:", program?.Group?.name || "None");
-        console.log(
-          "[TRPC] Found specialization:",
-          specialization?.Group?.name || "None"
-        );
 
         return { program, specialization };
       } catch (err) {

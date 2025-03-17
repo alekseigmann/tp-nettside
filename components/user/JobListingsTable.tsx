@@ -171,22 +171,12 @@ export default function JobListingsTable({
   // Helper functions
   function getCompanyLogo(companyId: number | null) {
     if (!companyId) {
-      console.log("No company ID provided");
       return null;
     }
-
-    console.log(
-      "Looking for company with ID:",
-      companyId,
-      "Type:",
-      typeof companyId
-    );
-    console.log("Available companies:", companies);
 
     // Try to find by exact match first
     const companyById = companies.find((c) => c.id === companyId);
     if (companyById) {
-      console.log("Found company by ID:", companyById);
       return companyById.logo_url || null;
     }
 
@@ -195,7 +185,6 @@ export default function JobListingsTable({
       (c) => c.org_number === companyId
     );
     if (companyByOrgNumber) {
-      console.log("Found company by org_number:", companyByOrgNumber);
       return companyByOrgNumber.logo_url || null;
     }
 
@@ -206,11 +195,9 @@ export default function JobListingsTable({
         String(c.org_number) === String(companyId)
     );
     if (companyByStringMatch) {
-      console.log("Found company by string comparison:", companyByStringMatch);
       return companyByStringMatch.logo_url || null;
     }
 
-    console.log("No company found for ID:", companyId);
     return null;
   }
 
@@ -334,7 +321,6 @@ export default function JobListingsTable({
         cell: ({ row }: CellContext<JobListing, unknown>) => {
           const companyId = row.getValue("company") as number | null;
           const logoUrl = getCompanyLogo(companyId);
-          console.log("Logo URL for company", companyId, ":", logoUrl);
 
           return (
             <div className="py-4 flex items-center">
@@ -347,7 +333,6 @@ export default function JobListingsTable({
                     style={{ objectFit: "contain" }}
                     className="rounded-md"
                     onError={(e) => {
-                      console.error("Error loading image:", logoUrl);
                       // Fallback to initials on error
                       e.currentTarget.style.display = "none";
                       const parent = e.currentTarget.parentElement;
