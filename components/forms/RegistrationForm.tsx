@@ -53,6 +53,9 @@ export function RegistrationForm({
     trpc.pools.getByEvent.useQuery(eventId, {
       refetchOnMount: true,
       refetchOnWindowFocus: true,
+      refetchOnReconnect: true,
+      staleTime: 0, // Consider data always stale
+      retry: 3,
     });
 
   // Get the current user's registration status
@@ -63,34 +66,77 @@ export function RegistrationForm({
   } = trpc.registrations.checkUserRegistration.useQuery(eventId, {
     refetchOnMount: true,
     refetchOnWindowFocus: true,
+    refetchOnReconnect: true,
+    staleTime: 0, // Consider data always stale
+    retry: 3,
   });
 
   // Get the current user's groups
   const { data: userGroups, isLoading: loadingUserGroups } =
     trpc.memberships.getMyGroups.useQuery(undefined, {
       refetchOnMount: true,
+      staleTime: 0,
+      retry: 2,
     });
 
   // Get all groups to display group names
   const { data: allGroups, isLoading: loadingAllGroups } =
     trpc.groups.getAll.useQuery(undefined, {
       refetchOnMount: true,
+      staleTime: 0,
+      retry: 2,
     });
 
   // Force refetch on component mount
   useEffect(() => {
-    refetchUserRegistration();
+    // Add a small delay to avoid race conditions
+    const timer = setTimeout(() => {
+      refetchUserRegistration();
+    }, 100);
+
+    return () => clearTimeout(timer);
   }, [eventId, refetchUserRegistration]);
+
+  // Timeout for loading state
+  const [loadingTimeout, setLoadingTimeout] = useState(false);
+  const isLoading =
+    loadingPools ||
+    checkingRegistration ||
+    loadingUserGroups ||
+    loadingAllGroups;
+
+  useEffect(() => {
+    // If still loading after 3 seconds, force loading state to false
+    const timer = setTimeout(() => {
+      if (isLoading) {
+        setLoadingTimeout(true);
+      }
+    }, 3000);
+
+    return () => clearTimeout(timer);
+  }, [isLoading]);
 
   // Register mutation
   const registerMutation = trpc.registrations.createRegistration.useMutation({
     onSuccess: async () => {
       toast.success("Du er nå påmeldt arrangementet");
-      await refetchUserRegistration();
-      setIsSubmitting(false);
-      // Call the success callback if provided
-      if (onRegistrationSuccess) {
-        await onRegistrationSuccess();
+
+      try {
+        // Wait for registration update to complete
+        await refetchUserRegistration();
+
+        // Add a small delay to ensure data is properly updated in the database
+        await new Promise((resolve) => setTimeout(resolve, 300));
+
+        setIsSubmitting(false);
+
+        // Call the success callback if provided
+        if (onRegistrationSuccess) {
+          await onRegistrationSuccess();
+        }
+      } catch (err) {
+        console.error("Error refreshing after registration:", err);
+        setIsSubmitting(false);
       }
     },
     onError: (error) => {
@@ -105,8 +151,20 @@ export function RegistrationForm({
       toast.success("Du er nå avmeldt arrangementet");
 
       // Force a complete refetch of user registration status
-      setTimeout(() => {
-        refetchUserRegistration();
+      setTimeout(async () => {
+        try {
+          await refetchUserRegistration();
+
+          // Call appropriate callback
+          if (onUnregistrationSuccess) {
+            await onUnregistrationSuccess();
+          } else if (onRegistrationSuccess) {
+            // Fallback to onRegistrationSuccess if onUnregistrationSuccess is not provided
+            await onRegistrationSuccess();
+          }
+        } catch (err) {
+          console.error("Error refreshing after unregistration:", err);
+        }
       }, 500);
 
       setIsSubmitting(false);
@@ -116,14 +174,6 @@ export function RegistrationForm({
         "Unregistration successful, original registration data:",
         data
       );
-
-      // If onUnregistrationSuccess callback exists, call it to refresh the participants list
-      if (onUnregistrationSuccess) {
-        onUnregistrationSuccess();
-      } else if (onRegistrationSuccess) {
-        // Fallback to onRegistrationSuccess if onUnregistrationSuccess is not provided
-        onRegistrationSuccess();
-      }
     },
     onError: (error) => {
       console.error("Unregistration error:", error);
@@ -191,13 +241,7 @@ export function RegistrationForm({
     setShowUnregisterDialog(false);
   };
 
-  const isLoading =
-    loadingPools ||
-    checkingRegistration ||
-    loadingUserGroups ||
-    loadingAllGroups;
-
-  if (isLoading) {
+  if (isLoading && !loadingTimeout) {
     return (
       <div className="flex justify-center items-center py-2">
         <LoadingSpinner size={20} />
@@ -427,7 +471,7 @@ export function RegistrationForm({
       <Button
         variant="outline"
         size="default"
-        className="w-full bg-tpBlue text-white hover:bg-tpWhite hover:text-tpBlue border-tpBlue"
+        className="w-full bg-tpBlue text-white hover:bg-white hover:text-tpBlue border-tpBlue"
         onClick={handleRegister}
         disabled={isSubmitting || eligibleActivePools.length === 0}
       >

@@ -8,6 +8,7 @@ interface UseAuthReturn {
   user: User | null;
   isLoading: boolean;
   error: Error | null;
+  refreshAuth: () => Promise<void>;
 }
 
 export function useAuth(): UseAuthReturn {
@@ -16,56 +17,63 @@ export function useAuth(): UseAuthReturn {
   const [error, setError] = useState<Error | null>(null);
   const supabase = createClient();
 
-  useEffect(() => {
-    // Get the current session
-    const getSession = async () => {
-      try {
-        setIsLoading(true);
+  const getSession = async () => {
+    try {
+      setIsLoading(true);
+
+      // First, try to get the user from the current session
+      const {
+        data: { session },
+        error: sessionError,
+      } = await supabase.auth.getSession();
+
+      if (sessionError) {
+        throw sessionError;
+      }
+
+      // If there's an active session, get the user details
+      if (session) {
         const {
           data: { user },
-          error,
+          error: userError,
         } = await supabase.auth.getUser();
 
-        if (error) {
-          throw error;
+        if (userError) {
+          throw userError;
         }
 
         setUser(user);
-      } catch (error) {
-        console.error("Error getting auth session:", error);
-        setError(error as Error);
-      } finally {
-        setIsLoading(false);
+        console.log("Authenticated user:", user?.email);
+      } else {
+        setUser(null);
+        console.log("No active session found");
       }
-    };
+    } catch (error) {
+      console.error("Error getting auth session:", error);
+      setError(error as Error);
+      setUser(null);
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
+  // Expose a function to explicitly refresh the auth state
+  const refreshAuth = async () => {
+    return getSession();
+  };
+
+  useEffect(() => {
     // Call getSession on mount
     getSession();
 
     // Subscribe to auth changes
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange(async (_event, session) => {
-      // Don't directly trust session.user - instead verify it by calling getUser()
-      try {
-        // When auth state changes, verify the user by fetching from Supabase Auth server
-        const {
-          data: { user },
-          error,
-        } = await supabase.auth.getUser();
+    } = supabase.auth.onAuthStateChange(async (event, session) => {
+      console.log("Auth state change event:", event);
 
-        if (error) {
-          console.error("Error verifying user after auth state change:", error);
-          setError(error);
-          setUser(null);
-        } else {
-          setUser(user);
-        }
-      } catch (error) {
-        console.error("Error in auth state change handler:", error);
-        setError(error as Error);
-        setUser(null);
-      }
+      // When auth state changes, trigger a full refresh
+      await getSession();
     });
 
     // Cleanup subscription on unmount
@@ -74,5 +82,5 @@ export function useAuth(): UseAuthReturn {
     };
   }, [supabase]);
 
-  return { user, isLoading, error };
+  return { user, isLoading, error, refreshAuth };
 }
