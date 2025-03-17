@@ -8,8 +8,8 @@ import { TeamSection } from "@/components/about-us/TeamSection";
 import { JoinUsSection } from "@/components/about-us/JoinUsSection";
 
 export default async function OmOss() {
-  // Fetch students using tRPC
-  const students = await trpc.students.getAll();
+  // Fetch admin students using tRPC
+  const adminStudents = await trpc.students.getAdminStudents();
 
   // Fetch companies for stats
   const companies = await trpc.companies.getAll();
@@ -20,7 +20,7 @@ export default async function OmOss() {
     .from("images")
     .getPublicUrl("subgroup");
 
-  if (!students) {
+  if (!adminStudents) {
     return (
       <div className="container mx-auto py-10 mt-20">
         <div className="flex items-center justify-center h-[50vh]">
@@ -30,20 +30,25 @@ export default async function OmOss() {
     );
   }
 
-  // Map students to the format expected by the component
-  const mappedStudents = students.map((student) => ({
-    id: student.id,
-    name: `${student.firstname || ""} ${student.surname || ""}`.trim(),
-    position: "Student", // Default position, adjust as needed
-    created_at: student.created_at || new Date().toISOString(),
-    phone: null,
-    picture_url: null,
-    tp_mail: student.email || null,
-  }));
+  // Map admin students to the format expected by the component
+  const mappedStudents = adminStudents.map((student) => {
+    // Use the internal_role from the student data, or default to "Admin"
+    const position = student.internal_role || "Admin";
+
+    return {
+      id: student.id,
+      name: `${student.firstname || ""} ${student.surname || ""}`.trim(),
+      position: position, // Use the internal role
+      created_at: student.created_at || new Date().toISOString(),
+      phone: null,
+      picture_url: student.profile_image_url || null,
+      tp_mail: student.email || null,
+    };
+  });
 
   // Calculate stats for the hero section
   const stats = {
-    memberCount: students.length,
+    memberCount: adminStudents.length,
     partnerCount: companies?.length || 0,
     yearEstablished: 2010, // Hardcoded for now, could be stored in a config or database
   };

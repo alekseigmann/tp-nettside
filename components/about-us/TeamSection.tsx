@@ -59,7 +59,7 @@ export function TeamSection({ members }: TeamSectionProps) {
               </Avatar>
               <p className="font-medium">{member.name || "Medlem"}</p>
               <p className="text-muted-foreground">
-                {member.position || "Student"}
+                {member.position || "Admin"}
               </p>
 
               <div className="mt-2 flex gap-4 justify-center">

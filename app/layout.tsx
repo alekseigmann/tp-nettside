@@ -70,11 +70,11 @@ export default async function RootLayout({
   return (
     <html lang="en">
       <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
+        className={`${geistSans.variable} ${geistMono.variable} antialiased min-h-screen flex flex-col`}
       >
         <TRPCProvider>
           <Navbar student={student} user={data?.user} isAdmin={isAdmin} />
-          <div className="pt-24">{children}</div>
+          <main className="flex-grow pt-24">{children}</main>
           <Footer />
           <Toaster />
         </TRPCProvider>

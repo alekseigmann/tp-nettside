@@ -255,7 +255,29 @@ export const studentsRouter = createTRPCRouter({
         );
       }
 
-      return students || [];
+      // Fetch internal roles for these admin users
+      const { data: internalRoles, error: rolesError } = await ctx.supabase
+        .from("internal_roles")
+        .select("*")
+        .in("student_id", adminIds);
+
+      if (rolesError) {
+        console.error("[TRPC] Error fetching internal roles:", rolesError);
+        // Don't throw error, just log it and continue
+      }
+
+      // Combine student data with internal roles
+      const studentsWithRoles = students?.map((student) => {
+        const roleData = internalRoles?.find(
+          (r) => r.student_id === student.id
+        );
+        return {
+          ...student,
+          internal_role: roleData?.role || null,
+        };
+      });
+
+      return studentsWithRoles || [];
     } catch (error) {
       console.error("[TRPC] Unexpected error in getAdminStudents:", error);
       throw new Error("Failed to fetch admin students");

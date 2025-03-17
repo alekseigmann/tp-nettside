@@ -188,6 +188,35 @@ export type Database = {
           },
         ];
       };
+      internal_roles: {
+        Row: {
+          created_at: string;
+          role: Database["public"]["Enums"]["internal_role"];
+          student_id: string;
+          updated_at: string;
+        };
+        Insert: {
+          created_at?: string;
+          role: Database["public"]["Enums"]["internal_role"];
+          student_id: string;
+          updated_at?: string;
+        };
+        Update: {
+          created_at?: string;
+          role?: Database["public"]["Enums"]["internal_role"];
+          student_id?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "internal_roles_student_id_fkey";
+            columns: ["student_id"];
+            isOneToOne: true;
+            referencedRelation: "Student";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       JobListing: {
         Row: {
           company: number | null;
@@ -552,7 +581,21 @@ export type Database = {
       };
     };
     Enums: {
-      [_ in never]: never;
+      internal_role:
+        | "Leder"
+        | "Nestleder"
+        | "IT sjef"
+        | "IT"
+        | "Bedriftsjef"
+        | "Bedrift"
+        | "Planleggingssjef"
+        | "Planlegging"
+        | "MF sjef"
+        | "MF"
+        | "Prosjektsjef"
+        | "Prosjekt"
+        | "HR"
+        | "Mentor";
     };
     CompositeTypes: {
       [_ in never]: never;
