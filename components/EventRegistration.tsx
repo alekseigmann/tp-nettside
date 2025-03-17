@@ -283,9 +283,6 @@ export function EventRegistration({ eventId }: EventRegistrationProps) {
               <DialogContent className="sm:max-w-md">
                 <DialogHeader className="flex flex-row items-center justify-between">
                   <DialogTitle>Påmeldte deltakere</DialogTitle>
-                  <DialogClose className="rounded-full h-8 w-8 flex items-center justify-center hover:bg-gray-100">
-                    <X className="h-4 w-4" />
-                  </DialogClose>
                 </DialogHeader>
                 <div className="max-h-[60vh] overflow-y-auto">
                   <div className="space-y-4">
