@@ -18,6 +18,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import useMemberships from "@/hooks/useMemberships";
 import ProfileImageUpload from "@/components/profile/ProfileImageUpload";
 import useGroups from "@/hooks/useGroups";
+import { cn } from "@/lib/utils";
 
 interface Group {
   id: number;
@@ -203,6 +204,11 @@ export function ProfileEditor({ initialData }: ProfileEditorProps) {
         <Button
           variant={isEditing ? "outline" : "default"}
           onClick={() => setIsEditing(!isEditing)}
+          className={cn(
+            isEditing
+              ? "border-tpPink bg-tpPink text-white hover:bg-tpPink/90 hover:border-tpPink/90"
+              : "border-tpBlue bg-tpBlue text-white hover:bg-white hover:text-tpBlue border-tpBlue"
+          )}
         >
           {isEditing ? "Avbryt" : "Rediger"}
         </Button>
