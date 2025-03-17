@@ -83,15 +83,23 @@ export default function UserMenu({ user, student }: UserMenuProps) {
 
   if (!user) {
     return (
-      <Link href={"/sign-in"}>
-        <Button
-          variant="ghost"
-          className="text-white hover:bg-tpBlue/80 transition-colors flex items-center gap-2 px-4"
-        >
-          <UserIcon className="h-4 w-4" />
-          Logg inn
-        </Button>
-      </Link>
+      <div className="flex items-center gap-2">
+        <Link href={"/sign-in"}>
+          <Button
+            variant="outline"
+            className="bg-tpBlue text-white border-white hover:bg-white hover:text-tpBlue h-9 px-3 md:h-10 md:px-4"
+          >
+            <UserIcon className="h-4 w-4 mr-2" />
+            Logg inn
+          </Button>
+        </Link>
+        <div className="hidden md:block border-r border-white/20 h-6"></div>
+        <Link href={"/sign-up"}>
+          <Button className="hidden md:flex bg-white text-tpBlue hover:bg-white/90 font-medium h-9 px-3 md:h-10 md:px-4">
+            Bli medlem
+          </Button>
+        </Link>
+      </div>
     );
   }
 

@@ -69,7 +69,7 @@ export default async function RootLayout({
       </head>
       <body>
         <TRPCProvider>
-          <Navbar student={student} isAdmin={isAdmin} />
+          <Navbar student={student} user={user} isAdmin={isAdmin} />
           <main className="min-h-screen pt-24">{children}</main>
           <Footer />
           <Toaster richColors position="top-right" />
