@@ -227,7 +227,7 @@ export const studentsRouter = createTRPCRouter({
       // First get all users with admin role
       const { data: adminUsers, error: adminError } = await ctx.supabase
         .from("user_roles")
-        .select("id")
+        .select("id, role")
         .eq("role", "admin");
 
       if (adminError) {
@@ -235,12 +235,46 @@ export const studentsRouter = createTRPCRouter({
         throw new Error(`Failed to fetch admin users: ${adminError.message}`);
       }
 
+      console.log("[TRPC] Found admin users:", adminUsers?.length || 0);
+
       if (!adminUsers || adminUsers.length === 0) {
         return [];
       }
 
       // Get the admin user IDs
       const adminIds = adminUsers.map((user) => user.id);
+      console.log("[TRPC] Admin IDs:", adminIds);
+
+      // TEMP FIX: Check for users with internal roles but no admin role
+      const { data: internalRoleUsers, error: internalError } =
+        await ctx.supabase.from("internal_roles").select("student_id, role");
+
+      if (!internalError && internalRoleUsers) {
+        console.log(
+          "[TRPC] Found internal role users:",
+          internalRoleUsers.length
+        );
+
+        // Find users who have internal roles but no admin role
+        const missingAdminUsers = internalRoleUsers.filter(
+          (user) => !adminIds.includes(user.student_id)
+        );
+
+        if (missingAdminUsers.length > 0) {
+          console.log(
+            "[TRPC] Users with internal roles but no admin role:",
+            missingAdminUsers
+          );
+
+          // Add these users to adminIds for this request (temporary solution)
+          const missingIds = missingAdminUsers.map((user) => user.student_id);
+          adminIds.push(...missingIds);
+          console.log(
+            "[TRPC] Updated admin IDs to include all internal role users:",
+            adminIds
+          );
+        }
+      }
 
       // Fetch student records for these admin users
       const { data: students, error: studentsError } = await ctx.supabase
@@ -254,6 +288,11 @@ export const studentsRouter = createTRPCRouter({
           `Failed to fetch admin students: ${studentsError.message}`
         );
       }
+
+      console.log(
+        "[TRPC] Found student records for admins:",
+        students?.length || 0
+      );
 
       // Fetch internal roles for these admin users
       const { data: internalRoles, error: rolesError } = await ctx.supabase
