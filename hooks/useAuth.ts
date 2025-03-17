@@ -45,8 +45,27 @@ export function useAuth(): UseAuthReturn {
     // Subscribe to auth changes
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, session) => {
-      setUser(session?.user ?? null);
+    } = supabase.auth.onAuthStateChange(async (_event, session) => {
+      // Don't directly trust session.user - instead verify it by calling getUser()
+      try {
+        // When auth state changes, verify the user by fetching from Supabase Auth server
+        const {
+          data: { user },
+          error,
+        } = await supabase.auth.getUser();
+
+        if (error) {
+          console.error("Error verifying user after auth state change:", error);
+          setError(error);
+          setUser(null);
+        } else {
+          setUser(user);
+        }
+      } catch (error) {
+        console.error("Error in auth state change handler:", error);
+        setError(error as Error);
+        setUser(null);
+      }
     });
 
     // Cleanup subscription on unmount

@@ -21,20 +21,33 @@ export const createTRPCContext = cache(
       // Create a fresh Supabase client instance with cookies
       const serverSupabase = await createClient();
 
-      // Get the session using the client with cookies
+      // Get the authenticated user directly from Supabase Auth server for security
+      const {
+        data: { user },
+        error: userError,
+      } = await serverSupabase.auth.getUser();
+
+      if (userError) {
+        console.error(
+          "Error getting authenticated user in tRPC context:",
+          userError
+        );
+      }
+
+      // Still get the session for other session data if needed
       const {
         data: { session },
-        error,
+        error: sessionError,
       } = await serverSupabase.auth.getSession();
 
-      if (error) {
-        console.error("Error getting session in tRPC context:", error);
+      if (sessionError) {
+        console.error("Error getting session in tRPC context:", sessionError);
       }
 
       return {
         supabase: serverSupabase,
         session,
-        user: session?.user,
+        user: user, // Using the authenticated user from getUser()
       };
     } catch (error) {
       console.error("Error in createTRPCContext:", error);
