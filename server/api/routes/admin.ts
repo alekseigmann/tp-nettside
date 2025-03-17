@@ -232,51 +232,83 @@ export const adminRouter = createTRPCRouter({
         .eq("id", ctx.user.id)
         .single();
 
-      if (roleError || currentUserRole?.role !== "admin") {
+      if (roleError) {
         throw new TRPCError({
           code: "UNAUTHORIZED",
           message: "Only admins can update internal roles",
         });
       }
 
-      // First, ensure the user has admin role
-      const { data: existingRole } = await ctx.supabase
-        .from("user_roles")
-        .select("role")
-        .eq("id", input.studentId)
-        .eq("role", "admin")
-        .single();
-
-      // If user doesn't have admin role, add it
-      if (!existingRole) {
-        const { error: adminError } = await ctx.supabase
-          .from("user_roles")
-          .upsert({ id: input.studentId, role: "admin" });
-
-        if (adminError) {
-          throw new TRPCError({
-            code: "INTERNAL_SERVER_ERROR",
-            message: "Failed to add admin role",
-            cause: adminError,
-          });
-        }
-      }
-
-      // Update internal role
-      const { error } = await ctx.supabase.from("internal_roles").upsert({
-        student_id: input.studentId,
-        role: input.role,
-      });
-
-      if (error) {
+      if (currentUserRole?.role !== "admin") {
+        console.error("[TRPC] User is not an admin:", ctx.user.id);
         throw new TRPCError({
-          code: "INTERNAL_SERVER_ERROR",
-          message: "Failed to update internal role",
-          cause: error,
+          code: "UNAUTHORIZED",
+          message: "Only admins can update internal roles",
         });
       }
 
-      return { success: true };
+      // Update the internal role directly - skipping the admin role check
+      // since this is typically called right after promoting to admin
+      try {
+        console.log(
+          "[TRPC] Directly updating internal role for:",
+          input.studentId
+        );
+
+        // First check if the entry already exists
+        const { data: existingRoleEntry, error: checkError } =
+          await ctx.supabase
+            .from("internal_roles")
+            .select("*")
+            .eq("student_id", input.studentId)
+            .maybeSingle();
+
+        if (checkError) {
+          console.error("[TRPC] Error checking if role exists:", checkError);
+        }
+
+        let result;
+
+        // If entry exists, update it
+        if (existingRoleEntry) {
+          result = await ctx.supabase
+            .from("internal_roles")
+            .update({ role: input.role })
+            .eq("student_id", input.studentId)
+            .select();
+        }
+        // Otherwise insert a new one
+        else {
+          result = await ctx.supabase
+            .from("internal_roles")
+            .insert({
+              student_id: input.studentId,
+              role: input.role,
+            })
+            .select();
+        }
+
+        if (result.error) {
+          console.error(
+            "[TRPC] Failed to update/insert internal role:",
+            result.error
+          );
+          throw new TRPCError({
+            code: "INTERNAL_SERVER_ERROR",
+            message: "Failed to update internal role",
+            cause: result.error,
+          });
+        }
+
+        return { success: true, data: result.data };
+      } catch (error) {
+        console.error("[TRPC] Unexpected error updating internal role:", error);
+        throw new TRPCError({
+          code: "INTERNAL_SERVER_ERROR",
+          message: `Failed to update internal role: ${error instanceof Error ? error.message : "Unknown error"}`,
+          cause: error,
+        });
+      }
     }),
 
   // Remove admin status and internal role

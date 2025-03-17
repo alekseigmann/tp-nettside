@@ -14,6 +14,7 @@ interface RemoveAdminDialogProps {
   onOpenChange: (open: boolean) => void;
   studentToRemove: any | null;
   onRemoveAdmin: () => Promise<void>;
+  isLoading?: boolean;
 }
 
 export function RemoveAdminDialog({
@@ -21,6 +22,7 @@ export function RemoveAdminDialog({
   onOpenChange,
   studentToRemove,
   onRemoveAdmin,
+  isLoading = false,
 }: RemoveAdminDialogProps) {
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
@@ -36,12 +38,13 @@ export function RemoveAdminDialog({
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>Avbryt</AlertDialogCancel>
+          <AlertDialogCancel disabled={isLoading}>Avbryt</AlertDialogCancel>
           <AlertDialogAction
             onClick={onRemoveAdmin}
             className="bg-red-600 hover:bg-red-700"
+            disabled={isLoading}
           >
-            Fjern
+            {isLoading ? "Fjerner..." : "Fjern"}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

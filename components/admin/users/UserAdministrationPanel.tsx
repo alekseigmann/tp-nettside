@@ -4,7 +4,7 @@ import { useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
-import { Shield, UserCog, Users } from "lucide-react";
+import { Shield, Users } from "lucide-react";
 import { StudentsDataTable } from "@/components/admin/users/StudentsDataTable";
 import {
   AdminsDataTable,
@@ -52,23 +52,13 @@ export function UserAdministrationPanel({
   const [internalRoles, setInternalRoles] = useState(initialInternalRoles);
 
   // tRPC mutations
-  const syncRolesMutation =
-    trpc.admin.syncInternalRolesWithAdminRoles.useMutation({
-      onSuccess: () => {
-        toast.success("Roller synkronisert");
-        refetchAdminStudents();
-      },
-      onError: (error) => {
-        toast.error(`Kunne ikke synkronisere roller: ${error.message}`);
-      },
-    });
-
   const updateRoleMutation = trpc.admin.updateInternalRole.useMutation({
     onSuccess: () => {
       toast.success("Posisjon oppdatert");
       refetchAdminStudents();
     },
     onError: (error) => {
+      console.error("Error updating internal role:", error);
       toast.error(`Kunne ikke oppdatere posisjon: ${error.message}`);
     },
   });
@@ -85,19 +75,8 @@ export function UserAdministrationPanel({
     });
 
   const promoteToAdminMutation = trpc.admin.promoteToAdmin.useMutation({
-    onSuccess: () => {
-      // After promoting to admin, set internal role if selected
-      if (selectedPosition && selectedStudent) {
-        updateRoleMutation.mutate({
-          studentId: selectedStudent,
-          role: selectedPosition as InternalRole,
-        });
-      } else {
-        toast.success("Admin-rettigheter lagt til");
-        refetchAdminStudents();
-      }
-    },
     onError: (error) => {
+      console.error("Failed to promote to admin:", error);
       toast.error(`Kunne ikke legge til admin-rettigheter: ${error.message}`);
     },
   });
@@ -137,17 +116,82 @@ export function UserAdministrationPanel({
       return;
     }
 
-    // First promote to admin
-    await promoteToAdminMutation.mutateAsync({ userId: selectedStudent });
+    try {
+      // Show loading toast
+      const loadingToastId = toast.loading("Legger til administrator...");
 
-    // The rest is handled in the onSuccess callback of promoteToAdminMutation
+      // First promote to admin
+      await promoteToAdminMutation.mutateAsync({ userId: selectedStudent });
 
-    // After successful operation, clean up UI
-    setSelectedStudent(null);
-    setSelectedPosition(null);
-    setIsAddDialogOpen(false);
-    setActiveTab("admins");
-  }, [selectedStudent, selectedPosition, promoteToAdminMutation]);
+      // If a position is selected, set it after promoting to admin
+      if (selectedPosition) {
+        try {
+          // Wait a bit longer for the admin role to be set in the database
+          await new Promise((resolve) => setTimeout(resolve, 1000));
+
+          // Update the internal role
+          await updateRoleMutation.mutateAsync({
+            studentId: selectedStudent,
+            role: selectedPosition as InternalRole,
+          });
+
+          // Success message with position
+          toast.success(
+            `Administrator lagt til med posisjon: ${selectedPosition}`,
+            {
+              id: loadingToastId,
+            }
+          );
+        } catch (error) {
+          console.error("Error setting position:", error);
+          // Still mark the admin promotion as successful
+          toast.success(
+            "Administrator lagt til, men kunne ikke sette posisjon",
+            {
+              id: loadingToastId,
+            }
+          );
+
+          // Log additional error details for debugging
+          if (error instanceof Error) {
+            console.error("Position error details:", {
+              message: error.message,
+              name: error.name,
+              stack: error.stack,
+            });
+          }
+        }
+      } else {
+        // Success message without position
+        toast.success("Administrator lagt til", {
+          id: loadingToastId,
+        });
+      }
+
+      // Refetch admin students list
+      refetchAdminStudents();
+
+      // Clean up UI state
+      setSelectedStudent(null);
+      setSelectedPosition(null);
+      setIsAddDialogOpen(false);
+      setActiveTab("admins");
+    } catch (error) {
+      console.error("Error in handleAddAdmin:", error);
+      toast.error(
+        `Kunne ikke legge til administrator: ${error instanceof Error ? error.message : "Ukjent feil"}`
+      );
+
+      // Keep dialog open on error
+      setIsAddDialogOpen(true);
+    }
+  }, [
+    selectedStudent,
+    selectedPosition,
+    promoteToAdminMutation,
+    updateRoleMutation,
+    refetchAdminStudents,
+  ]);
 
   const handleRemoveAdmin = useCallback(async () => {
     if (!studentToRemove) return;
@@ -190,11 +234,6 @@ export function UserAdministrationPanel({
     [updateRoleMutation]
   );
 
-  // Handle syncing roles
-  const handleSyncRoles = useCallback(async () => {
-    await syncRolesMutation.mutateAsync();
-  }, [syncRolesMutation]);
-
   // Reset filters
   const resetFilters = useCallback(() => {
     setSearchTerm("");
@@ -207,7 +246,16 @@ export function UserAdministrationPanel({
     const displayedStudents =
       activeTab === "studenter" ? allStudents : adminStudents;
 
-    return displayedStudents.filter((student) => {
+    // Check if displayedStudents is undefined or not an array
+    if (!Array.isArray(displayedStudents)) {
+      console.error(
+        "[DEBUG] displayedStudents is not an array:",
+        displayedStudents
+      );
+      return [];
+    }
+
+    const filteredStudents = displayedStudents.filter((student) => {
       // Filter by search term
       const matchesSearch = searchTerm
         ? student.firstname?.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -229,6 +277,8 @@ export function UserAdministrationPanel({
 
       return matchesSearch && matchesYear && matchesStudyProgram;
     });
+
+    return filteredStudents;
   }, [
     activeTab,
     allStudents,
@@ -296,16 +346,30 @@ export function UserAdministrationPanel({
           value="studenter"
           className="mt-0 border-none p-0 outline-none"
         >
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="text-lg font-semibold">Studenter</h3>
+            <div className="flex gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setIsAddDialogOpen(true)}
+              >
+                <Shield className="h-4 w-4 mr-2" />
+                Legg til administrator
+              </Button>
+            </div>
+          </div>
+
           <StudentsDataTable
-            data={getDisplayedStudents()}
+            students={getDisplayedStudents()}
             filterConfig={enhancedFilterConfig}
             searchTerm={searchTerm}
             setSearchTerm={setSearchTerm}
             studyPrograms={studyPrograms || []}
-            onAddAdmin={(studentId) => {
-              setSelectedStudent(studentId);
-              setIsAddDialogOpen(true);
+            onRowClick={(student) => {
+              router.push(`/admin/users/${student.id}`);
             }}
+            resetFilters={resetFilters}
           />
         </TabsContent>
 
@@ -315,29 +379,25 @@ export function UserAdministrationPanel({
         >
           <div className="flex items-center justify-between mb-4">
             <h3 className="text-lg font-semibold">Administratorer</h3>
-            <div className="flex gap-2">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={handleSyncRoles}
-                disabled={syncRolesMutation.isPending}
-              >
-                <UserCog className="h-4 w-4 mr-2" />
-                Synkroniser roller
-              </Button>
-            </div>
           </div>
 
           <AdminsDataTable
-            data={getDisplayedStudents()}
+            students={getDisplayedStudents()}
             internalRoles={internalRoles}
             onUpdatePosition={handleUpdatePosition}
             onRemoveAdmin={(admin) => {
               setStudentToRemove(admin);
               setIsRemoveDialogOpen(true);
             }}
+            setRemoveDialogOpen={setIsRemoveDialogOpen}
             searchTerm={searchTerm}
             setSearchTerm={setSearchTerm}
+            filterConfig={enhancedFilterConfig}
+            resetFilters={resetFilters}
+            studyPrograms={studyPrograms || []}
+            onRowClick={(student) => {
+              router.push(`/admin/users/${student.id}`);
+            }}
           />
         </TabsContent>
       </Tabs>
@@ -347,9 +407,9 @@ export function UserAdministrationPanel({
         open={isAddDialogOpen}
         onOpenChange={setIsAddDialogOpen}
         students={nonAdminStudents}
+        adminStudents={adminStudents}
         selectedStudent={selectedStudent}
         setSelectedStudent={setSelectedStudent}
-        positions={INTERNAL_ROLES}
         selectedPosition={selectedPosition}
         setSelectedPosition={setSelectedPosition}
         onAddAdmin={handleAddAdmin}
@@ -360,7 +420,7 @@ export function UserAdministrationPanel({
       <RemoveAdminDialog
         open={isRemoveDialogOpen}
         onOpenChange={setIsRemoveDialogOpen}
-        student={studentToRemove}
+        studentToRemove={studentToRemove}
         onRemoveAdmin={handleRemoveAdmin}
         isLoading={removeAdminMutation.isPending}
       />

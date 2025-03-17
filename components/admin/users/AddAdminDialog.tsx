@@ -19,34 +19,58 @@ import {
 } from "@/components/ui/select";
 import { Search, X } from "lucide-react";
 import { INTERNAL_ROLES } from "./AdminsDataTable";
+import React from "react";
 
 interface AddAdminDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   students: any[];
-  adminStudents: any[];
+  adminStudents?: any[];
   selectedStudent: string | null;
   setSelectedStudent: (studentId: string | null) => void;
   selectedPosition: string | null;
   setSelectedPosition: (position: string | null) => void;
   onAddAdmin: () => Promise<void>;
+  isLoading?: boolean;
 }
 
 export function AddAdminDialog({
   open,
   onOpenChange,
   students,
-  adminStudents,
+  adminStudents = [],
   selectedStudent,
   setSelectedStudent,
   selectedPosition,
   setSelectedPosition,
   onAddAdmin,
+  isLoading = false,
 }: AddAdminDialogProps) {
   const [studentSearchInput, setStudentSearchInput] = useState("");
   const [filteredStudentsForAdmin, setFilteredStudentsForAdmin] = useState<
     any[]
   >([]);
+
+  // Reference to the search input
+  const searchInputRef = React.useRef<HTMLInputElement>(null);
+
+  // Focus the search input when the dialog opens
+  useEffect(() => {
+    if (open && searchInputRef.current) {
+      // Short timeout to ensure DOM is ready
+      setTimeout(() => {
+        searchInputRef.current?.focus();
+      }, 100);
+    }
+  }, [open]);
+
+  // Reset search and selection when dialog closes
+  useEffect(() => {
+    if (!open) {
+      setStudentSearchInput("");
+      setSelectedStudent(null);
+    }
+  }, [open, setSelectedStudent]);
 
   // Filter students based on search input
   useEffect(() => {
@@ -101,6 +125,7 @@ export function AddAdminDialog({
                   onChange={(e) => setStudentSearchInput(e.target.value)}
                   placeholder="Søk etter student"
                   className="border-0 bg-transparent focus-visible:ring-0 focus-visible:ring-offset-0"
+                  ref={searchInputRef}
                 />
               </div>
               {studentSearchInput.length !== 0 && !selectedStudent && (
@@ -167,10 +192,16 @@ export function AddAdminDialog({
           </div>
         </div>
         <DialogFooter>
-          <Button variant="outline" onClick={() => onOpenChange(false)}>
+          <Button
+            variant="outline"
+            onClick={() => onOpenChange(false)}
+            disabled={isLoading}
+          >
             Avbryt
           </Button>
-          <Button onClick={onAddAdmin}>Legg til</Button>
+          <Button onClick={onAddAdmin} disabled={isLoading || !selectedStudent}>
+            {isLoading ? "Legger til..." : "Legg til"}
+          </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
