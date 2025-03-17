@@ -43,15 +43,10 @@ export default function UserDetailPage() {
   });
 
   // tRPC queries and mutations - we trust middleware handles auth
-  const { data: userDetails, isLoading: isLoadingUser } =
-    trpc.students.getProfile.useQuery({ userId });
-  const { data: events, isLoading: isLoadingEvents } =
-    trpc.penalties.getEvents.useQuery();
-  const {
-    data: penalties,
-    isLoading: isLoadingPenalties,
-    refetch: refetchPenalties,
-  } = trpc.penalties.getUserPenalties.useQuery(userId);
+  const { data: userDetails } = trpc.students.getProfile.useQuery({ userId });
+  const { data: events } = trpc.penalties.getEvents.useQuery();
+  const { data: penalties, refetch: refetchPenalties } =
+    trpc.penalties.getUserPenalties.useQuery(userId);
 
   const addPenaltyMutation = trpc.penalties.addPenalty.useMutation({
     onSuccess: () => {
@@ -130,15 +125,9 @@ export default function UserDetailPage() {
     });
   };
 
-  // Show loading state if any data is still loading
-  if (isLoadingUser || isLoadingEvents || isLoadingPenalties) {
-    return (
-      <div className="container mx-auto py-10 mt-20">
-        <div className="flex items-center justify-center h-[50vh]">
-          <p className="text-muted-foreground">Laster...</p>
-        </div>
-      </div>
-    );
+  // Show loading UI if userDetails is still undefined
+  if (!userDetails) {
+    return null; // This will let the loading.tsx handle the loading state
   }
 
   return (
@@ -209,19 +198,25 @@ interface UserHeaderProps {
 }
 
 function UserHeader({ userDetails, onAddPenalty }: UserHeaderProps) {
+  // Safely access properties with null checks
+  const fullName = userDetails
+    ? `${userDetails.firstname || ""} ${userDetails.surname || ""}`.trim()
+    : "Ukjent bruker";
+
+  const email = userDetails?.email || "Ingen e-post registrert";
+  const year = userDetails?.year || "Ukjent";
+
   return (
     <div className="flex flex-col md:flex-row gap-6 mb-8">
       <div className="flex-1">
-        <h1 className="text-3xl font-bold mb-2">
-          {`${userDetails.firstname || ""} ${userDetails.surname || ""}`.trim()}
-        </h1>
-        <p className="text-muted-foreground mb-4">{userDetails.email}</p>
+        <h1 className="text-3xl font-bold mb-2">{fullName}</h1>
+        <p className="text-muted-foreground mb-4">{email}</p>
 
         <div className="flex flex-wrap gap-4 mb-4">
           <div className="flex items-center gap-2">
             <Badge className="px-2 py-1">
               <User className="h-3 w-3 mr-1" />
-              Årstrinn {userDetails.year || "Ukjent"}
+              Årstrinn {year}
             </Badge>
           </div>
         </div>
