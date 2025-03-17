@@ -34,6 +34,10 @@ const Navbar = ({ student, user, isAdmin }: NavbarProps) => {
       href: "/karriere",
     },
     {
+      title: "Bedrifter",
+      href: "/bedrifter",
+    },
+    {
       title: "Om oss",
       description: "Lær mer om Teknologiporten og hva vi gjør.",
       items: [
@@ -81,7 +85,7 @@ const Navbar = ({ student, user, isAdmin }: NavbarProps) => {
     },
     {
       title: "Bedrifter",
-      href: "/admin/companies/new",
+      href: "/bedrifter/ny",
       description: "Opprett nye bedrifter",
     },
     {

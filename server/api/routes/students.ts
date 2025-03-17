@@ -220,4 +220,81 @@ export const studentsRouter = createTRPCRouter({
         };
       }
     }),
+
+  // Get students with admin role
+  getAdminStudents: baseProcedure.query(async ({ ctx }) => {
+    try {
+      // First get all users with admin role
+      const { data: adminUsers, error: adminError } = await ctx.supabase
+        .from("user_roles")
+        .select("id")
+        .eq("role", "admin");
+
+      if (adminError) {
+        console.error("[TRPC] Error fetching admin users:", adminError);
+        throw new Error(`Failed to fetch admin users: ${adminError.message}`);
+      }
+
+      if (!adminUsers || adminUsers.length === 0) {
+        return [];
+      }
+
+      // Get the admin user IDs
+      const adminIds = adminUsers.map((user) => user.id);
+
+      // Fetch student records for these admin users
+      const { data: students, error: studentsError } = await ctx.supabase
+        .from("Student")
+        .select("*")
+        .in("id", adminIds);
+
+      if (studentsError) {
+        console.error("[TRPC] Error fetching admin students:", studentsError);
+        throw new Error(
+          `Failed to fetch admin students: ${studentsError.message}`
+        );
+      }
+
+      return students || [];
+    } catch (error) {
+      console.error("[TRPC] Unexpected error in getAdminStudents:", error);
+      throw new Error("Failed to fetch admin students");
+    }
+  }),
+
+  // Get TPMember data for a student (for backward compatibility)
+  getTPMember: baseProcedure.input(z.string()).query(async ({ ctx, input }) => {
+    try {
+      // First try to get the student data
+      const { data: student, error: studentError } = await ctx.supabase
+        .from("Student")
+        .select("*")
+        .eq("id", input)
+        .single();
+
+      if (studentError) {
+        console.error(
+          "[TRPC] Error fetching student for TPMember:",
+          studentError
+        );
+        return { data: null, error: studentError.message };
+      }
+
+      // Format the student data to match TPMember structure
+      const tpMemberData = {
+        id: student.id,
+        name: `${student.firstname || ""} ${student.surname || ""}`.trim(),
+        position: "Admin", // Default position for admin students
+        created_at: student.created_at,
+        phone: null,
+        picture_url: student.profile_image_url,
+        tp_mail: student.email,
+      };
+
+      return { data: tpMemberData, error: null };
+    } catch (error) {
+      console.error("[TRPC] Unexpected error in getTPMember:", error);
+      return { data: null, error: "Failed to fetch TPMember data" };
+    }
+  }),
 });
