@@ -12,3 +12,34 @@ type CompanyContactPerson =
   DB["public"]["Tables"]["CompanyContactPerson"]["Row"];
 type Comment = DB["public"]["Tables"]["Comment"]["Row"];
 type SupportCase = DB["public"]["Tables"]["SupportCase"]["Row"];
+
+export interface Event {
+  id: string;
+  title: string;
+  description?: string;
+  start_time?: string;
+  end_time?: string;
+  image_url?: string;
+  location?: string;
+  registration_link?: string;
+  [key: string]: any;
+}
+
+export interface Company {
+  org_number: string;
+  name: string;
+  logo_url?: string;
+  website?: string;
+  [key: string]: any;
+}
+
+export interface JobListing {
+  id: string;
+  title: string;
+  description?: string;
+  company: string; // org_number of the company
+  application_url?: string;
+  deadline?: string;
+  location?: string;
+  [key: string]: any;
+}

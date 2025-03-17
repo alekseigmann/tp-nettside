@@ -1,9 +1,9 @@
 import { createClient } from "@/utils/supabase/server";
-import { cookies } from "next/headers";
 import StudentCreationHandler from "@/components/StudentCreationHandler";
 import EmailConfirmationToast from "@/components/EmailConfirmationToast";
 import { trpc } from "@/server/api/trpc/server";
 import type { Event, Company, JobListing } from "@/app/global";
+import { getUserData, checkEmailConfirmation } from "@/utils/auth-helpers";
 
 // Import modular components
 import { HeroSection } from "@/components/home/HeroSection";
@@ -12,36 +12,11 @@ import { PartnersSection } from "@/components/home/PartnersSection";
 import { JobListingsSection } from "@/components/home/JobListingsSection";
 
 export default async function Home() {
-  const supabase = await createClient();
-  const cookieStore = cookies();
+  // Get user and student data from the cached helper function
+  const { user, isAuthenticated, student } = await getUserData();
 
-  // Get user data but don't redirect if not authenticated
-  const { data, error } = await supabase.auth.getUser();
-  // User data will be used to personalize content if available
-  const isAuthenticated = !error && data?.user;
-
-  // Check if this is a newly confirmed email
-  const isNewlyConfirmed = cookieStore.get("newly_confirmed")?.value === "true";
-  if (isNewlyConfirmed) {
-    // Clear the cookie
-    cookies().set("newly_confirmed", "", { maxAge: 0 });
-  }
-
-  // Only fetch student data if user is authenticated
-  let student = null;
-  if (isAuthenticated) {
-    const { data: studentData, error: studenterror } = await supabase
-      .from("Student")
-      .select("*")
-      .eq("id", data.user.id)
-      .single();
-
-    if (!studenterror) {
-      student = studentData;
-    } else {
-      console.error("Error fetching student data:", studenterror.message);
-    }
-  }
+  // Check if email is newly confirmed
+  const isNewlyConfirmed = checkEmailConfirmation();
 
   // Use tRPC to fetch data
   const jobads = (await trpc.jobs.getAll()) as JobListing[] | undefined;
@@ -56,8 +31,24 @@ export default async function Home() {
       companyIds.includes(company.org_number)
     ) || [];
 
-  // Fetch events using tRPC
+  // Get events using tRPC
   const events = (await trpc.events.getAll()) as Event[] | undefined;
+
+  // Get upcoming events
+  const upcomingEvents = events
+    ?.filter((event) => {
+      if (!event.start_time) return false;
+      const eventDate = new Date(event.start_time);
+      const now = new Date();
+      return eventDate > now;
+    })
+    .sort((a, b) => {
+      if (!a.start_time || !b.start_time) return 0;
+      return (
+        new Date(a.start_time).getTime() - new Date(b.start_time).getTime()
+      );
+    })
+    .slice(0, 3);
 
   // Images for scattered hero
   const heroImages = [
@@ -102,27 +93,34 @@ export default async function Home() {
   ];
 
   return (
-    <>
-      {/* Add StudentCreationHandler for authenticated users */}
-      {isAuthenticated && <StudentCreationHandler />}
-
-      {/* Show toast notification if email was just confirmed */}
-      {isNewlyConfirmed && <EmailConfirmationToast />}
-
-      {/* Hero Section */}
+    <div className="flex flex-col space-y-10 pb-20 pt-20">
       <HeroSection heroImages={heroImages} />
 
-      {/* Events Section */}
-      <EventsSection events={events} />
+      {/* Show toast for email confirmation if applicable */}
+      {isNewlyConfirmed && <EmailConfirmationToast />}
 
-      {/* Partners Section */}
+      {/* Show student creation handler if needed */}
+      {isAuthenticated && !student && (
+        <div className="container mx-auto px-4 py-8">
+          <StudentCreationHandler />
+        </div>
+      )}
+
+      {/* Featured events */}
+      {upcomingEvents && upcomingEvents.length > 0 && (
+        <EventsSection events={upcomingEvents} />
+      )}
+
+      {/* Featured partners */}
       <PartnersSection partners={partners} />
 
-      {/* Job Listings and Weekly Featured Company Section */}
-      <JobListingsSection
-        jobads={jobads}
-        filteredCompanies={filteredCompanies}
-      />
-    </>
+      {/* Featured job listings */}
+      {jobads && jobads.length > 0 && (
+        <JobListingsSection
+          jobads={jobads}
+          filteredCompanies={filteredCompanies}
+        />
+      )}
+    </div>
   );
 }

@@ -9,6 +9,8 @@ import Navbar from "../components/Navbar";
 import { Toaster } from "@/components/ui/sonner";
 import { createCaller } from "@/server/api/root";
 import { createTRPCContext } from "@/server/api/trpc/init";
+import { trpc } from "@/server/api/trpc/server";
+import { getUserData } from "@/utils/auth-helpers";
 
 const geistSans = localFont({
   src: "../components/fonts/GeistVF.woff",
@@ -26,57 +28,51 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const supabase = await createClient();
-  const trpc = createCaller(
-    await createTRPCContext({ headers: new Headers() })
-  );
+  // Use the cached helper function to get user data and student info
+  const { user, student, isAuthenticated } = await getUserData();
 
-  const { data, error } = await supabase.auth.getUser();
+  // Get the trpc context
+  const trpcContext = await createTRPCContext({ headers: new Headers() });
+  const trpcCaller = createCaller(trpcContext);
 
   // Debug authentication status
   console.log(
     "Auth status:",
-    data?.user ? "Signed in as " + data.user.email : "Not signed in"
+    user ? "Signed in as " + user.email : "Not signed in"
   );
-
-  // Only query the student data if a user is authenticated
-  let student = null;
-  if (data?.user?.id) {
-    try {
-      const { data: studentData, error: studentError } = await supabase
-        .from("Student")
-        .select("*")
-        .eq("id", data.user.id)
-        .single();
-
-      if (!studentError) {
-        student = studentData;
-      }
-    } catch (err) {
-      console.error("Error fetching student data:", err);
-    }
-  }
 
   // Check if the user is an admin using tRPC
   let isAdmin = false;
-  if (data?.user?.id) {
+  if (user?.id) {
     try {
-      isAdmin = await trpc.admin.isAdmin();
+      isAdmin = await trpcCaller.admin.isAdmin();
     } catch (err) {
       console.error("Error checking admin status:", err);
     }
   }
 
   return (
-    <html lang="en">
-      <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased min-h-screen flex flex-col`}
-      >
+    <html lang="en" className={`${geistSans.variable} ${geistMono.variable}`}>
+      <head>
+        <meta
+          name="title"
+          content="Teknologiportalen | IT-studentene i Trondheim"
+        />
+        <meta
+          name="description"
+          content="TP arrangerer bedriftspresentasjoner, kurs, sosiale events og annet for IT-studentene i Trondheim."
+        />
+        <meta
+          name="keywords"
+          content="NTNU, Bedriftspresentasjon, IT, studie, Trondheim, student, arrangement, bedrift"
+        />
+      </head>
+      <body>
         <TRPCProvider>
-          <Navbar student={student} user={data?.user} isAdmin={isAdmin} />
-          <main className="flex-grow pt-24">{children}</main>
+          <Navbar student={student} isAdmin={isAdmin} />
+          <main className="min-h-screen pt-24">{children}</main>
           <Footer />
-          <Toaster />
+          <Toaster richColors position="top-right" />
         </TRPCProvider>
       </body>
     </html>
