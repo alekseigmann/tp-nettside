@@ -40,6 +40,7 @@ import {
   Users,
   Trash2,
   MoreVertical,
+  X,
 } from "lucide-react";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import {
@@ -116,6 +117,10 @@ export default function AdminUsersPage() {
   const [studentToRemove, setStudentToRemove] = useState<any | null>(null);
   const [isRemoveDialogOpen, setIsRemoveDialogOpen] = useState(false);
   const [studyPrograms, setStudyPrograms] = useState<any[]>([]);
+  const [studentSearchInput, setStudentSearchInput] = useState("");
+  const [filteredStudentsForAdmin, setFilteredStudentsForAdmin] = useState<
+    any[]
+  >([]);
 
   const router = useRouter();
   const supabase = createClient();
@@ -209,6 +214,38 @@ export default function AdminUsersPage() {
     allStudentsQuery.isLoading,
     adminStudentsQuery.isLoading,
   ]);
+
+  // Add this function to fetch students for the admin dialog
+  const fetchStudentsForAdmin = async (query: string) => {
+    if (!query) {
+      setFilteredStudentsForAdmin([]);
+      return;
+    }
+
+    // Filter from the existing students array
+    const filtered = students
+      .filter(
+        (student) =>
+          // Only show non-admin students
+          !adminStudents.some((admin) => admin.id === student.id) &&
+          // Search in firstname, surname, and email
+          (student.firstname?.toLowerCase().includes(query.toLowerCase()) ||
+            student.surname?.toLowerCase().includes(query.toLowerCase()) ||
+            student.email?.toLowerCase().includes(query.toLowerCase()))
+      )
+      .slice(0, 5); // Limit to 5 results
+
+    setFilteredStudentsForAdmin(filtered);
+  };
+
+  // Add this useEffect to handle search input changes
+  useEffect(() => {
+    const timeout = setTimeout(() => {
+      fetchStudentsForAdmin(studentSearchInput);
+    }, 300); // 300ms debounce
+
+    return () => clearTimeout(timeout);
+  }, [studentSearchInput, students, adminStudents]);
 
   const handleAddAdmin = async () => {
     if (!selectedStudent) {
@@ -533,26 +570,60 @@ export default function AdminUsersPage() {
           <div className="space-y-4 py-4">
             <div className="space-y-2">
               <Label htmlFor="student">Student</Label>
-              <Select
-                value={selectedStudent || ""}
-                onValueChange={setSelectedStudent}
-              >
-                <SelectTrigger id="student">
-                  <SelectValue placeholder="Velg student" />
-                </SelectTrigger>
-                <SelectContent>
-                  {students
-                    .filter(
-                      (student) =>
-                        !adminStudents.some((admin) => admin.id === student.id)
-                    )
-                    .map((student) => (
-                      <SelectItem key={student.id} value={student.id}>
-                        {student.firstname} {student.surname} ({student.email})
-                      </SelectItem>
+              <div className="w-full relative">
+                <div className="flex items-center w-full bg-gray-50 rounded-md border border-gray-200 px-3 py-2">
+                  <Search className="text-gray-400 mr-2 h-5 w-5" />
+                  <Input
+                    value={studentSearchInput}
+                    onChange={(e) => setStudentSearchInput(e.target.value)}
+                    placeholder="Søk etter student"
+                    className="border-0 bg-transparent focus-visible:ring-0 focus-visible:ring-offset-0"
+                  />
+                </div>
+                {studentSearchInput.length !== 0 && !selectedStudent && (
+                  <div className="absolute w-full bg-white border border-gray-300 rounded shadow-md max-h-60 overflow-y-auto z-10">
+                    {filteredStudentsForAdmin.map((student) => (
+                      <div
+                        key={student.id}
+                        className="px-3 py-2 hover:bg-gray-100 cursor-pointer"
+                        onClick={() => {
+                          setSelectedStudent(student.id);
+                          const fullName = [student.firstname, student.surname]
+                            .filter(Boolean)
+                            .join(" ");
+                          setStudentSearchInput(
+                            `${fullName}, ${student.email}`
+                          );
+                        }}
+                      >
+                        {[student.firstname, student.surname]
+                          .filter(Boolean)
+                          .join(" ")}
+                        , {student.email}
+                      </div>
                     ))}
-                </SelectContent>
-              </Select>
+                    {filteredStudentsForAdmin.length === 0 && (
+                      <div className="px-3 py-2 text-gray-500">
+                        Ingen studenter funnet
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+              {selectedStudent && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="mt-2"
+                  onClick={() => {
+                    setSelectedStudent(null);
+                    setStudentSearchInput("");
+                  }}
+                >
+                  <X className="h-4 w-4 mr-2" />
+                  Fjern valgt student
+                </Button>
+              )}
             </div>
 
             <div className="space-y-2">
