@@ -39,7 +39,10 @@ export default async function JobadDetails({
             Vi kunne ikke finne stillingsannonsen du leter etter.
           </p>
           <Link href="/karriere">
-            <Button>Se alle stillinger</Button>
+            <Button className="flex items-center gap-2 text-white">
+              <ArrowLeft size={16} />
+              Se alle stillinger
+            </Button>
           </Link>
         </div>
       );
@@ -61,7 +64,10 @@ export default async function JobadDetails({
             stillingsannonsen.
           </p>
           <Link href="/karriere">
-            <Button>Se alle stillinger</Button>
+            <Button className="flex items-center gap-2 text-white">
+              <ArrowLeft size={16} />
+              Se alle stillinger
+            </Button>
           </Link>
         </div>
       );
@@ -73,7 +79,7 @@ export default async function JobadDetails({
           <Link href="/karriere">
             <Button
               variant="ghost"
-              className="flex items-center gap-2 pl-0 hover:pl-2 transition-all"
+              className="flex items-center gap-2 pl-0 hover:pl-2 transition-all text-gray-600 hover:text-tpBlue"
             >
               <ArrowLeft size={18} />
               Tilbake til stillinger
@@ -244,7 +250,10 @@ export default async function JobadDetails({
           igjen senere.
         </p>
         <Link href="/karriere">
-          <Button>Se alle stillinger</Button>
+          <Button className="flex items-center gap-2 text-white">
+            <ArrowLeft size={16} />
+            Se alle stillinger
+          </Button>
         </Link>
       </div>
     );
