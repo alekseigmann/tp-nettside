@@ -221,3 +221,50 @@ export const CompanyContactPersonSchema = z.object({
 export type CompanyContactPersonValues = z.infer<
   typeof CompanyContactPersonSchema
 >;
+
+/**
+ * Validation schema for penalty forms
+ */
+export const PenaltySchema = z.object({
+  user: z.string().uuid(),
+  source_event: z.number(),
+  reason: z.string().nullable(),
+  weight: z.number().int().positive().default(1).nullable(),
+  Event: z
+    .object({
+      id: z.number().optional(),
+      title: z.string().nullable().optional(),
+      start_time: z.string().nullable().optional(),
+    })
+    .optional(),
+});
+
+export type Penalty = z.infer<typeof PenaltySchema>;
+
+export const PenaltyFormSchema = z.object({
+  source_event: z.string().min(1, "Arrangement er påkrevd"),
+  reason: z.string().min(1, "Årsak er påkrevd"),
+  weight: z.string().min(1, "Vekt er påkrevd"),
+});
+
+export type PenaltyFormValues = z.infer<typeof PenaltyFormSchema>;
+
+export const PenaltyUpdateSchema = z.object({
+  user: z.string().uuid(),
+  source_event: z.number(),
+  reason: z.string().nullable().optional(),
+  weight: z.number().int().positive().optional(),
+});
+
+export type PenaltyUpdateValues = z.infer<typeof PenaltyUpdateSchema>;
+
+/**
+ * Event schema for penalties
+ */
+export const EventSchema = z.object({
+  id: z.number().optional(),
+  title: z.string().nullable().optional(),
+  start_time: z.string().nullable().optional(),
+});
+
+export type Event = z.infer<typeof EventSchema>;

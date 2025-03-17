@@ -7,15 +7,15 @@ import { trpc } from "@/server/api/trpc/client";
 
 // UI Components
 import { Button } from "@/components/ui/button";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Badge, Plus, User } from "lucide-react";
 
 // Components
-import UserHeader from "./components/UserHeader";
-import PenaltyList from "./components/PenaltyList";
-import PenaltyRules from "./components/PenaltyRules";
-import AddPenaltyDialog from "./components/AddPenaltyDialog";
-import EditPenaltyDialog from "./components/EditPenaltyDialog";
-import DeletePenaltyDialog from "./components/DeletePenaltyDialog";
+import PenaltyList from "@/components/penalties/PenaltyList";
+import PenaltyRules from "@/components/penalties/PenaltyRules";
+import AddPenaltyDialog from "@/components/penalties/AddPenaltyDialog";
+import EditPenaltyDialog from "@/components/penalties/EditPenaltyDialog";
+import DeletePenaltyDialog from "@/components/penalties/DeletePenaltyDialog";
+import { Event, Penalty } from "@/schemas";
 
 export interface StudentUser {
   id: string;
@@ -24,20 +24,6 @@ export interface StudentUser {
   email: string | null;
   year: number | null;
   profile_image_url?: string | null;
-}
-
-export interface Event {
-  id: number;
-  title: string | null;
-  start_time: string | null;
-}
-
-export interface Penalty {
-  user: string;
-  source_event: number;
-  reason: string | null;
-  weight: number | null;
-  Event?: Event;
 }
 
 export default function UserDetailPage() {
@@ -192,7 +178,7 @@ export default function UserDetailPage() {
       <AddPenaltyDialog
         isOpen={isAddPenaltyDialogOpen}
         onOpenChange={setIsAddPenaltyDialogOpen}
-        events={events || []}
+        events={(events || []) as Event[]}
         newPenalty={newPenalty}
         setNewPenalty={setNewPenalty}
         onAdd={handleAddPenalty}
@@ -213,6 +199,39 @@ export default function UserDetailPage() {
         onOpenChange={setIsDeletePenaltyDialogOpen}
         onDelete={handleDeletePenalty}
       />
+    </div>
+  );
+}
+
+interface UserHeaderProps {
+  userDetails: StudentUser;
+  onAddPenalty: () => void;
+}
+
+function UserHeader({ userDetails, onAddPenalty }: UserHeaderProps) {
+  return (
+    <div className="flex flex-col md:flex-row gap-6 mb-8">
+      <div className="flex-1">
+        <h1 className="text-3xl font-bold mb-2">
+          {`${userDetails.firstname || ""} ${userDetails.surname || ""}`.trim()}
+        </h1>
+        <p className="text-muted-foreground mb-4">{userDetails.email}</p>
+
+        <div className="flex flex-wrap gap-4 mb-4">
+          <div className="flex items-center gap-2">
+            <Badge className="px-2 py-1">
+              <User className="h-3 w-3 mr-1" />
+              Årstrinn {userDetails.year || "Ukjent"}
+            </Badge>
+          </div>
+        </div>
+      </div>
+
+      <div className="flex flex-col gap-2">
+        <Button onClick={onAddPenalty} className="bg-tpBlue hover:bg-tpBlue/90">
+          <Plus className="mr-2 h-4 w-4" /> Legg til prikk
+        </Button>
+      </div>
     </div>
   );
 }
