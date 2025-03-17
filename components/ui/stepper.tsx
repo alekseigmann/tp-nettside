@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { cn } from "@/lib/utils";
-import { Check } from "lucide-react";
+import { Check, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 interface StepperProps {
@@ -162,6 +162,7 @@ export function StepperNavigation({
   isNextDisabled,
   isPreviousDisabled,
   className,
+  isLoading,
 }: {
   activeStep: number;
   steps: any[];
@@ -170,6 +171,7 @@ export function StepperNavigation({
   isNextDisabled?: boolean;
   isPreviousDisabled?: boolean;
   className?: string;
+  isLoading?: boolean;
 }) {
   return (
     <div
@@ -189,10 +191,17 @@ export function StepperNavigation({
       <Button
         variant="outline"
         onClick={onNext}
-        disabled={isNextDisabled}
+        disabled={isNextDisabled || isLoading}
         className="bg-tpBlue border-tpBlue hover:bg-white text-white hover:text-tpBlue"
       >
-        {activeStep === steps.length - 1 ? "Fullfør" : "Neste"}
+        {isLoading ? (
+          <span className="flex items-center">
+            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+            {activeStep === steps.length - 1 ? "Fullfører..." : "Behandler..."}
+          </span>
+        ) : (
+          <span>{activeStep === steps.length - 1 ? "Fullfør" : "Neste"}</span>
+        )}
       </Button>
     </div>
   );

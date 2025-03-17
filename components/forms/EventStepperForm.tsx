@@ -249,6 +249,9 @@ export function EventStepperForm({
               (activeStep === 3 && createdPools.length === 0)
             }
             isPreviousDisabled={activeStep === 3 && createdEventId !== null}
+            isLoading={
+              isSubmitting || (activeStep < 3 && methods.formState.isSubmitting)
+            }
           />
         </Card>
       </div>
