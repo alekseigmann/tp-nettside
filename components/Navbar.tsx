@@ -2,10 +2,10 @@
 
 import Link from "next/link";
 import { Button } from "./ui/button";
-import { Menu, MoveRight, X } from "lucide-react";
+import { Menu, MoveRight, X, Shield } from "lucide-react";
 import { useState } from "react";
 import type { Student } from "../app/global";
-import UserMenuUpdated from "./UserMenuUpdated";
+import UserMenu from "./UserMenu";
 import {
   NavigationMenu,
   NavigationMenuContent,
@@ -69,6 +69,30 @@ const Navbar = ({ student, user, isAdmin }: NavbarProps) => {
     {
       title: "Kalender",
       href: "/kalender",
+    },
+  ];
+
+  // Admin navigation items
+  const adminItems = [
+    {
+      title: "Admin Dashboard",
+      href: "/admin",
+      description: "Administrer brukere og roller",
+    },
+    {
+      title: "Bedrifter",
+      href: "/admin/companies/new",
+      description: "Opprett nye bedrifter",
+    },
+    {
+      title: "Arrangementer",
+      href: "/admin_dashboard/events",
+      description: "Administrer arrangementer",
+    },
+    {
+      title: "Support",
+      href: "/admin_dashboard/support",
+      description: "Håndter supporthenvendelser",
     },
   ];
 
@@ -163,45 +187,47 @@ const Navbar = ({ student, user, isAdmin }: NavbarProps) => {
           </NavigationMenu>
         </div>
 
-        {/* Right side - auth buttons and mobile menu toggle */}
-        <div className="flex lg:order-3 items-center justify-end gap-2 md:gap-4">
-          {/* Auth buttons - visible on desktop, hidden on mobile when not signed in */}
-          {!user ? (
-            <>
-              <div className="hidden md:flex items-center gap-2 md:gap-4">
-                <Link href="/sign-in">
-                  <Button
-                    variant="outline"
-                    className="bg-tpBlue text-white border-white hover:bg-white hover:text-tpBlue h-9 px-3 md:h-10 md:px-4"
-                  >
-                    Logg inn
-                  </Button>
-                </Link>
-                <div className="border-r border-white/20 h-6 hidden md:inline"></div>
-                <Link href="/sign-up">
-                  <Button className="bg-white text-tpBlue hover:bg-white/90 font-medium h-9 px-3 md:h-10 md:px-4">
-                    Bli medlem
-                  </Button>
-                </Link>
-              </div>
-            </>
-          ) : (
-            <UserMenuUpdated
-              user={
-                user
-                  ? {
-                      ...user,
-                      user_metadata: {
-                        ...user.user_metadata,
-                        profile_image_url:
-                          student?.profile_image_url ||
-                          user?.user_metadata?.profile_image_url,
-                      },
-                    }
-                  : null
-              }
-            />
+        {/* Right side with user menu and admin menu - desktop */}
+        <div className="flex lg:order-3 justify-end items-center gap-3">
+          {/* Admin menu */}
+          {isAdmin && (
+            <div className="hidden lg:block">
+              <NavigationMenu>
+                <NavigationMenuList>
+                  <NavigationMenuItem>
+                    <NavigationMenuTrigger className="font-medium text-sm text-white bg-transparent hover:bg-tpBlue/80 gap-1">
+                      <Shield className="h-4 w-4" />
+                      Admin
+                    </NavigationMenuTrigger>
+                    <NavigationMenuContent className="!w-[250px] p-3 bg-white text-black">
+                      <div className="flex flex-col gap-1">
+                        {adminItems.map((item) => (
+                          <Link
+                            href={item.href}
+                            key={item.title}
+                            legacyBehavior
+                            passHref
+                          >
+                            <NavigationMenuLink className="flex flex-col hover:bg-muted py-2 px-3 rounded">
+                              <span className="font-medium">{item.title}</span>
+                              {item.description && (
+                                <span className="text-xs text-muted-foreground mt-1">
+                                  {item.description}
+                                </span>
+                              )}
+                            </NavigationMenuLink>
+                          </Link>
+                        ))}
+                      </div>
+                    </NavigationMenuContent>
+                  </NavigationMenuItem>
+                </NavigationMenuList>
+              </NavigationMenu>
+            </div>
           )}
+
+          {/* User menu */}
+          <UserMenu user={user} student={student} />
 
           {/* Mobile menu toggle */}
           <Button
@@ -246,25 +272,16 @@ const Navbar = ({ student, user, isAdmin }: NavbarProps) => {
                             {item.description}
                           </p>
                         )}
-                        <div className="ml-4 mt-2 flex flex-col gap-3">
+                        <div className="flex flex-col gap-2 pl-4">
                           {item.items?.map((subItem) => (
                             <Link
-                              key={subItem.title}
                               href={subItem.href}
-                              className="flex flex-col text-white/90 py-1"
+                              key={subItem.title}
+                              className="flex justify-between items-center text-white/90 py-2"
                               onClick={() => setOpen(false)}
                             >
-                              <div className="flex justify-between items-center">
-                                <span className="text-base">
-                                  {subItem.title}
-                                </span>
-                                <MoveRight className="w-4 h-4 stroke-1" />
-                              </div>
-                              {subItem.description && (
-                                <span className="text-sm text-white/60 mt-1">
-                                  {subItem.description}
-                                </span>
-                              )}
+                              <span>{subItem.title}</span>
+                              <MoveRight className="w-4 h-4 stroke-1 text-white/60" />
                             </Link>
                           ))}
                         </div>
@@ -272,26 +289,30 @@ const Navbar = ({ student, user, isAdmin }: NavbarProps) => {
                     )}
                   </div>
                 ))}
-              </div>
 
-              {/* Mobile auth buttons */}
-              {!user && (
-                <div className="flex flex-col gap-4 mt-4">
-                  <Link href="/sign-in" onClick={() => setOpen(false)}>
-                    <Button
-                      variant="outline"
-                      className="w-full bg-transparent text-white border-white hover:bg-tpBlue/80 py-6"
-                    >
-                      Logg inn
-                    </Button>
-                  </Link>
-                  <Link href="/sign-up" onClick={() => setOpen(false)}>
-                    <Button className="w-full bg-white text-tpBlue hover:bg-white/90 font-medium py-6">
-                      Bli medlem
-                    </Button>
-                  </Link>
-                </div>
-              )}
+                {/* Admin menu items in mobile view */}
+                {isAdmin && (
+                  <div className="border-b border-white/10 pb-4">
+                    <p className="text-xl font-medium text-white py-2 flex items-center gap-2">
+                      <Shield className="h-5 w-5" />
+                      Admin
+                    </p>
+                    <div className="flex flex-col gap-2 pl-4">
+                      {adminItems.map((item) => (
+                        <Link
+                          href={item.href}
+                          key={item.title}
+                          className="flex justify-between items-center text-white/90 py-2"
+                          onClick={() => setOpen(false)}
+                        >
+                          <span>{item.title}</span>
+                          <MoveRight className="w-4 h-4 stroke-1 text-white/60" />
+                        </Link>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
             </div>
           </div>
         )}
