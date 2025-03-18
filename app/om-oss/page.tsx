@@ -50,11 +50,11 @@ export default async function OmOss() {
   const stats = {
     memberCount: adminStudents.length,
     partnerCount: companies?.length || 0,
-    yearEstablished: 2010, // Hardcoded for now, could be stored in a config or database
+    yearEstablished: 2002, // Hardcoded for now, could be stored in a config or database
   };
 
   return (
-    <div className="bg-background">
+    <div className="bg-white">
       <AboutUsPage
         members={mappedStudents}
         imageUrl={url.publicUrl}
