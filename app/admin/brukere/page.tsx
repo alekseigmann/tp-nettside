@@ -37,14 +37,7 @@ export default async function AdminUsersPage({
   const adminStudents = (await caller.students.getAdminStudents()) || [];
 
   // Get study programs
-  const supabase = await createClient();
-  const { data } = await supabase
-    .from("Group")
-    .select()
-    .is("parent_group", null);
-
-  // Ensure studyPrograms is an array
-  const studyPrograms: StudyProgram[] = data || [];
+  const studyPrograms = (await caller.groups.getStudyPrograms()) || [];
 
   // Extract internal roles from admin students
   const internalRoles: Record<string, InternalRole | null> = {};
