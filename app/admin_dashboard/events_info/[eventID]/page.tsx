@@ -1,9 +1,9 @@
 "use client";
 
-import Attendees from "@/app/components/admin/Attendees";
-import Billinfo from "@/app/components/admin/Billinfo";
-import EventForm from "@/app/components/forms/EventForm";
-import { Button } from "@/app/components/ui/button";
+import Attendees from "@/components/admin/Attendees";
+import Billinfo from "@/components/admin/Billinfo";
+import EventForm from "@/components/forms/EventForm";
+import { Button } from "@/components/ui/button";
 import { createClient } from "@/utils/supabase/client";
 import Link from "next/link";
 import { useParams } from "next/navigation";
@@ -21,7 +21,7 @@ const EventInfo: React.FC = () => {
   const [error, setError] = useState("");
   const deleteEvent = async (
     eventId: string,
-    setError: (msg: string) => void,
+    setError: (msg: string) => void
   ): Promise<boolean> => {
     if (!eventId) {
       setError("No event ID provided for deletion.");
@@ -90,7 +90,7 @@ const EventInfo: React.FC = () => {
                 ) {
                   const isDeleted = await deleteEvent(
                     eventID.toString(),
-                    setError,
+                    setError
                   );
                   if (isDeleted) {
                     console.log("Event deleted successfully.");

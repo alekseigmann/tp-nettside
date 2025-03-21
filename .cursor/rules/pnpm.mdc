@@ -1,0 +1,5 @@
+---
+description: Use pnpm
+globs: 
+alwaysApply: false
+---

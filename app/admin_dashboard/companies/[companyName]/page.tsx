@@ -1,4 +1,4 @@
-import Companycard from "@/app/components/admin/companycard";
+import Companycard from "@/components/admin/companycard";
 import { createClient } from "@/utils/supabase/server";
 import { notFound } from "next/navigation";
 

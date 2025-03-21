@@ -1,5 +1,5 @@
 import { Company } from "@/app/global";
-import { JobadForm } from "@/app/components/forms/JobadForm";
+import { JobadForm } from "@/components/forms/JobadForm";
 import { createClient } from "@/utils/supabase/server";
 
 type NewjobadProps = {

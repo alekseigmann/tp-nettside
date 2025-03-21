@@ -1,4 +1,4 @@
-import { CompanyForm } from "@/app/components/forms/CompanyForm";
+import { CompanyForm } from "@/components/forms/CompanyForm";
 import { createClient } from "@/utils/supabase/server";
 
 export default async function Newcompaniy() {

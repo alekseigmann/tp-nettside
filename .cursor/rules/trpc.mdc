@@ -1,0 +1,8 @@
+---
+description: Enforce the use of tRPC for API development
+globs: ["**/*.{js,ts,jsx,tsx}"]
+---
+
+# Enforce tRPC Usage
+
+All API endpoints and related functionalities must be implemented using tRPC to maintain type safety and consistency across the codebase.

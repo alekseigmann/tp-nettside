@@ -1,7 +1,7 @@
 import { createClient } from "@/utils/supabase/server";
 import { useRouter } from "next/navigation"; // Import Next.js router for navigation
 import { Event } from "@/app/global";
-import EventCard from "@/app/components/admin/EventCard";
+import EventCard from "@/components/admin/EventCard";
 
 export default async function Arrangementer() {
   const supabase = createClient();
