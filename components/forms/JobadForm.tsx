@@ -91,7 +91,7 @@ export function JobadForm({ company }: JobadFormProps) {
   });
 
   async function onSubmit(values: any) {
-    const newjobad: JobListing = {
+    const newjobad = {
       company: company.org_number,
       header: values.header,
       description: values.description,

@@ -19,6 +19,7 @@ import useMemberships from "@/hooks/useMemberships";
 import ProfileImageUpload from "@/components/profile/ProfileImageUpload";
 import useGroups from "@/hooks/useGroups";
 import { cn } from "@/lib/utils";
+import { TRPCClientErrorLike } from "@trpc/client";
 
 interface Group {
   id: number;
@@ -105,7 +106,7 @@ export function ProfileEditor({ initialData }: ProfileEditorProps) {
       toast.success("Profil oppdatert!");
       setIsEditing(false);
     },
-    onError: (error) => {
+    onError: (error: TRPCClientErrorLike<any>) => {
       toast.error(`Feil ved oppdatering: ${error.message}`);
     },
   });

@@ -22,6 +22,8 @@ export interface Event {
   image_url?: string;
   location?: string;
   registration_link?: string;
+  responsible?: string;
+  company?: string;
   [key: string]: any;
 }
 
@@ -34,12 +36,17 @@ export interface Company {
 }
 
 export interface JobListing {
-  id: string;
-  title: string;
+  id?: string;
+  header?: string;
   description?: string;
-  company: string; // org_number of the company
-  application_url?: string;
+  company: number | string; // org_number of the company
+  search_url?: string;
   deadline?: string;
   location?: string;
+  position?: string;
+  industry?: string[] | any;
+  contact_info?: string;
+  year_level?: number[] | any;
+  created_at?: string;
   [key: string]: any;
 }

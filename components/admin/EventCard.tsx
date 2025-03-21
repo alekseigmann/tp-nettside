@@ -23,7 +23,12 @@ const EventCard = ({ event }: EventCardProps) => {
 
       <div className="text-left w-2/4">
         <p className="font-bold text-lg">Dato: </p>
-        <p> {event.date}</p>
+        <p>
+          {" "}
+          {event.start_time
+            ? new Date(event.start_time).toLocaleDateString()
+            : "Ikke satt"}
+        </p>
       </div>
       <div className="text-left w-2/4">
         <p className="font-bold text-lg">Ansvarlig: </p>
