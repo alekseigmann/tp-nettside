@@ -15,8 +15,15 @@ export default async function Arrangementer() {
       trpc.events.getEventsWithPools(),
     ]);
 
-    // Check if the current user is an admin
-    const adminStatus = await isAdmin();
+    // Check if the current user is an admin - this will return false for unauthenticated users
+    let adminStatus = false;
+    try {
+      adminStatus = await isAdmin();
+    } catch (error) {
+      // If there's an error checking admin status, default to false
+      console.error("Error checking admin status:", error);
+      adminStatus = false;
+    }
 
     // Calculate stats for the header
     const totalEvents = events?.length || 0;

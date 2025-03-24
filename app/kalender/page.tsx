@@ -12,8 +12,15 @@ export default async function KalenderPage() {
       trpc.companies.getAll(),
     ]);
 
-    // Check if the current user is an admin
-    const adminStatus = await isAdmin();
+    // Check if the current user is an admin - this will return false for unauthenticated users
+    let adminStatus = false;
+    try {
+      adminStatus = await isAdmin();
+    } catch (error) {
+      // If there's an error checking admin status, default to false
+      console.error("Error checking admin status:", error);
+      adminStatus = false;
+    }
 
     return (
       <div className="container mx-auto px-2 sm:px-4 py-4 h-full">

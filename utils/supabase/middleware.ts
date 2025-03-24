@@ -57,10 +57,8 @@ export const updateSession = async (request: NextRequest) => {
         }
       }
 
-      // Protected routes
-      if (request.nextUrl.pathname.startsWith("/arrangementer") && error) {
-        return NextResponse.redirect(new URL("/sign-in", request.url));
-      }
+      // Protected routes - removing /arrangementer from protected routes
+      // The /arrangementer/ny path should still be protected, which will be handled by the page itself
 
       // Admin routes protection
       if (request.nextUrl.pathname.startsWith("/admin")) {
@@ -102,10 +100,7 @@ export const updateSession = async (request: NextRequest) => {
     } catch (authError) {
       console.error("Middleware - Auth error:", authError);
       // If there's an error with auth but we're trying to access a protected route, redirect to sign-in
-      if (
-        request.nextUrl.pathname.startsWith("/admin") ||
-        request.nextUrl.pathname.startsWith("/arrangementer")
-      ) {
+      if (request.nextUrl.pathname.startsWith("/admin")) {
         return NextResponse.redirect(new URL("/sign-in", request.url));
       }
     }
