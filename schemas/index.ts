@@ -90,7 +90,9 @@ export const EventFormSchema = z
       required_error: "Bedrift er påkrevd",
       invalid_type_error: "Velg en bedrift",
     }),
+    company_full_name: z.string(),
     responsible: z.string().optional(),
+    responsible_full_name: z.string().optional(),
     active: z.boolean().default(false),
   })
   .refine(

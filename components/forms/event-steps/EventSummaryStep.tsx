@@ -6,6 +6,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { type EventFormValues } from "@/schemas";
+import { DATE_CONFIG } from "@/lib/config";
+import { convertToLocaleString, formatEventDateTime } from "@/lib/utils";
 
 interface EventSummaryStepProps {
   eventData: EventFormValues;
@@ -51,10 +53,10 @@ export function EventSummaryStep({
               <div>
                 <p className="text-sm font-medium">Tidspunkt</p>
                 <p className="text-sm text-gray-500">
-                  {eventData.start_time &&
-                    format(eventData.start_time, "PPP HH:mm")}
-                  {eventData.end_time &&
-                    ` - ${format(eventData.end_time, "HH:mm")}`}
+                  {formatEventDateTime(
+                    eventData.start_time,
+                    eventData.end_time
+                  )}
                 </p>
               </div>
             </div>
@@ -72,8 +74,7 @@ export function EventSummaryStep({
               <div>
                 <p className="text-sm font-medium">Bedrift</p>
                 <p className="text-sm text-gray-500">
-                  {/* This would need to be looked up from the companies array */}
-                  Bedrift #{eventData.company}
+                  {eventData.company_full_name}
                 </p>
               </div>
             </div>
@@ -84,8 +85,7 @@ export function EventSummaryStep({
                 <div>
                   <p className="text-sm font-medium">Ansvarlig</p>
                   <p className="text-sm text-gray-500">
-                    {/* This would need to be looked up from the responsibles array */}
-                    {eventData.responsible}
+                    {eventData.responsible_full_name}
                   </p>
                 </div>
               </div>

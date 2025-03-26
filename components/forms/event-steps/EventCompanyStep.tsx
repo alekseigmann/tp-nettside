@@ -28,7 +28,7 @@ export function EventCompanyStep({
   companies,
   responsibles,
 }: EventCompanyStepProps) {
-  const { control } = useFormContext<EventFormValues>();
+  const { control, setValue } = useFormContext<EventFormValues>();
 
   return (
     <div className="space-y-6">
@@ -48,7 +48,14 @@ export function EventCompanyStep({
           <FormItem>
             <FormLabel>Bedrift</FormLabel>
             <Select
-              onValueChange={(value) => field.onChange(parseInt(value))}
+              onValueChange={(value) => {
+                field.onChange(parseInt(value));
+                const company = companies.find(
+                  (company) => company.id === parseInt(value)
+                );
+
+                setValue("company_full_name", company?.company_name ?? "");
+              }}
               value={field.value?.toString()}
             >
               <FormControl>
@@ -75,7 +82,19 @@ export function EventCompanyStep({
         render={({ field }) => (
           <FormItem>
             <FormLabel>Ansvarlig</FormLabel>
-            <Select onValueChange={field.onChange} value={field.value}>
+            <Select
+              onValueChange={(value) => {
+                field.onChange(value);
+                const selected = responsibles.find(
+                  (responsible) => responsible.id === value
+                );
+                setValue(
+                  "responsible_full_name",
+                  `${selected?.firstname} ${selected?.surname}`
+                );
+              }}
+              value={field.value}
+            >
               <FormControl>
                 <SelectTrigger>
                   <SelectValue placeholder="Velg en ansvarlig" />

@@ -110,6 +110,9 @@ export function EventStepperForm({
 
   // Handle next step
   const handleNext = async () => {
+    const validStep = await isStepValid();
+    if (!validStep) return;
+
     if (activeStep === 2) {
       // Validate and submit the form before moving to pools step
       try {
