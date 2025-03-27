@@ -1,25 +1,24 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { useForm, FormProvider } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
 import { trpc } from "@/server/api/trpc/client";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { FormProvider, useForm } from "react-hook-form";
 import { toast } from "sonner";
 
-import { EventFormSchema, type EventFormValues } from "@/schemas";
+import { Card } from "@/components/ui/card";
 import {
   Stepper,
   StepperContent,
   StepperNavigation,
 } from "@/components/ui/stepper";
-import { EventDetailsStep } from "./event-steps/EventDetailsStep";
-import { EventTimeLocationStep } from "./event-steps/EventTimeLocationStep";
+import { EventFormSchema, type EventFormValues } from "@/schemas";
 import { EventCompanyStep } from "./event-steps/EventCompanyStep";
+import { EventDetailsStep } from "./event-steps/EventDetailsStep";
 import { EventPoolsStep } from "./event-steps/EventPoolsStep";
 import { EventSummaryStep } from "./event-steps/EventSummaryStep";
-import { LoadingSpinner } from "@/components/ui/loading-spinner";
-import { Card } from "@/components/ui/card";
+import { EventTimeLocationStep } from "./event-steps/EventTimeLocationStep";
 
 interface EventStepperFormProps {
   companies: { id: number; company_name: string }[];
