@@ -8,6 +8,7 @@ import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { format, parseISO } from "date-fns";
 import { nb } from "date-fns/locale";
+import EventCardFrontpage from "../home/EventCardFrontpage";
 
 interface EventsSectionProps {
   events: Event[] | undefined;
@@ -52,7 +53,7 @@ export function EventsSection({ events }: EventsSectionProps) {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 bg-red-300">
           {events && events.length > 0
             ? events.slice(0, 4).map((event: Event, index: number) => (
                 <Link
@@ -86,7 +87,7 @@ export function EventsSection({ events }: EventsSectionProps) {
                         : ""
                     }`}
                   >
-                    <div className="p-6">
+                    <div className="p-6 bg-blue-200">
                       <div className="mb-4">
                         <p className="text-sm font-medium text-tpBlue">
                           Bedriftspresentasjon med
@@ -170,7 +171,7 @@ export function EventsSection({ events }: EventsSectionProps) {
                         : ""
                     }`}
                   >
-                    <div className="p-6">
+                    {/* <div className="p-6">
                       <div className="mb-4">
                         <p className="text-sm font-medium text-tpBlue">
                           Bedriftspresentasjon med
@@ -205,7 +206,7 @@ export function EventsSection({ events }: EventsSectionProps) {
                           </span>
                         </div>
 
-                        <div className="flex items-center gap-2">
+                        <div className="flex items-center gap-2 ">
                           <Utensils className="h-5 w-5 text-tpBlue flex-shrink-0" />
                           <span className="text-gray-700">
                             {index === 0 || index === 3
@@ -216,7 +217,7 @@ export function EventsSection({ events }: EventsSectionProps) {
                           </span>
                         </div>
                       </div>
-                    </div>
+                    </div> */}
                   </motion.div>
                 </div>
               ))}
