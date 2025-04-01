@@ -1,6 +1,5 @@
 "use client";
 import { trpc } from "@/server/api/trpc/client";
-import { useEffect } from "react";
 import { toast } from "sonner";
 
 interface StudentData {

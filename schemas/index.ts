@@ -69,19 +69,20 @@ export const EventFormSchema = z
       .string()
       .min(1, "Beskrivelse er påkrevd")
       .max(10000, "Beskrivelse kan ikke være lengre enn 10000 tegn"),
-    start_time: z
+      start_time: z
       .date({
         required_error: "Starttidspunkt er påkrevd",
         invalid_type_error: "Ugyldig dato",
       })
-      .refine((date) => date > new Date(), {
-        message: "Starttidspunkt må være i fremtiden",
-      }),
-    end_time: z
-      .date({
-        invalid_type_error: "Ugyldig dato",
-      })
-      .optional(),
+        .refine((date) => date > new Date(), {
+          message: "Starttidspunkt må være i fremtiden",
+        }),
+      end_time: z
+        .date({
+          required_error: "Sluttidspunkt er påkrevd",
+          invalid_type_error: "Ugyldig dato",
+    }),
+      
     location: z
       .string()
       .min(1, "Sted er påkrevd")
@@ -90,7 +91,9 @@ export const EventFormSchema = z
       required_error: "Bedrift er påkrevd",
       invalid_type_error: "Velg en bedrift",
     }),
+    company_full_name: z.string(),
     responsible: z.string().optional(),
+    responsible_full_name: z.string().optional(),
     active: z.boolean().default(false),
   })
   .refine(

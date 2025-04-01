@@ -1,13 +1,13 @@
 "use client";
 
-import { useFormContext } from "react-hook-form";
+import { Checkbox } from "@/components/ui/checkbox";
 import {
+  FormControl,
+  FormDescription,
   FormField,
   FormItem,
   FormLabel,
-  FormControl,
   FormMessage,
-  FormDescription,
 } from "@/components/ui/form";
 import {
   Select,
@@ -16,8 +16,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Checkbox } from "@/components/ui/checkbox";
 import { type EventFormValues } from "@/schemas";
+import { useEffect } from "react";
+import { useFormContext } from "react-hook-form";
+import { toast } from "sonner";
 
 interface EventCompanyStepProps {
   companies: { id: number; company_name: string }[];
@@ -28,7 +30,19 @@ export function EventCompanyStep({
   companies,
   responsibles,
 }: EventCompanyStepProps) {
-  const { control } = useFormContext<EventFormValues>();
+  const { control, setValue, formState: { errors } } = useFormContext<EventFormValues>();
+
+
+  useEffect(() => {
+    if (Object.keys(errors).length == 0) return
+
+    toast.error("Følgende feil oppstod:", {
+      description: `
+           ${Object.values(errors).map((error) => `• ${error.message}`).join("\n")}
+        `,
+    });
+
+  }, [errors]);
 
   return (
     <div className="space-y-6">
@@ -48,7 +62,14 @@ export function EventCompanyStep({
           <FormItem>
             <FormLabel>Bedrift</FormLabel>
             <Select
-              onValueChange={(value) => field.onChange(parseInt(value))}
+              onValueChange={(value) => {
+                field.onChange(parseInt(value));
+                const company = companies.find(
+                  (company) => company.id === parseInt(value)
+                );
+
+                setValue("company_full_name", company?.company_name ?? "");
+              }}
               value={field.value?.toString()}
             >
               <FormControl>
@@ -75,7 +96,19 @@ export function EventCompanyStep({
         render={({ field }) => (
           <FormItem>
             <FormLabel>Ansvarlig</FormLabel>
-            <Select onValueChange={field.onChange} value={field.value}>
+            <Select
+              onValueChange={(value) => {
+                field.onChange(value);
+                const selected = responsibles.find(
+                  (responsible) => responsible.id === value
+                );
+                setValue(
+                  "responsible_full_name",
+                  `${selected?.firstname} ${selected?.surname}`
+                );
+              }}
+              value={field.value}
+            >
               <FormControl>
                 <SelectTrigger>
                   <SelectValue placeholder="Velg en ansvarlig" />
