@@ -1,4 +1,4 @@
-import { type CookieOptions, createServerClient } from "@supabase/ssr";
+import { createServerClient } from "@supabase/ssr";
 import { type NextRequest, NextResponse } from "next/server";
 
 export const updateSession = async (request: NextRequest) => {
@@ -61,7 +61,11 @@ export const updateSession = async (request: NextRequest) => {
       // The /arrangementer/ny path should still be protected, which will be handled by the page itself
 
       // Admin routes protection
-      if (request.nextUrl.pathname.startsWith("/admin")) {
+      if (
+        request.nextUrl.pathname.startsWith("/admin") ||
+        request.nextUrl.pathname === "/arrangementer/ny" ||
+        request.nextUrl.pathname.match(/^\/arrangementer\/[^/]+\/rediger$/)
+      ) {
         // If no user or error, redirect to sign-in
         if (error || !user) {
           return NextResponse.redirect(new URL("/sign-in", request.url));

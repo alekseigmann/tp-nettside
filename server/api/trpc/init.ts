@@ -1,7 +1,7 @@
 import { supabase } from "@/server/db";
+import { createClient } from "@/utils/supabase/server";
 import { initTRPC, TRPCError } from "@trpc/server";
 import { cache } from "react";
-import { createClient } from "@/utils/supabase/server";
 
 /**
  * 1. CONTEXT
@@ -34,6 +34,21 @@ export const createTRPCContext = cache(
         );
       }
 
+      const { data: getUserRole, error: isUserRoleError } = await serverSupabase
+        .from("user_roles")
+        .select("role")
+        .eq("id", user?.id)
+        .single();
+
+      if (isUserRoleError) {
+        console.error(
+          "Error getting user role in tRPC context:",
+          isUserRoleError
+        );
+      }
+
+      const isAdmin = getUserRole?.role === "admin";
+
       // Still get the session for other session data if needed
       const {
         data: { session },
@@ -47,7 +62,10 @@ export const createTRPCContext = cache(
       return {
         supabase: serverSupabase,
         session,
-        user: user, // Using the authenticated user from getUser()
+        user: {
+          ...user,
+          isAdmin,
+        },
       };
     } catch (error) {
       console.error("Error in createTRPCContext:", error);
@@ -147,7 +165,7 @@ const authMiddleware = t.middleware(async ({ ctx, next }) => {
  * guarantee that a user querying is authorized, but you can still access user session data if they
  * are logged in.
  */
-export const baseProcedure = t.procedure.use(timingMiddleware);
+export const baseProcedure = t.procedure;
 
 /**
  * Protected (authenticated) procedure
@@ -158,3 +176,17 @@ export const baseProcedure = t.procedure.use(timingMiddleware);
 export const protectedProcedure = t.procedure
   .use(authMiddleware)
   .use(timingMiddleware);
+
+export const adminProcedure = t.procedure
+  .use(authMiddleware)
+  .use(timingMiddleware)
+  .use(async ({ ctx, next }) => {
+    if (!ctx.user?.isAdmin) {
+      throw new TRPCError({
+        code: "UNAUTHORIZED",
+        message: "You must be an admin to access this resource",
+      });
+    }
+
+    return next();
+  });

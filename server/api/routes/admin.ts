@@ -1,6 +1,10 @@
-import { z } from "zod";
-import { createTRPCRouter, protectedProcedure } from "../trpc/init";
 import { TRPCError } from "@trpc/server";
+import { z } from "zod";
+import {
+  adminProcedure,
+  createTRPCRouter,
+  protectedProcedure,
+} from "../trpc/init";
 
 // Type for user with role
 type UserWithRole = {
@@ -34,7 +38,7 @@ export type InternalRole = z.infer<typeof InternalRoleEnum>;
 
 export const adminRouter = createTRPCRouter({
   // Get all users with their roles
-  getUsers: protectedProcedure.query(async ({ ctx }) => {
+  getUsers: adminProcedure.query(async ({ ctx }) => {
     // First check if the current user is an admin
     const { data: currentUserRole, error: roleError } = await ctx.supabase
       .from("user_roles")
@@ -87,7 +91,7 @@ export const adminRouter = createTRPCRouter({
   }),
 
   // Promote a user to admin
-  promoteToAdmin: protectedProcedure
+  promoteToAdmin: adminProcedure
     .input(z.object({ userId: z.string().uuid() }))
     .mutation(async ({ ctx, input }) => {
       // Check if the current user is an admin
@@ -121,7 +125,7 @@ export const adminRouter = createTRPCRouter({
     }),
 
   // Demote an admin to regular user
-  demoteToUser: protectedProcedure
+  demoteToUser: adminProcedure
     .input(z.object({ userId: z.string().uuid() }))
     .mutation(async ({ ctx, input }) => {
       // Check if the current user is an admin
@@ -163,22 +167,10 @@ export const adminRouter = createTRPCRouter({
     }),
 
   // Check if the current user is an admin
-  isAdmin: protectedProcedure.query(async ({ ctx }) => {
-    const { data, error } = await ctx.supabase
-      .from("user_roles")
-      .select("role")
-      .eq("id", ctx.user.id)
-      .single();
-
-    if (error) {
-      return false;
-    }
-
-    return data?.role === "admin";
-  }),
+  isAdmin: protectedProcedure.query(async ({ ctx }) => ctx.user.isAdmin),
 
   // Check admin status for any user by userId
-  getUserAdminStatus: protectedProcedure
+  getUserAdminStatus: adminProcedure
     .input(z.object({ userId: z.string().uuid() }))
     .query(async ({ ctx, input }) => {
       // First check if the current user is an admin
@@ -217,7 +209,7 @@ export const adminRouter = createTRPCRouter({
     }),
 
   // Add or update internal role for a user
-  updateInternalRole: protectedProcedure
+  updateInternalRole: adminProcedure
     .input(
       z.object({
         studentId: z.string().uuid(),
@@ -312,7 +304,7 @@ export const adminRouter = createTRPCRouter({
     }),
 
   // Remove admin status and internal role
-  removeAdminWithInternalRole: protectedProcedure
+  removeAdminWithInternalRole: adminProcedure
     .input(z.object({ studentId: z.string().uuid() }))
     .mutation(async ({ ctx, input }) => {
       // Check if the current user is an admin
@@ -367,87 +359,83 @@ export const adminRouter = createTRPCRouter({
     }),
 
   // Sync internal roles with admin roles
-  syncInternalRolesWithAdminRoles: protectedProcedure.mutation(
-    async ({ ctx }) => {
-      // Check if the current user is an admin
-      const { data: currentUserRole, error: roleError } = await ctx.supabase
-        .from("user_roles")
-        .select("role")
-        .eq("id", ctx.user.id)
-        .single();
+  syncInternalRolesWithAdminRoles: adminProcedure.mutation(async ({ ctx }) => {
+    // Check if the current user is an admin
+    const { data: currentUserRole, error: roleError } = await ctx.supabase
+      .from("user_roles")
+      .select("role")
+      .eq("id", ctx.user.id)
+      .single();
 
-      if (roleError || currentUserRole?.role !== "admin") {
-        throw new TRPCError({
-          code: "UNAUTHORIZED",
-          message: "Only admins can synchronize roles",
-        });
-      }
+    if (roleError || currentUserRole?.role !== "admin") {
+      throw new TRPCError({
+        code: "UNAUTHORIZED",
+        message: "Only admins can synchronize roles",
+      });
+    }
 
-      try {
-        // 1. Get all users with internal roles
-        const { data: internalRoleUsers, error: internalError } =
-          await ctx.supabase.from("internal_roles").select("student_id, role");
+    try {
+      // 1. Get all users with internal roles
+      const { data: internalRoleUsers, error: internalError } =
+        await ctx.supabase.from("internal_roles").select("student_id, role");
 
-        if (internalError) {
-          throw new TRPCError({
-            code: "INTERNAL_SERVER_ERROR",
-            message: "Failed to fetch internal roles",
-            cause: internalError,
-          });
-        }
-
-        // 2. Get all users with admin roles
-        const { data: adminUsers, error: adminError } = await ctx.supabase
-          .from("user_roles")
-          .select("id")
-          .eq("role", "admin");
-
-        if (adminError) {
-          throw new TRPCError({
-            code: "INTERNAL_SERVER_ERROR",
-            message: "Failed to fetch admin users",
-            cause: adminError,
-          });
-        }
-
-        // 3. Find users with internal roles but no admin role
-        const adminIds = adminUsers?.map((user) => user.id) || [];
-        const missingAdminUsers = internalRoleUsers?.filter(
-          (user) => !adminIds.includes(user.student_id)
-        );
-
-        // 4. Add admin role for these users
-        if (missingAdminUsers && missingAdminUsers.length > 0) {
-          const inserts = missingAdminUsers.map((user) => ({
-            id: user.student_id,
-            role: "admin",
-          }));
-
-          const { error } = await ctx.supabase
-            .from("user_roles")
-            .upsert(inserts);
-
-          if (error) {
-            throw new TRPCError({
-              code: "INTERNAL_SERVER_ERROR",
-              message: "Failed to add missing admin roles",
-              cause: error,
-            });
-          }
-        }
-
-        return {
-          success: true,
-          syncedCount: missingAdminUsers?.length || 0,
-        };
-      } catch (error) {
-        console.error("Error in syncInternalRolesWithAdminRoles:", error);
+      if (internalError) {
         throw new TRPCError({
           code: "INTERNAL_SERVER_ERROR",
-          message: "Failed to synchronize roles",
-          cause: error,
+          message: "Failed to fetch internal roles",
+          cause: internalError,
         });
       }
+
+      // 2. Get all users with admin roles
+      const { data: adminUsers, error: adminError } = await ctx.supabase
+        .from("user_roles")
+        .select("id")
+        .eq("role", "admin");
+
+      if (adminError) {
+        throw new TRPCError({
+          code: "INTERNAL_SERVER_ERROR",
+          message: "Failed to fetch admin users",
+          cause: adminError,
+        });
+      }
+
+      // 3. Find users with internal roles but no admin role
+      const adminIds = adminUsers?.map((user) => user.id) || [];
+      const missingAdminUsers = internalRoleUsers?.filter(
+        (user) => !adminIds.includes(user.student_id)
+      );
+
+      // 4. Add admin role for these users
+      if (missingAdminUsers && missingAdminUsers.length > 0) {
+        const inserts = missingAdminUsers.map((user) => ({
+          id: user.student_id,
+          role: "admin",
+        }));
+
+        const { error } = await ctx.supabase.from("user_roles").upsert(inserts);
+
+        if (error) {
+          throw new TRPCError({
+            code: "INTERNAL_SERVER_ERROR",
+            message: "Failed to add missing admin roles",
+            cause: error,
+          });
+        }
+      }
+
+      return {
+        success: true,
+        syncedCount: missingAdminUsers?.length || 0,
+      };
+    } catch (error) {
+      console.error("Error in syncInternalRolesWithAdminRoles:", error);
+      throw new TRPCError({
+        code: "INTERNAL_SERVER_ERROR",
+        message: "Failed to synchronize roles",
+        cause: error,
+      });
     }
-  ),
+  }),
 });
