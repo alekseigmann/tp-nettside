@@ -1,8 +1,11 @@
-import { string } from "zod";
-import { baseProcedure, createTRPCRouter } from "../trpc/init";
-import { GroupSchema, CreateGroupSchema } from "@/schemas";
-import { TRPCError } from "@trpc/server";
+import { CreateGroupSchema, GroupSchema } from "@/schemas";
 import { handleSupabaseError } from "@/server/errorHandlers";
+import { TRPCError } from "@trpc/server";
+import {
+  baseProcedure,
+  createTRPCRouter,
+  protectedProcedure,
+} from "../trpc/init";
 
 export const groupsRouter = createTRPCRouter({
   getAll: baseProcedure.query(async ({ ctx }) => {
@@ -76,7 +79,7 @@ export const groupsRouter = createTRPCRouter({
       return result.data;
     }),
 
-  create: baseProcedure
+  create: protectedProcedure
     .input(CreateGroupSchema)
     .mutation(async ({ ctx, input }) => {
       const parent_group = await ctx.supabase

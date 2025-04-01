@@ -1,16 +1,10 @@
-import type { Metadata } from "next";
-import localFont from "next/font/local";
-import "@/style/globals.css";
+import { Toaster } from "@/components/ui/sonner";
 import { TRPCProvider } from "@/server/api/trpc/client";
-import { createClient } from "@/utils/supabase/server";
-import { redirect } from "next/navigation";
+import "@/style/globals.css";
+import { getUserData } from "@/utils/auth-helpers";
+import localFont from "next/font/local";
 import { Footer } from "../components/Footer";
 import Navbar from "../components/Navbar";
-import { Toaster } from "@/components/ui/sonner";
-import { createCaller } from "@/server/api/root";
-import { createTRPCContext } from "@/server/api/trpc/init";
-import { trpc } from "@/server/api/trpc/server";
-import { getUserData } from "@/utils/auth-helpers";
 
 const geistSans = localFont({
   src: "../components/fonts/GeistVF.woff",
@@ -29,21 +23,7 @@ export default async function RootLayout({
   children: React.ReactNode;
 }>) {
   // Use the cached helper function to get user data and student info
-  const { user, student, isAuthenticated } = await getUserData();
-
-  // Get the trpc context
-  const trpcContext = await createTRPCContext({ headers: new Headers() });
-  const trpcCaller = createCaller(trpcContext);
-
-  // Check if the user is an admin using tRPC
-  let isAdmin = false;
-  if (user?.id) {
-    try {
-      isAdmin = await trpcCaller.admin.isAdmin();
-    } catch (err) {
-      console.error("Error checking admin status:", err);
-    }
-  }
+  const { user, student, isAdmin } = await getUserData();
 
   return (
     <html lang="en" className={`${geistSans.variable} ${geistMono.variable}`}>

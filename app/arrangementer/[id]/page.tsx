@@ -1,31 +1,23 @@
+import { EventRegistration } from "@/components/EventRegistration";
+import TiptapRenderer from "@/components/TiptapRenderer";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { trpc } from "@/server/api/trpc/server";
+import { getUserData } from "@/utils/auth-helpers";
 import { format } from "date-fns";
 import { nb } from "date-fns/locale";
-import Link from "next/link";
-import Image from "next/image";
-import { Button } from "@/components/ui/button";
 import {
   ArrowLeft,
+  Building,
   Calendar,
   Clock,
-  MapPin,
-  Building,
-  User,
-  CalendarCheck,
-  Users,
   GraduationCap,
+  MapPin,
+  PencilIcon,
+  User
 } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { Separator } from "@/components/ui/separator";
-import TiptapRenderer from "@/components/TiptapRenderer";
-import { EventRegistration } from "@/components/EventRegistration";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import Image from "next/image";
+import Link from "next/link";
 
 export default async function EventPage({
   params,
@@ -33,6 +25,8 @@ export default async function EventPage({
   params: { id: string };
 }) {
   const eventId = params.id;
+
+  const { isAdmin } = await getUserData()
 
   try {
     const event = await trpc.events.getOne(eventId);
@@ -115,6 +109,16 @@ export default async function EventPage({
                     <Badge className="bg-green-500 hover:bg-green-600">
                       Aktivt
                     </Badge>
+                  )}
+
+                  {isAdmin && (
+                    <Button variant="tertiary">
+                      <PencilIcon className="w-4 h-4" />
+
+                      <Link href={`/arrangementer/${eventId}/rediger`}>
+                        Rediger
+                      </Link>
+                    </Button>
                   )}
                 </div>
               </div>

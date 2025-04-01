@@ -36,6 +36,7 @@ export function EventCompanyStep({
   useEffect(() => {
     if (Object.keys(errors).length == 0) return
 
+    console.log(errors);
     toast.error("Følgende feil oppstod:", {
       description: `
            ${Object.values(errors).map((error) => `• ${error.message}`).join("\n")}

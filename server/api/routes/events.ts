@@ -1,7 +1,11 @@
-import { baseProcedure, createTRPCRouter } from "../trpc/init";
-import { TRPCError } from "@trpc/server";
 import { handleSupabaseError } from "@/server/errorHandlers";
+import { TRPCError } from "@trpc/server";
 import { z } from "zod";
+import {
+  baseProcedure,
+  createTRPCRouter,
+  protectedProcedure,
+} from "../trpc/init";
 
 // Define the schema for event creation
 const createEventSchema = z.object({
@@ -18,9 +22,11 @@ const createEventSchema = z.object({
 export const eventsRouter = createTRPCRouter({
   getAll: baseProcedure.query(async ({ ctx }) => {
     try {
-      const result = await ctx.supabase.from("Event").select(`
-          *
-        `);
+      const isAdmin = ctx.user?.isAdmin;
+
+      const result = isAdmin
+        ? await ctx.supabase.from("Event").select(`*`)
+        : await ctx.supabase.from("Event").select(`*`).eq("active", true);
 
       if (result.error) {
         handleSupabaseError(result.error);
@@ -128,7 +134,7 @@ export const eventsRouter = createTRPCRouter({
     }
   }),
   // Add createEvent mutation
-  createEvent: baseProcedure
+  createEvent: protectedProcedure
     .input(createEventSchema)
     .mutation(async ({ ctx, input }) => {
       try {
@@ -165,7 +171,7 @@ export const eventsRouter = createTRPCRouter({
     }),
 
   // Add updateEvent mutation
-  updateEvent: baseProcedure
+  updateEvent: protectedProcedure
     .input(
       z.object({
         id: z.number(),
@@ -196,7 +202,7 @@ export const eventsRouter = createTRPCRouter({
     }),
 
   // Add deleteEvent mutation
-  deleteEvent: baseProcedure
+  deleteEvent: protectedProcedure
     .input(z.number())
     .mutation(async ({ ctx, input }) => {
       try {

@@ -1,7 +1,11 @@
-import { baseProcedure, createTRPCRouter } from "../trpc/init";
-import { TRPCError } from "@trpc/server";
 import { handleSupabaseError } from "@/server/errorHandlers";
+import { TRPCError } from "@trpc/server";
 import { z } from "zod";
+import {
+  baseProcedure,
+  createTRPCRouter,
+  protectedProcedure,
+} from "../trpc/init";
 
 // Define the schema for job ad creation
 const createJobSchema = z.object({
@@ -33,7 +37,7 @@ export const jobsRouter = createTRPCRouter({
   }),
 
   // Add createJob mutation
-  createJob: baseProcedure
+  createJob: protectedProcedure
     .input(createJobSchema)
     .mutation(async ({ ctx, input }) => {
       try {
@@ -72,7 +76,7 @@ export const jobsRouter = createTRPCRouter({
     }),
 
   // Add updateJob mutation
-  updateJob: baseProcedure
+  updateJob: protectedProcedure
     .input(
       z.object({
         id: z.number(),
@@ -103,7 +107,7 @@ export const jobsRouter = createTRPCRouter({
     }),
 
   // Add deleteJob mutation
-  deleteJob: baseProcedure
+  deleteJob: protectedProcedure
     .input(z.number())
     .mutation(async ({ ctx, input }) => {
       try {

@@ -1,14 +1,14 @@
 "use client";
 
-import { trpc } from "@/server/api/trpc/client";
 import { EventStepperForm } from "@/components/forms/EventStepperForm";
-import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
+import { FullPageLoader } from "@/components/ui/loading-spinner";
+import { Skeleton } from "@/components/ui/skeleton";
+import { trpc } from "@/server/api/trpc/client";
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
-import { FullPageLoader } from "@/components/ui/loading-spinner";
-import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
 
 export default function NewEventPage() {
   const [isInitialLoading, setIsInitialLoading] = useState(true);

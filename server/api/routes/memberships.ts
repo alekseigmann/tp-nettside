@@ -1,11 +1,7 @@
-import { z } from "zod";
-import {
-  baseProcedure,
-  createTRPCRouter,
-  protectedProcedure,
-} from "../trpc/init";
 import { handleSupabaseError } from "@/server/errorHandlers";
 import { TRPCError } from "@trpc/server";
+import { z } from "zod";
+import { createTRPCRouter, protectedProcedure } from "../trpc/init";
 
 // Create schemas for membership operations
 const MembershipSchema = z.object({
@@ -17,7 +13,7 @@ const MembershipSchema = z.object({
 
 export const membershipsRouter = createTRPCRouter({
   // Get all memberships for a student
-  getByStudent: baseProcedure
+  getByStudent: protectedProcedure
     .input(z.object({ student: z.string() }))
     .query(async ({ ctx, input }) => {
       const result = await ctx.supabase
@@ -93,7 +89,7 @@ export const membershipsRouter = createTRPCRouter({
   }),
 
   // Create a new membership
-  create: baseProcedure
+  create: protectedProcedure
     .input(MembershipSchema)
     .mutation(async ({ ctx, input }) => {
       const result = await ctx.supabase
@@ -112,7 +108,7 @@ export const membershipsRouter = createTRPCRouter({
     }),
 
   // Create memberships for a student joining a study program and optionally a specialization
-  assignStudyProgram: baseProcedure
+  assignStudyProgram: protectedProcedure
     .input(
       z.object({
         student: z.string(),
@@ -155,7 +151,7 @@ export const membershipsRouter = createTRPCRouter({
     }),
 
   // Get both study program and specialization for a student in a single call
-  getStudentProgramAndSpecialization: baseProcedure
+  getStudentProgramAndSpecialization: protectedProcedure
     .input(z.object({ student: z.string() }))
     .query(async ({ ctx, input }) => {
       try {

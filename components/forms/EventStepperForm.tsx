@@ -25,6 +25,8 @@ interface EventStepperFormProps {
   responsibles: { id: string; firstname: string; surname: string }[];
   groups: { id: number; name: string }[];
   studyPrograms: { id: number; name: string }[];
+  defaultValues?: EventFormValues & { id?: number };
+  isEditing?: boolean;
 }
 
 export function EventStepperForm({
@@ -32,11 +34,13 @@ export function EventStepperForm({
   responsibles,
   groups,
   studyPrograms,
+  defaultValues,
+  isEditing = false,
 }: EventStepperFormProps) {
   const router = useRouter();
   const [activeStep, setActiveStep] = useState(0);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [createdEventId, setCreatedEventId] = useState<number | null>(null);
+  const [createdEventId, setCreatedEventId] = useState<number | null>(defaultValues?.id || null);
   const [createdPools, setCreatedPools] = useState<any[]>([]);
 
   // Define the steps
@@ -53,13 +57,13 @@ export function EventStepperForm({
       label: "Påmelding",
       description: "Opprett påmeldingspooler",
     },
-    { id: "summary", label: "Oppsummering", description: "Bekreft og opprett" },
+    { id: "summary", label: "Oppsummering", description: isEditing ? "Bekreft endringer" : "Bekreft og opprett" },
   ];
 
   // Initialize the form with default values
   const methods = useForm<EventFormValues>({
     resolver: zodResolver(EventFormSchema),
-    defaultValues: {
+    defaultValues: defaultValues || {
       title: "",
       description: "",
       active: false,
@@ -67,7 +71,7 @@ export function EventStepperForm({
     mode: "onChange",
   });
 
-  // Get the createEvent mutation
+  // Get the createEvent and updateEvent mutations
   const createEvent = trpc.events.createEvent.useMutation({
     onSuccess: (data) => {
       if (data?.id) {
@@ -87,6 +91,24 @@ export function EventStepperForm({
     },
   });
 
+  const updateEvent = trpc.events.updateEvent.useMutation({
+    onSuccess: (data) => {
+      if (data?.id) {
+        setIsSubmitting(false);
+        toast.success("Arrangement oppdatert!");
+        router.push("/arrangementer");
+        router.refresh();
+      } else {
+        toast.error("Noe gikk galt ved oppdatering av arrangement");
+        setIsSubmitting(false);
+      }
+    },
+    onError: (error) => {
+      toast.error(`Feil ved oppdatering av arrangement: ${error.message}`);
+      setIsSubmitting(false);
+    },
+  });
+
   // Handle form submission
   const handleCreateEvent = (data: EventFormValues) => {
     setIsSubmitting(true);
@@ -98,7 +120,14 @@ export function EventStepperForm({
       end_time: data.end_time ? data.end_time.toISOString() : undefined,
     };
 
-    createEvent.mutate(formattedData);
+    if (isEditing && defaultValues?.id) {
+      updateEvent.mutate({
+        data: formattedData,
+        id: defaultValues.id,
+      });
+    } else {
+      createEvent.mutate(formattedData);
+    }
   };
 
   // Handle pool creation success
