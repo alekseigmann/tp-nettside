@@ -1,5 +1,5 @@
-import { createClient } from "@/utils/supabase/server";
 import { trpc } from "@/server/api/trpc/server";
+import { createClient } from "@/utils/supabase/server";
 import { cookies } from "next/headers";
 import { cache } from "react";
 
@@ -20,9 +20,15 @@ export const getUserData = cache(async () => {
     }
   }
 
+  let isAdmin = false;
+  if (data?.user?.id) {
+    isAdmin = await trpc.admin.isAdmin();
+  }
+
   return {
     user: data?.user || null,
     isAuthenticated,
+    isAdmin,
     student,
     error,
   };

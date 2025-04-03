@@ -1,39 +1,6 @@
 "use client";
 
-import { useState, useMemo, useEffect } from "react";
-import { useRouter } from "next/navigation";
-import Image from "next/image";
 import type { Company, Event } from "@/app/global";
-import { DataTable } from "@/components/ui/data-table";
-import { Badge } from "@/components/ui/badge";
-import { ColumnDef, Row, CellContext } from "@tanstack/react-table";
-import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
-import {
-  Search,
-  ChevronDown,
-  RotateCcw,
-  ArrowUpDown,
-  Calendar,
-  Clock,
-  MapPin,
-  Plus,
-  Trash2,
-  MoreVertical,
-} from "lucide-react";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -44,14 +11,36 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { toast } from "sonner";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { DataTable } from "@/components/ui/data-table";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { TableSortHeader } from "@/components/ui/table-sort-header";
+import useGroups from "@/hooks/useGroups";
 import { trpc } from "@/server/api/trpc/client";
+import { CellContext, ColumnDef, Row } from "@tanstack/react-table";
 import { format } from "date-fns";
 import { nb } from "date-fns/locale";
-import FilterToolbar from "./FilterToolbar";
-import useGroups from "@/hooks/useGroups";
-import { TableSortHeader } from "@/components/ui/table-sort-header";
+import {
+  Calendar,
+  Clock,
+  MapPin,
+  MoreVertical,
+  PencilIcon,
+  Plus,
+  Trash2
+} from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useMemo, useState } from "react";
+import { toast } from "sonner";
+import FilterToolbar from "./FilterToolbar";
 
 type EventListingsTableProps = {
   events: Event[];
@@ -226,16 +215,16 @@ export default function EventListingsTable({
       // Enhanced search query to check multiple fields
       const matchesSearchQuery = searchquery
         ? // Check title
-          (event.title?.toLowerCase().includes(searchquery.toLowerCase()) ??
-            false) ||
-          // Check location
-          (event.location?.toLowerCase().includes(searchquery.toLowerCase()) ??
-            false) ||
-          // Check company name
-          (event.company &&
-            getCompanyName(event.company)
-              .toLowerCase()
-              .includes(searchquery.toLowerCase()))
+        (event.title?.toLowerCase().includes(searchquery.toLowerCase()) ??
+          false) ||
+        // Check location
+        (event.location?.toLowerCase().includes(searchquery.toLowerCase()) ??
+          false) ||
+        // Check company name
+        (event.company &&
+          getCompanyName(event.company)
+            .toLowerCase()
+            .includes(searchquery.toLowerCase()))
         : true;
 
       // Check if the event is associated with the selected study program
@@ -353,37 +342,45 @@ export default function EventListingsTable({
       // Add actions column for admin users
       ...(isAdmin
         ? [
-            {
-              id: "actions",
-              cell: ({ row }: { row: Row<Event> }) => {
-                const event = row.original as Event;
-                return (
-                  <div
-                    className="flex justify-end"
-                    onClick={(e) => e.stopPropagation()}
-                  >
-                    <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" className="h-8 w-8 p-0">
-                          <span className="sr-only">Åpne meny</span>
-                          <MoreVertical className="h-4 w-4" />
-                        </Button>
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end">
-                        <DropdownMenuItem
-                          className="text-red-600 cursor-pointer"
-                          onClick={(e) => handleDeleteClick(e, event)}
-                        >
-                          <Trash2 className="mr-2 h-4 w-4" />
-                          Slett
-                        </DropdownMenuItem>
-                      </DropdownMenuContent>
-                    </DropdownMenu>
-                  </div>
-                );
-              },
+          {
+            id: "actions",
+            cell: ({ row }: { row: Row<Event> }) => {
+              const event = row.original as Event;
+              return (
+                <div
+                  className="flex justify-end"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button variant="ghost" className="h-8 w-8 p-0">
+                        <span className="sr-only">Åpne meny</span>
+                        <MoreVertical className="h-4 w-4" />
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end">
+                      <DropdownMenuItem
+                        className="cursor-pointer"
+                        onClick={(e) => router.push(`/arrangementer/${event.id}/rediger`)}
+                      >
+                        <PencilIcon className="mr-2 h-4 w-4" />
+                        Rediger
+                      </DropdownMenuItem>
+
+                      <DropdownMenuItem
+                        className="text-red-600 cursor-pointer"
+                        onClick={(e) => handleDeleteClick(e, event)}
+                      >
+                        <Trash2 className="mr-2 h-4 w-4" />
+                        Slett
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                </div>
+              );
             },
-          ]
+          },
+        ]
         : []),
     ],
     [isAdmin]

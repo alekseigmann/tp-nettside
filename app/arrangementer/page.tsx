@@ -1,10 +1,9 @@
 "use server";
 
-import { trpc } from "@/server/api/trpc/server";
-import { Skeleton } from "@/components/ui/skeleton";
-import EventStatsHeader from "@/components/user/EventStatsHeader";
 import EventListingsTable from "@/components/user/EventListingsTable";
-import { isAdmin } from "@/utils/supabase/auth";
+import EventStatsHeader from "@/components/user/EventStatsHeader";
+import { trpc } from "@/server/api/trpc/server";
+import { getUserData } from "@/utils/auth-helpers";
 
 export default async function Arrangementer() {
   try {
@@ -15,15 +14,7 @@ export default async function Arrangementer() {
       trpc.events.getEventsWithPools(),
     ]);
 
-    // Check if the current user is an admin - this will return false for unauthenticated users
-    let adminStatus = false;
-    try {
-      adminStatus = await isAdmin();
-    } catch (error) {
-      // If there's an error checking admin status, default to false
-      console.error("Error checking admin status:", error);
-      adminStatus = false;
-    }
+    const { isAdmin } = await getUserData()
 
     // Calculate stats for the header
     const totalEvents = events?.length || 0;
@@ -45,7 +36,7 @@ export default async function Arrangementer() {
           events={events || []}
           companies={companies || []}
           eventPools={eventPools || []}
-          isAdmin={adminStatus}
+          isAdmin={isAdmin}
         />
       </div>
     );
