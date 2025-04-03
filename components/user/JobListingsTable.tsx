@@ -20,6 +20,7 @@ import {
   Plus,
   Trash2,
   MoreVertical,
+  Pencil,
 } from "lucide-react";
 import {
   Select,
@@ -433,6 +434,15 @@ export default function JobListingsTable({
                         </Button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
+                        <DropdownMenuItem
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            router.push(`/karriere/${job.id}/rediger`);
+                          }}
+                        >
+                          <Pencil className="mr-2 h-4 w-4" />
+                          Rediger
+                        </DropdownMenuItem>
                         <DropdownMenuItem
                           className="text-red-600 cursor-pointer"
                           onClick={(e) => handleDeleteClick(e, job)}
