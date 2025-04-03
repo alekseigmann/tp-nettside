@@ -28,10 +28,10 @@ export const createTRPCContext = cache(
       } = await serverSupabase.auth.getUser();
 
       if (userError) {
-        console.error(
-          "Error getting authenticated user in tRPC context:",
-          userError
-        );
+        // console.error(
+        //   "Error getting authenticated user in tRPC context:",
+        //   userError
+        // );
       }
 
       const { data: getUserRole, error: isUserRoleError } = await serverSupabase
@@ -41,10 +41,10 @@ export const createTRPCContext = cache(
         .single();
 
       if (isUserRoleError) {
-        console.error(
-          "Error getting user role in tRPC context:",
-          isUserRoleError
-        );
+        // console.error(
+        //   "Error getting user role in tRPC context:",
+        //   isUserRoleError
+        // );
       }
 
       const isAdmin = getUserRole?.role === "admin";
@@ -56,7 +56,7 @@ export const createTRPCContext = cache(
       } = await serverSupabase.auth.getSession();
 
       if (sessionError) {
-        console.error("Error getting session in tRPC context:", sessionError);
+        // console.error("Error getting session in tRPC context:", sessionError);
       }
 
       return {
