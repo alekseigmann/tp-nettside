@@ -43,6 +43,7 @@ import {
 } from "@/components/ui/tooltip";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
+import { GroupSelectionTable } from "@/components/admin/GroupSelectionTable";
 
 interface PoolFormProps {
   eventId: number;
@@ -58,12 +59,14 @@ export function PoolForm({
   studyPrograms: propStudyPrograms,
 }: PoolFormProps) {
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [selectedProgramId, setSelectedProgramId] = useState<number | null>(
-    null
-  );
-  const [selectedSpecializationId, setSelectedSpecializationId] = useState<
-    number | null
-  >(null);
+  const [groupSelection, setGroupSelection] = useState<{
+    [key: string]: {
+      years: boolean[];
+      expanded?: boolean;
+      capacity?: number;
+      activationTime?: Date;
+    };
+  }>({});
 
   // Fetch study programs (top-level groups) if not provided as props
   const { data: fetchedStudyPrograms, isLoading: loadingPrograms } =
@@ -75,12 +78,22 @@ export function PoolForm({
   const studyPrograms = propStudyPrograms || fetchedStudyPrograms;
   const isLoadingPrograms = !propStudyPrograms && loadingPrograms;
 
-  // Fetch specializations based on selected program
-  const { data: specializations, isLoading: loadingSpecializations } =
-    trpc.groups.getSpecializations.useQuery(
-      { id: selectedProgramId || 0 },
-      { enabled: !!selectedProgramId }
-    );
+  // Fetch specializations for all study programs
+  const { data: allSpecializations, isLoading: loadingSpecializations } =
+    trpc.groups.getAllSpecializations.useQuery();
+
+  // Transform data for GroupSelectionTable
+  const transformedPrograms = studyPrograms?.map((program) => ({
+    id: program.id,
+    name: program.name,
+    specializations:
+      allSpecializations
+        ?.filter((spec) => spec.parent_group === program.id)
+        .map((spec) => ({
+          id: spec.id,
+          name: spec.name,
+        })) || [],
+  }));
 
   // Initialize the form with default values
   const form = useForm<PoolFormValues>({
@@ -93,69 +106,80 @@ export function PoolForm({
   // Get the createPool mutation
   const createPool = trpc.pools.createPool.useMutation({
     onSuccess: (data) => {
-      toast.success("Pool created successfully");
+      toast.success("Pool opprettet");
       form.reset();
-      setSelectedProgramId(null);
-      setSelectedSpecializationId(null);
+      setGroupSelection({});
       if (onSuccess) {
         onSuccess(data);
       }
     },
     onError: (error) => {
-      toast.error(`Error creating pool: ${error.message}`);
+      toast.error(`Feil ved opprettelse av pool: ${error.message}`);
       setIsSubmitting(false);
     },
   });
 
   // Handle form submission
-  const onSubmit = (data: PoolFormValues) => {
+  const onSubmit = async (data: PoolFormValues) => {
     setIsSubmitting(true);
 
-    // Use the specialization ID if selected, otherwise use the program ID
-    const permissionGroup = selectedSpecializationId || selectedProgramId;
+    // Create a pool for each selected group and year combination
+    const selectedGroups = Object.entries(groupSelection).filter(
+      ([_, value]) => value.years.some((year) => year)
+    );
 
-    // Don't submit if no permission group is selected
-    if (!permissionGroup) {
-      toast.error("Please select a study program");
+    if (selectedGroups.length === 0) {
+      toast.error("Velg minst én gruppe og årstrinn");
       setIsSubmitting(false);
       return;
     }
 
-    // Convert dates to ISO strings for the API
-    const formattedData = {
-      ...data,
-      event: eventId,
-      permission_group: permissionGroup,
-      activation_date: data.activation_date
-        ? data.activation_date.toISOString()
-        : undefined,
-    };
+    try {
+      // Create pools for each selected group and year combination
+      for (const [key, value] of selectedGroups) {
+        const [type, id] = key.split("-");
+        const groupId = parseInt(id);
 
-    createPool.mutate(formattedData);
+        // Get the group name for the pool name
+        const groupName = type === "program" 
+          ? studyPrograms?.find(p => p.id === groupId)?.name
+          : allSpecializations?.find(s => s.id === groupId)?.name;
+
+        // Create a pool for each selected year
+        value.years.forEach(async (isSelected, yearIndex) => {
+          if (isSelected) {
+            const year = yearIndex + 1;
+            const poolData = {
+              event: eventId,
+              permission_group: groupId,
+              name: `${groupName} - ${year}. år`,
+              capacity: value.capacity,
+              activation_date: value.activationTime
+                ? value.activationTime.toISOString()
+                : undefined,
+            };
+
+            await createPool.mutateAsync(poolData);
+          }
+        });
+      }
+
+      toast.success("Alle pooler opprettet");
+    } catch (error) {
+      console.error("Error creating pools:", error);
+      toast.error("Feil ved opprettelse av pooler");
+    }
+
+    setIsSubmitting(false);
   };
 
-  // Update the name field when a study program or specialization is selected
-  useEffect(() => {
-    if (selectedSpecializationId) {
-      const specialization = specializations?.find(
-        (s) => s.id === selectedSpecializationId
-      );
-      if (specialization) {
-        form.setValue("name", specialization.name);
-      }
-    } else if (selectedProgramId) {
-      const program = studyPrograms?.find((p) => p.id === selectedProgramId);
-      if (program) {
-        form.setValue("name", program.name);
-      }
-    }
-  }, [
-    selectedProgramId,
-    selectedSpecializationId,
-    studyPrograms,
-    specializations,
-    form,
-  ]);
+  if (isLoadingPrograms || loadingSpecializations) {
+    return (
+      <div className="flex justify-center items-center h-64">
+        <LoadingSpinner size="lg" />
+      </div>
+    );
+  }
 
   return (
     <Form {...form}>
@@ -172,238 +196,32 @@ export function PoolForm({
       </div>
 
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div>
-            <FormLabel>Studieprogram</FormLabel>
-            <Select
-              onValueChange={(value) => {
-                try {
-                  const numValue = parseInt(value);
-                  setSelectedProgramId(numValue);
-                  // Reset specialization when program changes
-                  setSelectedSpecializationId(null);
-                  // Update form value
-                  form.setValue("permission_group", numValue);
-                } catch (error) {
-                  console.error("Error parsing study program value:", error);
-                }
-              }}
-              value={selectedProgramId?.toString() || ""}
-            >
-              <SelectTrigger>
-                <SelectValue placeholder="Velg studieprogram" />
-              </SelectTrigger>
-              <SelectContent>
-                {isLoadingPrograms ? (
-                  <div className="flex justify-center p-2">
-                    <LoadingSpinner size="sm" />
-                  </div>
-                ) : (
-                  studyPrograms?.map((program) => (
-                    <SelectItem key={program.id} value={program.id.toString()}>
-                      {program.name}
-                    </SelectItem>
-                  ))
-                )}
-              </SelectContent>
-            </Select>
-            <p className="text-sm text-gray-500 mt-1">
-              Velg studieprogram for denne poolen
-            </p>
-          </div>
-
-          {selectedProgramId &&
-            specializations &&
-            specializations.length > 0 && (
-              <div>
-                <FormLabel>Spesialisering (valgfritt)</FormLabel>
-                <Select
-                  onValueChange={(value) => {
-                    try {
-                      if (value === "none") {
-                        setSelectedSpecializationId(null);
-                        form.setValue("permission_group", selectedProgramId);
-                      } else {
-                        const numValue = parseInt(value);
-                        setSelectedSpecializationId(numValue);
-                        form.setValue("permission_group", numValue);
-                      }
-                    } catch (error) {
-                      console.error(
-                        "Error parsing specialization value:",
-                        error
-                      );
-                    }
-                  }}
-                  value={selectedSpecializationId?.toString() || "none"}
-                >
-                  <SelectTrigger>
-                    <SelectValue placeholder="Velg spesialisering (valgfritt)" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="none">Ingen spesialisering</SelectItem>
-                    {loadingSpecializations ? (
-                      <div className="flex justify-center p-2">
-                        <LoadingSpinner size="sm" />
-                      </div>
-                    ) : (
-                      specializations?.map((spec) => (
-                        <SelectItem key={spec.id} value={spec.id.toString()}>
-                          {spec.name}
-                        </SelectItem>
-                      ))
-                    )}
-                  </SelectContent>
-                </Select>
-                <p className="text-sm text-gray-500 mt-1">
-                  Velg spesialisering for denne poolen eller la stå tom for å
-                  bruke studieprogrammet
-                </p>
-              </div>
-            )}
+        <div className="space-y-4">
+          <FormLabel>Velg grupper og årstrinn</FormLabel>
+          <GroupSelectionTable
+            studyPrograms={transformedPrograms || []}
+            onChange={setGroupSelection}
+          />
+          <FormDescription>
+            Velg hvilke studieprogram og årstrinn som skal ha tilgang til arrangementet.
+            For hvert valg vil det opprettes en egen påmeldingspool.
+          </FormDescription>
         </div>
 
-        <FormField
-          control={form.control}
-          name="name"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Navn på pool</FormLabel>
-              <FormControl>
-                <Input
-                  placeholder="F.eks. 'Førsteårsstudenter' eller 'Åpen for alle'"
-                  {...field}
-                />
-              </FormControl>
-              <FormDescription>
-                Gi poolen et beskrivende navn som indikerer hvem den er for
-              </FormDescription>
-              <FormMessage />
-            </FormItem>
+        <Button
+          type="submit"
+          disabled={isSubmitting}
+          className="w-full md:w-auto"
+        >
+          {isSubmitting ? (
+            <>
+              <LoadingSpinner size={16} className="mr-2" />
+              Oppretter pooler...
+            </>
+          ) : (
+            "Opprett pooler"
           )}
-        />
-
-        <FormField
-          control={form.control}
-          name="capacity"
-          render={({ field }) => (
-            <FormItem>
-              <div className="flex items-center gap-2">
-                <FormLabel>Kapasitet</FormLabel>
-                <TooltipProvider>
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <Info className="h-4 w-4 text-muted-foreground cursor-help" />
-                    </TooltipTrigger>
-                    <TooltipContent>
-                      <p className="max-w-xs">
-                        Når kapasiteten er nådd, vil nye påmeldinger automatisk
-                        gå til venteliste
-                      </p>
-                    </TooltipContent>
-                  </Tooltip>
-                </TooltipProvider>
-              </div>
-              <FormControl>
-                <Input
-                  type="number"
-                  placeholder="Antall plasser (valgfritt)"
-                  {...field}
-                  onChange={(e) => {
-                    const value = e.target.value;
-                    field.onChange(value === "" ? undefined : parseInt(value));
-                  }}
-                />
-              </FormControl>
-              <FormDescription>
-                La stå tomt for ubegrenset kapasitet
-              </FormDescription>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-
-        <FormField
-          control={form.control}
-          name="activation_date"
-          render={({ field }) => (
-            <FormItem className="flex flex-col">
-              <div className="flex items-center gap-2">
-                <FormLabel>Aktiveringsdato</FormLabel>
-                <TooltipProvider>
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <Info className="h-4 w-4 text-muted-foreground cursor-help" />
-                    </TooltipTrigger>
-                    <TooltipContent>
-                      <p className="max-w-xs">
-                        Poolen vil ikke være synlig for påmelding før denne
-                        datoen
-                      </p>
-                    </TooltipContent>
-                  </Tooltip>
-                </TooltipProvider>
-              </div>
-              <Popover>
-                <PopoverTrigger asChild>
-                  <FormControl>
-                    <Button
-                      variant={"outline"}
-                      className={cn(
-                        "w-full pl-3 text-left font-normal",
-                        !field.value && "text-muted-foreground"
-                      )}
-                    >
-                      {field.value ? (
-                        format(field.value, "PPP HH:mm")
-                      ) : (
-                        <span>Velg dato og tid (valgfritt)</span>
-                      )}
-                      <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-                    </Button>
-                  </FormControl>
-                </PopoverTrigger>
-                <PopoverContent className="w-auto p-0" align="start">
-                  <Calendar
-                    mode="single"
-                    selected={field.value}
-                    onSelect={field.onChange}
-                    initialFocus
-                  />
-                  <div className="p-3 border-t border-border">
-                    <Input
-                      type="time"
-                      value={field.value ? format(field.value, "HH:mm") : ""}
-                      onChange={(e) => {
-                        const [hours, minutes] = e.target.value.split(":");
-                        const newDate = field.value
-                          ? new Date(field.value)
-                          : new Date();
-                        newDate.setHours(parseInt(hours, 10));
-                        newDate.setMinutes(parseInt(minutes, 10));
-                        field.onChange(newDate);
-                      }}
-                    />
-                  </div>
-                </PopoverContent>
-              </Popover>
-              <FormDescription>
-                Når poolen skal bli tilgjengelig for påmelding
-              </FormDescription>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-
-        <div className="flex justify-end">
-          <Button
-            type="submit"
-            disabled={isSubmitting}
-            className="bg-tpBlue hover:bg-tpBlue/90"
-          >
-            {isSubmitting ? <LoadingSpinner size="sm" /> : "Opprett pool"}
-          </Button>
-        </div>
+        </Button>
       </form>
     </Form>
   );
