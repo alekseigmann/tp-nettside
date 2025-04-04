@@ -5,8 +5,9 @@ import { Skeleton } from "@/components/ui/skeleton";
 import CareerStatsHeader from "@/components/user/CareerStatsHeader";
 import JobListingsTable from "@/components/user/JobListingsTable";
 import { isAdmin } from "@/utils/supabase/auth";
+import JobadDisplay from "@/components/user/JobadDisplay";
 
-export default async function Karriere() {
+export default async function Jobads() {
   try {
     // Fetch jobs and companies using server-side tRPC
     const [jobs, companies] = await Promise.all([
@@ -26,16 +27,18 @@ export default async function Karriere() {
 
     return (
       <div className="flex flex-col min-h-screen max-w-screen">
-        <CareerStatsHeader
-          totalJobs={totalJobs}
-          uniqueCompanies={uniqueCompanies}
-        />
-        {/* Pass server-fetched data to client component */}
-        <JobListingsTable
-          jobads={jobs || []}
-          companies={companies || []}
-          isAdmin={adminStatus}
-        />
+        <div className="relative">
+          <img
+            className="w-full h-[400px] object-cover"
+            src="https://wbvqhlhkrjfsqradtgxa.supabase.co/storage/v1/object/public/images/background/Jobad.png"
+            alt=""
+          />
+          <h1 className="absolute text-header top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 text-white text-4xl font-bold">
+            Stillingsannonser
+          </h1>
+        </div>
+
+        <JobadDisplay jobads={jobs || []} companies={companies || []} isAdmin={adminStatus}></JobadDisplay>
       </div>
     );
   } catch (error) {
