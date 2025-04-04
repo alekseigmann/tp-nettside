@@ -1,22 +1,26 @@
-type url = {
-    url: String,
-  }
-  
-  export default function Undergrupper({url}:url) {
-      return (
-        <div>
-  
-          <div className="bg-pink-100 p-6 rounded-lg shadow-md flex-col items-center gap-4">
-            <div>
-              <h1 className="text-2xl font-bold">Styret</h1>
-              <p className="mb-6">
-                I styret sitter Teknologiportens leder, nestleder og personalansvarlig, samt seks undergruppeledere. Hovedoppgaven til styret er å sørge for den daglige driften av organisasjonen.
-              </p>
-            <img src="/public/logo/styret (1).jpg" alt="Styret" className="rounded-lg shadow-lg" />
-            </div>
-          </div>
-    
-          
+import React from "react";
+import { TPMember } from "@/app/global";
+
+type Props = {
+  tpmembers?: TPMember[];
+};
+const imageUrl =
+    "https://wbvqhlhkrjfsqradtgxa.supabase.co/storage/v1/object/public/images/subgroup/styret.jpg";
+
+
+    const Styret = ({ tpmembers = [] }: Props) => {
+    return (
+        <div className="flex w-full h-[70vh]">
+          <img
+            src={imageUrl}
+            alt="Brukbart julekort"
+            className="w-full h-full object-cover"
+            style={{ objectPosition: "50% 15%" }}
+          />
         </div>
-      );
-    }
+
+        
+    )
+}
+
+export default Styret;

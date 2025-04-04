@@ -3,6 +3,7 @@
 import { TPMember } from "@/app/global";
 import Alle from "@/app/om-oss/knapper/Medarbeidere/Alle/page";
 import IT from "@/app/om-oss/knapper/Medarbeidere/IT/page";
+import Markedsforing from "@/app/om-oss/knapper/Medarbeidere/Markedsforing/page";
 import Naeringsliv from "@/app/om-oss/knapper/Medarbeidere/Naeringsliv/page";
 import Okonomi from "@/app/om-oss/knapper/Medarbeidere/Okonomi/page";
 import Planlegging from "@/app/om-oss/knapper/Medarbeidere/Planlegging/page";
@@ -23,12 +24,13 @@ const Medarbeideredisplay = ({ tpmembers, url }: MedarbeideredisplayProps) => {
     const buttons = [
         { label: "Alle", content: <Alle tpmembers={tpmembers} /> },
         { label: "IT", content: <IT tpmembers={tpmembers} /> },
-        { label: "Styret", content: <Styret url={undefined}/> },
-        { label: "Partnere", content: <Naeringsliv tpmembers={tpmembers} /> },
+        { label: "Styret", content: <Styret tpmembers={tpmembers}/> },
         { label: "Naeringsliv", content: <Naeringsliv tpmembers={tpmembers} /> },
-        { label: "Linjeforeninger", content: <Okonomi tpmembers={tpmembers} /> },
-        { label: "Undergrupper", content: <Planlegging tpmembers={tpmembers} /> },
-        { label: "Prospective", content: <Prosjekt tpmembers={tpmembers} /> },
+        { label: "Økonomi", content: <Okonomi tpmembers={tpmembers} /> },
+        { label: "Planlegging", content: <Planlegging tpmembers={tpmembers} /> },
+        { label: "Prosjekt", content: <Prosjekt tpmembers={tpmembers} /> },
+        { label: "Markedsføring", content: <Markedsforing tpmembers={tpmembers} /> },
+
     ];
 
     const buttonClass =
