@@ -8,7 +8,7 @@ import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { format, parseISO } from "date-fns";
 import { nb } from "date-fns/locale";
-import EventCardFrontpage from "../home/EventCardFrontpage";
+import EventCardFrontpage from "../user/EventCardFrontpage";
 
 interface EventsSectionProps {
   events: Event[] | undefined;

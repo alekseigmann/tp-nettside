@@ -10,6 +10,9 @@ import { HeroSection } from "@/components/home/HeroSection";
 import { EventsSection } from "@/components/home/EventsSection";
 import { PartnersSection } from "@/components/home/PartnersSection";
 import { JobListingsSection } from "@/components/home/JobListingsSection";
+import Link from "next/link";
+import { EventSection2 } from "@/components/home/EventSection2";
+import { GlosSection } from "@/components/home/GlosSection";
 
 export default async function Home() {
   // Get user and student data from the cached helper function
@@ -94,7 +97,8 @@ export default async function Home() {
 
   return (
     <div className="flex flex-col space-y-10 pb-20 pt-20">
-      <HeroSection heroImages={heroImages} />
+      {/*HeroSection */}
+      <GlosSection heroImages={heroImages} />
 
       {/* Show toast for email confirmation if applicable */}
       {isNewlyConfirmed && <EmailConfirmationToast />}
@@ -107,8 +111,10 @@ export default async function Home() {
       )}
 
       {/* Featured events */}
+
+      {/* EventSection */}
       {upcomingEvents && upcomingEvents.length > 0 && (
-        <EventsSection events={upcomingEvents} />
+        <EventSection2 events={upcomingEvents} />
       )}
 
       {/* Featured partners */}

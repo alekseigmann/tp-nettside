@@ -1,14 +1,16 @@
-"use client"
+"use client";
 
 import { useEffect, useState } from "react";
-
 import {
-    Carousel,
-    CarouselApi,
-    CarouselContent,
-    CarouselItem,
-  } from "@/components/ui/carousel";
-
+  Carousel,
+  CarouselApi,
+  CarouselContent,
+  CarouselItem,
+} from "@/components/ui/carousel";
 import Link from "next/link";
 
-//export default EventCarousel;
+interface EventCarouselProps {
+  events: Event[] | undefined;
+}
+
+export const EventCarousel = { events };
