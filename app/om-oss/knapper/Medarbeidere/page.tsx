@@ -2,7 +2,7 @@
 
 import React from "react";
 import { TPMember } from "@/app/global";
-import Medarbeideredisplay from "@/app/components/medarbeideredisplay";
+import Medarbeideredisplay from "@/components/medarbeideredisplay";
 type Medarbeidereprops = {
     tpmembers: TPMember[],
 }
@@ -15,7 +15,8 @@ const Medarbeidere = ({ tpmembers }: Medarbeidereprops) => {
                 <h1 className="text-2xl md:text-3xl lg:text-4xl font-semibold mb-6">
                     Andre Kolonne
                 </h1>
-                <p>Legg til annen informasjon her</p>
+                
+                <Medarbeideredisplay url={""} tpmembers={[]}></Medarbeideredisplay>
             </div>
             {/* Andre div */}
             <div className="bg-red-100 h-screen ml-10 m-10 p-4 w-1/2">
