@@ -4,13 +4,11 @@ import { createClient } from "@/utils/supabase/server";
 export default async function About_us() {
   const supabase = createClient();
 
-  // const { data, error } = await supabase.from("TPMember").select("*");
-  //   .from("images")
-  //   .getPublicUrl("subgroup");
+  const { data, error } = await (await supabase).from("TPMember").select("*");
 
-  // if (error) {
-  //   return error.message;
-  // }
+  if (error) {
+    return error.message;
+  }
 
   // console.log(url);
   const imageUrl =
@@ -31,7 +29,7 @@ export default async function About_us() {
 
       {/* Innhold som er under hero-banneret */}
       <div className="flex flex-1 flex-col p-6 space-y-6 overflow-y-auto">
-        <Aboutusdisplay tpmembers={[]} url={imageUrl} />
+        <Aboutusdisplay tpmembers={data} url={imageUrl} />
       </div>
     </div>
   );
