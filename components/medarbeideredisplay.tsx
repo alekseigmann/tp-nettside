@@ -25,7 +25,7 @@ const Medarbeideredisplay = ({ tpmembers, url }: MedarbeideredisplayProps) => {
         { label: "Alle", content: <Alle tpmembers={tpmembers} /> },
         { label: "IT", content: <IT tpmembers={tpmembers} /> },
         { label: "Styret", content: <Styret tpmembers={tpmembers}/> },
-        { label: "Naeringsliv", content: <Naeringsliv tpmembers={tpmembers} /> },
+        { label: "Næringsliv", content: <Naeringsliv tpmembers={tpmembers} /> },
         { label: "Økonomi", content: <Okonomi tpmembers={tpmembers} /> },
         { label: "Planlegging", content: <Planlegging tpmembers={tpmembers} /> },
         { label: "Prosjekt", content: <Prosjekt tpmembers={tpmembers} /> },
@@ -34,12 +34,13 @@ const Medarbeideredisplay = ({ tpmembers, url }: MedarbeideredisplayProps) => {
     ];
 
     const buttonClass =
-        "bg-tpBlue text-gray-100 p-3 pr-16 pl-16 rounded-lg border-b border-gray-100 hover:bg-blue-700 hover:text-white hover:border-blue-500 transition-all duration-300 shadow-md hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-opacity-50";
+    "bg-tpBlue text-gray-100 p-3 pr-16 pl-16 border-b border-gray-100 hover:bg-blue-700 hover:text-white <rounded-2></rounded-2> hover:border-blue-500 transition-all duration-300 shadow-md hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-opacity-50";
 
     return (
         <div className="flex flex-row w-full min-h-screen">
             {/* Knapper på venstre side */}
-            <div className="flex flex-col gap-4 w-1/4 bg-green-200 p-6">
+            <div className="flex flex-col w-1/4 p-6">
+                
                 {buttons.map((button, index) => (
                     <button
                         key={index}

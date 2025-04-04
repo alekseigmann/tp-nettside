@@ -15,7 +15,6 @@ const Medarbeidere = ({ tpmembers }: Medarbeidereprops) => {
     return (
         <div className="flex space-x-8 p-4">
             <Medarbeideredisplay url={""} tpmembers={tpmembers}></Medarbeideredisplay>
-            {/* Andre div */}
 
         </div>
     );

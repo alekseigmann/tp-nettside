@@ -28,11 +28,11 @@ function Aboutusdisplay({ tpmembers, url }: aboutusdisplayprops) {
     ];
 
 
-    const buttonClass = "bg-tpBlue text-gray-100 p-3 pr-16 pl-16 rounded-lg border-b border-gray-100 hover:bg-blue-700 hover:text-white hover:border-blue-500 transition-all duration-300 shadow-md hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-opacity-50";
+    const buttonClass = "bg-tpBlue text-gray-100 p-3 pr-16 pl-16 rounded-md border-b border-gray-100 hover:bg-blue-700 hover:text-white hover:border-blue-500 transition-all duration-300 shadow-md hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-opacity-50";
 
     return (
         <div className="flex flex-col w-full items-center space-y-6">
-            <div className="flex flex-row flex-wrap gap-4 justify-center w-full p-4 bg-green-200">
+            <div className="flex flex-row flex-wrap gap-4 justify-center  w-full p-4 bg-Tp-bg">
                 {buttons.map((button, index) => (
                     <button
                         key={index}
