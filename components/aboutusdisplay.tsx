@@ -5,7 +5,6 @@ import OmOss from "@/app/om-oss/knapper/Om_oss/page";
 import Medarbeidere from "@/app/om-oss/knapper/Medarbeidere/page";
 import Partnere from "@/app/om-oss/knapper/Partnere/page";
 import Linjeforeninger from "@/app/om-oss/knapper/Linjeforeninger/page";
-import Undergrupper from "@/app/om-oss/knapper/Medarbeidere/Styret/page";
 import Prospective from "@/app/om-oss/knapper/Prospective/page";
 
 type aboutusdisplayprops = {
@@ -23,7 +22,6 @@ function Aboutusdisplay({ tpmembers, url }: aboutusdisplayprops) {
         { label: "Medarbeidere", content: <Medarbeidere tpmembers={tpmembers} /> },
         { label: "Partnere", content: <Partnere /> },
         { label: "Linjeforeninger", content: <Linjeforeninger /> },
-        { label: "Undergrupper", content: <Undergrupper url={url} /> },
         { label: "Prospective", content: <Prospective /> },
     ];
 
