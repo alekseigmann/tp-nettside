@@ -2,21 +2,15 @@
 
 import { JobadForm } from "@/components/forms/JobadForm";
 import { Button } from "@/components/ui/button";
-import { FullPageLoader } from "@/components/ui/loading-spinner";
 import { Skeleton } from "@/components/ui/skeleton";
 import { trpc } from "@/server/api/trpc/client";
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
 
 export default function EditJobadPage({ params }: { params: { id: string } }) {
-    const [isInitialLoading, setIsInitialLoading] = useState(true);
     const router = useRouter();
     const jobadId = params.id;
-
-    // Check if user is admin
-    const { data: isAdmin, isLoading: isAdminLoading } = trpc.admin.isAdmin.useQuery();
 
     // Fetch the job ad data
     const { data: jobad, isLoading: jobadLoading } = trpc.jobs.getOne.useQuery(jobadId);
@@ -24,38 +18,7 @@ export default function EditJobadPage({ params }: { params: { id: string } }) {
     // Fetch companies for the dropdown
     const { data: companies, isLoading: companiesLoading } = trpc.companies.getAll.useQuery();
 
-    const isLoading = companiesLoading || isAdminLoading || jobadLoading;
-
-    // Set a timeout to hide the full-page loader after data is loaded or after 3 seconds
-    useEffect(() => {
-        const timer = setTimeout(() => {
-            setIsInitialLoading(false);
-        }, 3000);
-
-        if (!isLoading) {
-            clearTimeout(timer);
-            setIsInitialLoading(false);
-        }
-
-        return () => clearTimeout(timer);
-    }, [isLoading]);
-
-    // Redirect non-admin users
-    useEffect(() => {
-        if (!isAdminLoading && isAdmin === false) {
-            router.push("/unauthorized");
-        }
-    }, [isAdmin, isAdminLoading, router]);
-
-    // Show full-page loader during initial loading
-    if (isInitialLoading) {
-        return <FullPageLoader />;
-    }
-
-    // If not admin and loading is complete, show nothing (will be redirected)
-    if (!isAdmin && !isAdminLoading) {
-        return null;
-    }
+    const isLoading = companiesLoading || jobadLoading;
 
     // Show skeleton loading state if data is still loading
     if (isLoading) {
