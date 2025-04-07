@@ -1,6 +1,6 @@
 "use client";
 
-import type { Company, Event } from "@/app/global";
+import type { Company } from "@/app/global";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -11,28 +11,24 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { DataTable } from "@/components/ui/data-table";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { TableSortHeader } from "@/components/ui/table-sort-header";
-import useGroups from "@/hooks/useGroups";
 import { trpc } from "@/server/api/trpc/client";
-import { CellContext, ColumnDef, Row } from "@tanstack/react-table";
 import { format } from "date-fns";
 import { nb } from "date-fns/locale";
 import {
   Calendar,
-  Clock,
   MapPin,
   MoreVertical,
   PencilIcon,
   Plus,
+  Trash2,
+  Utensils
   Trash2,
 } from "lucide-react";
 import Image from "next/image";
@@ -40,13 +36,127 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
-import FilterToolbar from "./FilterToolbar";
+import EventFilter from "./EventFilter";
+
+interface Event {
+  id: number;
+  title: string;
+  start_time: string;
+  location: string;
+  food_location: string;
+  company: number;
+  active?: boolean;
+  type?: string; // Add type for filtering
+}
 
 type EventListingsTableProps = {
   events: Event[];
   companies: Company[];
   eventPools?: any[];
   isAdmin?: boolean;
+};
+
+const EventCard = ({ 
+  event, 
+  company, 
+  onEventClick,
+  isAdmin,
+  onDeleteClick,
+  onEditClick 
+}: { 
+  event: Event; 
+  company: Company;
+  onEventClick: () => void;
+  isAdmin?: boolean;
+  onDeleteClick?: (e: React.MouseEvent) => void;
+  onEditClick?: (e: React.MouseEvent) => void;
+}) => {
+  return (
+    <div 
+      className="bg-white rounded-lg p-6 mb-4 shadow-sm hover:shadow-md transition-shadow cursor-pointer"
+      onClick={onEventClick}
+    >
+      <div className="flex justify-between items-start">
+        <div className="flex-1">
+          <div className="flex items-center gap-4">
+            <div className="w-8">
+              <Image
+                src="/logo/teknologiporten_rod.png"
+                alt="Teknologiporten"
+                width={32}
+                height={48}
+                className="object-contain"
+              />
+            </div>
+            <div>
+              <h3 className="text-lg font-medium mb-2">Bedriftspresentasjon med</h3>
+              <h2 className="text-xl font-bold mb-4">{company.company_name}</h2>
+              
+              <div className="space-y-2">
+                <div className="flex items-center gap-2">
+                  <Calendar className="h-4 w-4" />
+                  <span>{format(new Date(event.start_time), "dd.MM.yyyy 'kl' HH:mm", { locale: nb })}</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <MapPin className="h-4 w-4" />
+                  <span>{event.location}</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Utensils className="h-4 w-4" />
+                  <span>{event.food_location}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div className="flex flex-col items-end gap-4">
+          <div className="w-32">
+            {company.logo_url ? (
+              <Image
+                src={company.logo_url}
+                alt={company.company_name}
+                width={128}
+                height={64}
+                className="object-contain"
+              />
+            ) : (
+              <div className="w-32 h-16 bg-gray-100 flex items-center justify-center rounded">
+                <span className="text-gray-400 text-sm">{company.company_name.substring(0, 2).toUpperCase()}</span>
+              </div>
+            )}
+          </div>
+          {isAdmin && (
+            <div onClick={(e) => e.stopPropagation()}>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" className="h-8 w-8 p-0">
+                    <span className="sr-only">Åpne meny</span>
+                    <MoreVertical className="h-4 w-4" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  <DropdownMenuItem
+                    className="cursor-pointer"
+                    onClick={onEditClick}
+                  >
+                    <PencilIcon className="mr-2 h-4 w-4" />
+                    Rediger
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    className="text-red-600 cursor-pointer"
+                    onClick={onDeleteClick}
+                  >
+                    <Trash2 className="mr-2 h-4 w-4" />
+                    Slett
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
 };
 
 export default function EventListingsTable({
@@ -57,18 +167,14 @@ export default function EventListingsTable({
 }: EventListingsTableProps) {
   const router = useRouter();
   const [searchquery, setSearchquery] = useState("");
-  const [eventType, setEventType] = useState("all");
+  const [selectedYear, setSelectedYear] = useState("");
   const [selectedLine, setSelectedLine] = useState<string | null>(null);
-
-  // State for delete confirmation dialog
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [eventToDelete, setEventToDelete] = useState<Event | null>(null);
 
-  // tRPC mutation for deleting an event
   const deleteEventMutation = trpc.events.deleteEvent.useMutation({
     onSuccess: () => {
       toast.success("Arrangement slettet");
-      // Refresh the page to update the list
       router.refresh();
     },
     onError: (error) => {
@@ -76,35 +182,19 @@ export default function EventListingsTable({
     },
   });
 
-  // Function to handle delete button click
   const handleDeleteClick = (e: React.MouseEvent, event: Event) => {
-    e.stopPropagation(); // Prevent row click event
+    e.stopPropagation();
     setEventToDelete(event);
     setDeleteDialogOpen(true);
   };
 
-  // Function to confirm deletion
   const confirmDelete = () => {
-    if (eventToDelete && eventToDelete.id) {
+    if (eventToDelete?.id) {
       deleteEventMutation.mutate(eventToDelete.id);
     }
     setDeleteDialogOpen(false);
     setEventToDelete(null);
   };
-
-  // Fetch study programs using the useGroups hook
-  const { getStudyPrograms } = useGroups();
-  const { data: studyPrograms, isLoading: programsLoading } =
-    getStudyPrograms();
-
-  // Helper functions
-  function getCompanyLogo(companyId: number | null) {
-    if (!companyId) return null;
-    const company = companies.find(
-      (c) => c.id === companyId || c.org_number === companyId
-    );
-    return company?.logo_url || null;
-  }
 
   function getCompanyName(companyId: number | null) {
     if (!companyId) return "Unknown Company";
@@ -114,86 +204,10 @@ export default function EventListingsTable({
     return company?.company_name || "Unknown Company";
   }
 
-  function formatDate(dateString: string | null) {
-    if (!dateString) return "Ingen dato";
-    try {
-      return format(new Date(dateString), "dd.MM.yyyy", { locale: nb });
-    } catch (error) {
-      console.error("Error formatting date:", error);
-      return "Ingen dato";
-    }
-  }
-
-  function formatTime(timeString: string | null) {
-    if (!timeString) return "";
-    try {
-      return format(new Date(timeString), "HH:mm", { locale: nb });
-    } catch (error) {
-      console.error("Error formatting time:", error);
-      return "";
-    }
-  }
-
-  function resetFilters() {
-    setEventType("all");
-    setSelectedLine(null);
-    setSearchquery("");
-  }
-
-  // Event types
-  const eventTypes = [
-    { value: "all", label: "Alle typer" },
-    { value: "bedpres", label: "Bedriftspresentasjon" },
-    { value: "workshop", label: "Workshop" },
-    { value: "social", label: "Sosialt" },
-    { value: "course", label: "Kurs" },
-    { value: "other", label: "Annet" },
-  ];
-
-  // Create study lines options from fetched data
-  const studyLineOptions = useMemo(() => {
-    const options = [{ value: "all", label: "Alle studielinjer" }];
-
-    if (studyPrograms && studyPrograms.length > 0) {
-      studyPrograms.forEach((program) => {
-        options.push({
-          value: program.id.toString(),
-          label: program.name,
-        });
-      });
-    }
-
-    return options;
-  }, [studyPrograms]);
-
-  // Filter configuration for the toolbar
-  const filterConfig = useMemo(
-    () => [
-      {
-        id: "eventType",
-        label: "Arrangementstype",
-        value: eventType,
-        setValue: setEventType,
-        options: eventTypes,
-      },
-      {
-        id: "studyLine",
-        label: "Studielinje",
-        value: selectedLine || "all",
-        setValue: (value: string) =>
-          setSelectedLine(value === "all" ? null : value),
-        options: studyLineOptions,
-      },
-    ],
-    [eventType, selectedLine, studyLineOptions]
-  );
-
-  // Create a map of event IDs to their associated study program IDs
   const eventToStudyProgramMap = useMemo(() => {
     if (!eventPools) return new Map();
 
     const map = new Map<number, Set<number>>();
-
     eventPools.forEach((pool) => {
       if (pool.event && pool.permission_group) {
         if (!map.has(pool.event)) {
@@ -206,13 +220,8 @@ export default function EventListingsTable({
     return map;
   }, [eventPools]);
 
-  // Filter events based on all criteria
   const filteredEvents = useMemo(() => {
     return events.filter((event) => {
-      // For event type, we'll use a custom property or just show all
-      const matchesEventType = eventType === "all" ? true : true;
-
-      // Enhanced search query to check multiple fields
       const matchesSearchQuery = searchquery
         ? // Check title
           (event.title?.toLowerCase().includes(searchquery.toLowerCase()) ??
@@ -227,10 +236,10 @@ export default function EventListingsTable({
               .includes(searchquery.toLowerCase()))
         : true;
 
-      // Check if the event is associated with the selected study program
-      const matchesStudyProgram = selectedLine
-        ? (eventToStudyProgramMap.get(event.id)?.has(parseInt(selectedLine)) ??
-          false)
+      const matchesLine = selectedLine
+        ? selectedLine === "Alle"
+          ? true
+          : selectedLine === event.type
         : true;
 
       // Only include events that match all active filters
@@ -393,35 +402,51 @@ export default function EventListingsTable({
   };
 
   return (
-    <div className="container mx-auto px-4 py-8">
-      <div className="flex justify-between items-center mb-6">
-        <h2 className="text-2xl font-bold text-tpBlue">Arrangementer</h2>
-        {isAdmin && (
-          <Link href="/arrangementer/ny">
-            <Button className="flex items-center gap-2 bg-tpBlue hover:bg-tpPink">
-              <Plus className="h-4 w-4" />
-              Nytt arrangement
-            </Button>
-          </Link>
-        )}
-      </div>
-
-      {/* Filter Toolbar */}
-      <FilterToolbar
+    <div className="flex gap-8 p-8 bg-gray-50">
+      {/* New EventFilter Component */}
+      <EventFilter
         searchQuery={searchquery}
         setSearchQuery={setSearchquery}
-        filters={filterConfig}
-        resetFilters={resetFilters}
-        searchPlaceholder="Søk etter arrangementer..."
+        selectedYear={selectedYear}
+        setSelectedYear={setSelectedYear}
+        selectedLine={selectedLine}
+        setSelectedLine={setSelectedLine}
       />
 
-      {/* Events table */}
-      <div className="bg-white rounded-lg">
-        <DataTable
-          columns={columns}
-          data={filteredEvents}
-          onRowClick={handleRowClick}
-        />
+      {/* Main Content */}
+      <div className="flex-1">
+        {isAdmin && (
+          <div className="mb-6">
+            <Link href="/arrangementer/ny">
+              <Button className="flex items-center gap-2">
+                <Plus className="h-4 w-4" />
+                Nytt arrangement
+              </Button>
+            </Link>
+          </div>
+        )}
+
+        <div className="space-y-4">
+          {filteredEvents.map((event) => {
+            const company = companies.find(c => c.id === event.company || c.org_number === event.company);
+            if (!company) return null;
+            
+            return (
+              <EventCard
+                key={event.id}
+                event={event}
+                company={company}
+                isAdmin={isAdmin}
+                onEventClick={() => handleRowClick(event)}
+                onDeleteClick={(e) => handleDeleteClick(e, event)}
+                onEditClick={(e) => {
+                  e.stopPropagation();
+                  router.push(`/arrangementer/${event.id}/rediger`);
+                }}
+              />
+            );
+          })}
+        </div>
       </div>
 
       {/* Delete Confirmation Dialog */}
