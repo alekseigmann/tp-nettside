@@ -27,10 +27,18 @@ export default async function Arrangementer() {
 
     return (
       <div className="flex flex-col min-h-screen max-w-screen">
+        {/*
         <EventStatsHeader
           totalEvents={totalEvents}
           uniqueCompanies={uniqueCompanies}
         />
+         */}
+
+        {/* IMAGE SECTION */}
+        <div className="bg-tpBlue h-96 text-white flex justify-center items-center">
+          Image
+        </div>
+
         {/* Pass server-fetched data to client component */}
         <EventListingsTable
           events={events || []}
