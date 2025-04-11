@@ -2,15 +2,12 @@
 
 import { useState, useEffect } from "react";
 import Aboutusdisplay from "@/components/aboutusdisplay";
-import { createClient } from "@/utils/supabase/client"; // NB: bruk `client` her!
-import { TPMember } from "@/app/global"; // eller der du definerer den
-
+import { createClient } from "@/utils/supabase/client";
+import { TPMember } from "@/app/global";
 
 export default function About_us() {
   const [tpmembers, setTpmembers] = useState<TPMember[]>([]);
   const [selectedView, setSelectedView] = useState("OmOss");
-
-  
 
   const imageMap: Record<string, string> = {
     OmOss: "https://wbvqhlhkrjfsqradtgxa.supabase.co/storage/v1/object/public/images/about_us/Generelt.png",
@@ -22,7 +19,18 @@ export default function About_us() {
 
   const imageUrl = imageMap[selectedView] || imageMap["OmOss"];
 
-  // Hent data fra Supabase på klienten
+  // Definer crop-klasse for hvert bilde
+  const cropMap: Record<string, string> = {
+    OmOss: "object-[30%_40%]",
+    Medarbeidere: "object-[20%_5%]",
+    Partnere: "object-[50%_30%]",
+    Linjeforeninger: "object-[0%_30%]",
+    Prospective: "object-[30%_50%]", // Kan justeres separat hvis ønskes
+  };
+
+  // Hent crop-klass basert på selectedView
+  const cropClass = cropMap[selectedView] || "object-center"; // Fallback hvis noe går galt
+
   useEffect(() => {
     const fetchData = async () => {
       const supabase = createClient();
@@ -41,7 +49,7 @@ export default function About_us() {
         <img
           src={imageUrl}
           alt="Hero-bilde"
-          className="w-full h-full object-cover object-[0%_00%]"
+          className={`w-full h-full object-cover ${cropClass} transition-all duration-500`}
         />
       </div>
 
