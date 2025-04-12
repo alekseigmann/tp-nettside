@@ -9,7 +9,7 @@ const imageUrl =
   "https://wbvqhlhkrjfsqradtgxa.supabase.co/storage/v1/object/public/images/subgroup/it.jpg";
 
 const IT = ({ tpmembers = [] }: Props) => {
-  const allowedPositions = ["it", "it sjef"];
+  const allowedPositions = ["it-sjef", "it sjef", "it"];
 
   const filteredMembers = tpmembers.filter((member) =>
     allowedPositions.includes(member.position?.toLowerCase())

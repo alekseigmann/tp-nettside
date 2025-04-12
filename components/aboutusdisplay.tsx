@@ -31,7 +31,7 @@ function Aboutusdisplay({
     { label: "Medarbeidere", content: <Medarbeidere tpmembers={tpmembers} />, view: "Medarbeidere" },
     { label: "Partnere", content: <Partnere />, view: "Partnere" },
     { label: "Linjeforeninger", content: <Linjeforeninger />, view: "Linjeforeninger" },
-    { label: "Prospective", content: <Prospective />, view: "Prospective" },
+    { label: "Prospective", content: <Prospective tpmembers={tpmembers} />, view: "Prospective" },
   ];
 
   const buttonClass =
