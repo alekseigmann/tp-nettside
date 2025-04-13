@@ -29,6 +29,10 @@ export default function DeleteJobButton({ jobId }: DeleteJobButtonProps) {
       router.push("/jobads");
     },
     onError: (error) => {
+      if (error.data?.code === "UNAUTHORIZED") {
+        toast.error("Du har ikke tilgang til å slette stillingsannonser");
+        return;
+      }
       toast.error("Kunne ikke slette stillingsannonsen. Prøv igjen senere.");
       console.error("Error deleting job:", error);
     },
