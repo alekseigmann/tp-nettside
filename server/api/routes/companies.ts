@@ -45,7 +45,7 @@ export const companiesRouter = createTRPCRouter({
       .from("Company")
       .select()
       .limit(1)
-      .eq("id", input)
+      .eq("org_number", input)
       .single();
     return result.data;
   }),

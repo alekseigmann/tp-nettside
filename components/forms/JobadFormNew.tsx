@@ -56,7 +56,7 @@ const industryOptions = [
 
 interface JobadFormProps {
   initialData?: JobadFormValues;
-  companies: { id: number; company_name: string }[];
+  companies: { org_number: number; company_name: string }[];
 }
 
 export function JobadFormNew({ initialData, companies }: JobadFormProps) {
@@ -84,7 +84,7 @@ export function JobadFormNew({ initialData, companies }: JobadFormProps) {
   const createJob = trpc.jobs.createJob.useMutation({
     onSuccess: () => {
       toast.success("Job ad created successfully");
-      router.push("/karriere");
+      router.push("/jobads");
       router.refresh();
     },
     onError: (error) => {
@@ -272,8 +272,8 @@ export function JobadFormNew({ initialData, companies }: JobadFormProps) {
                   <SelectContent>
                     {companies.map((company) => (
                       <SelectItem
-                        key={company.id}
-                        value={company.id.toString()}
+                        key={company.org_number}
+                        value={company.org_number.toString()}
                       >
                         {company.company_name}
                       </SelectItem>
