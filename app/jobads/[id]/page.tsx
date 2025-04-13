@@ -26,7 +26,6 @@ export default async function JobadDetails({
   params: { id: string };
 }) {
   try {
-    console.log(params.id)
     const jobId = params.id;
     const job = await trpc.jobs.getOne(jobId);
 

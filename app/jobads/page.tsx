@@ -7,7 +7,7 @@ import JobListingsTable from "@/components/user/JobListingsTable";
 import { isAdmin } from "@/utils/supabase/auth";
 import JobadDisplay from "@/components/user/JobadDisplay";
 
-export default async function Jobads() {
+export default async function JobAds() {
   try {
     // Fetch jobs and companies using server-side tRPC
     const [jobs, companies] = await Promise.all([
@@ -38,7 +38,7 @@ export default async function Jobads() {
           </h1>
         </div>
 
-        <JobadDisplay jobads={jobs || []} companies={companies || []} isAdmin={adminStatus}></JobadDisplay>
+        <JobadDisplay jobads={jobs || []} companies={companies || []} isAdmin={adminStatus}/>
       </div>
     );
   } catch (error) {
