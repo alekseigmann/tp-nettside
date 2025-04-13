@@ -57,7 +57,7 @@ const industryOptions = [
 
 interface JobadFormProps {
   initialData?: JobadFormValues & { id?: number };
-  companies: { id: number; company_name: string }[];
+  companies: { org_number: number; company_name: string }[];
   isEditing?: boolean;
 }
 
@@ -173,7 +173,7 @@ export function JobadForm({ initialData, companies, isEditing = false }: JobadFo
   const createJob = trpc.jobs.createJob.useMutation({
     onSuccess: () => {
       toast.success("Stillingsannonse opprettet");
-      router.push("/karriere");
+      router.push("/jobads");
       router.refresh();
     },
     onError: (error) => {
@@ -186,7 +186,7 @@ export function JobadForm({ initialData, companies, isEditing = false }: JobadFo
   const updateJob = trpc.jobs.updateJob.useMutation({
     onSuccess: () => {
       toast.success("Stillingsannonse oppdatert");
-      router.push("/karriere");
+      router.push("/jobads");
       router.refresh();
     },
     onError: (error) => {
@@ -392,8 +392,8 @@ export function JobadForm({ initialData, companies, isEditing = false }: JobadFo
                   <SelectContent>
                     {companies.map((company) => (
                       <SelectItem
-                        key={company.id}
-                        value={company.id.toString()}
+                        key={company.org_number}
+                        value={company.org_number.toString()}
                       >
                         {company.company_name}
                       </SelectItem>
