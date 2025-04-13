@@ -29,6 +29,7 @@ export default async function JobadDetails({
     const jobId = params.id;
     const job = await trpc.jobs.getOne(jobId);
 
+
     if (!job) {
       return (
         <div className="container mx-auto py-16 px-4 text-center">
@@ -38,7 +39,7 @@ export default async function JobadDetails({
           <p className="mb-8">
             Vi kunne ikke finne stillingsannonsen du leter etter.
           </p>
-          <Link href="/karriere">
+          <Link href="/jobads">
             <Button className="flex items-center gap-2 text-white">
               <ArrowLeft size={16} />
               Se alle stillinger
@@ -63,7 +64,7 @@ export default async function JobadDetails({
             Vi kunne ikke finne bedriftsinformasjonen for denne
             stillingsannonsen.
           </p>
-          <Link href="/karriere">
+          <Link href="/jobads">
             <Button className="flex items-center gap-2 text-white">
               <ArrowLeft size={16} />
               Se alle stillinger
@@ -76,7 +77,7 @@ export default async function JobadDetails({
     return (
       <div className="container mx-auto py-8 px-4">
         <div className="mb-6">
-          <Link href="/karriere">
+          <Link href="/jobads">
             <Button
               variant="ghost"
               className="flex items-center gap-2 pl-0 hover:pl-2 transition-all text-gray-600 hover:text-tpBlue"

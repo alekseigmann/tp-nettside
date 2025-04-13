@@ -6,7 +6,7 @@ import { useState } from "react";
 import { Button } from "../ui/button";
 import { Checkbox } from "../ui/checkbox";
 import { Input } from "../ui/input";
-import { Search } from "lucide-react";
+import { Plus, Search } from "lucide-react";
 import {
   Select,
   SelectContent,
@@ -18,9 +18,10 @@ import {
 type jobadsdisplayprops = {
   jobads: JobListing[];
   companies: Company[];
+  isAdmin?: boolean;
 };
 
-const Jobadsdisplay = ({ jobads, companies }: jobadsdisplayprops) => {
+const JobadDisplay = ({ jobads, companies, isAdmin }: jobadsdisplayprops) => {
   const [searchquery, setSearchquery] = useState("");
   const [positiontype, setPositiontype] = useState("");
   const [industrytype, setIndustrytype] = useState("");
@@ -115,7 +116,17 @@ const Jobadsdisplay = ({ jobads, companies }: jobadsdisplayprops) => {
   }
 
   return (
-    <div className="flex flex-col w-full min-h-screen items-center bg-white">
+    <div className="flex flex-col w-full min-h-screen items-cente">
+      <div className=" flex flex-row justify-end w-full p-4 ">
+        {isAdmin && (
+            <Link href="/jobads/ny">
+              <Button className="flex items-center gap-2 bg-tpBlue hover:bg-tpPink">
+                <Plus className="h-4 w-4" />
+                Ny stillingsannonse
+              </Button>
+            </Link>
+          )}
+      </div>
       <div className="flex flex-col items-center sm:flex-row sm:items-start w-full mt-10">
         <div className="flex flex-col w-4/5 sm:w-1/4 sm:ml-8 py-8 px-8 border border-gray-200 rounded-lg bg-white shadow-md space-y-8">
           <div className="flex items-center w-full bg-gray-50 rounded-md border border-gray-200 px-3 py-2">
@@ -232,14 +243,16 @@ const Jobadsdisplay = ({ jobads, companies }: jobadsdisplayprops) => {
                   year: "numeric",
                 })
               : "Ingen frist";
+
             const companyurl = companies.find(
               (company) => company.org_number === jobad.company
             )?.logo_url;
+
             return (
               <Link
-                className="flex flex-row w-full border border-tpBlue mt-8 sm:mt-0 rounded-lg md:h-40 sm:h-44 h-52 py-2 px-4 bg-white shadow-md hover:shadow-xl"
+                className="flex flex-row w-full border border-gray-300 mt-8 sm:mt-0 rounded-lg md:h-40 sm:h-44 h-52 py-2 px-4 bg-white shadow-md hover:shadow-xl"
                 key={jobad.id}
-                href={`/karriere/${jobad.id}`}
+                href={`/jobads/${jobad.id}`}
               >
                 <div className="flex flex-col justify-center w-2/5 lg:w-1/5 p-4 bg-white">
                   <img src={companyurl || ""} className="lg:w-32 w-20" alt="" />
@@ -266,4 +279,4 @@ const Jobadsdisplay = ({ jobads, companies }: jobadsdisplayprops) => {
   );
 };
 
-export default Jobadsdisplay;
+export default JobadDisplay;
