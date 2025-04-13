@@ -17,11 +17,11 @@ import {
   GraduationCapIcon,
   ArrowLeft,
   PencilIcon,
-  Trash2Icon,
 } from "lucide-react";
 import Link from "next/link";
 import TiptapRenderer from "@/components/TiptapRenderer";
 import { getUserData } from "@/utils/auth-helpers";
+import DeleteJobButton from "@/components/jobads/DeleteJobButton";
 
 export default async function JobadDetails({
   params,
@@ -33,7 +33,6 @@ export default async function JobadDetails({
   try {
     const jobId = params.id;
     const job = await trpc.jobs.getOne(jobId);
-
 
     if (!job) {
       return (
@@ -108,10 +107,7 @@ export default async function JobadDetails({
                         Rediger
                       </Link>
                     </Button>
-                    <Button variant="destructive" className="flex items-center gap-2">
-                      <Trash2Icon className="w-4 h-4" />
-                      Slett
-                    </Button>
+                    <DeleteJobButton jobId={jobId} />
                   </div>
                 )}
               </div>
