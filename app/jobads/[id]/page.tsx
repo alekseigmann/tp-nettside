@@ -16,15 +16,20 @@ import {
   BriefcaseIcon,
   GraduationCapIcon,
   ArrowLeft,
+  PencilIcon,
+  Trash2Icon,
 } from "lucide-react";
 import Link from "next/link";
 import TiptapRenderer from "@/components/TiptapRenderer";
+import { getUserData } from "@/utils/auth-helpers";
 
 export default async function JobadDetails({
   params,
 }: {
   params: { id: string };
 }) {
+  const { isAdmin } = await getUserData();
+  
   try {
     const jobId = params.id;
     const job = await trpc.jobs.getOne(jobId);
@@ -95,6 +100,20 @@ export default async function JobadDetails({
               <h1 className="text-3xl font-bold mb-2">{job.header}</h1>
               <div className="flex items-center text-muted-foreground mb-6">
                 <span className="font-medium">{company.company_name}</span>
+                {isAdmin && (
+                  <div className="ml-auto flex gap-2">
+                    <Button variant="tertiary" asChild>
+                      <Link href={`/jobads/${jobId}/rediger`} className="flex items-center gap-2">
+                        <PencilIcon className="w-4 h-4" />
+                        Rediger
+                      </Link>
+                    </Button>
+                    <Button variant="destructive" className="flex items-center gap-2">
+                      <Trash2Icon className="w-4 h-4" />
+                      Slett
+                    </Button>
+                  </div>
+                )}
               </div>
 
               <div className="flex flex-wrap gap-2 mb-6">
@@ -250,7 +269,7 @@ export default async function JobadDetails({
           Det oppstod en feil ved lasting av stillingsannonsen. Vennligst prøv
           igjen senere.
         </p>
-        <Link href="/karriere">
+        <Link href="/jobads">
           <Button className="flex items-center gap-2 text-white">
             <ArrowLeft size={16} />
             Se alle stillinger

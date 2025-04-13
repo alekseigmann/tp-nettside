@@ -25,7 +25,7 @@ export default function EditJobadPage({ params }: { params: { id: string } }) {
         return (
             <div className="container mx-auto py-8 px-4">
                 <div className="mb-6">
-                    <Link href="/karriere">
+                    <Link href="/jobads">
                         <Button
                             variant="ghost"
                             className="flex items-center gap-2 pl-0 hover:pl-2 transition-all"
@@ -60,7 +60,7 @@ export default function EditJobadPage({ params }: { params: { id: string } }) {
         return (
             <div className="container mx-auto py-8 px-4">
                 <div className="mb-6">
-                    <Link href="/karriere">
+                    <Link href="/jobads">
                         <Button
                             variant="ghost"
                             className="flex items-center gap-2 pl-0 hover:pl-2 transition-all"
@@ -88,7 +88,7 @@ export default function EditJobadPage({ params }: { params: { id: string } }) {
     return (
         <div className="container mx-auto py-8 px-4">
             <div className="mb-6">
-                <Link href="/karriere">
+                <Link href="/jobads">
                     <Button
                         variant="ghost"
                         className="flex items-center gap-2 pl-0 hover:pl-2 transition-all"
