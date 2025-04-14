@@ -1,9 +1,9 @@
-import { createClient } from "@/utils/supabase/server";
-import { redirect } from "next/navigation";
-import { Metadata } from "next";
-import { HydrateClient } from "@/server/api/trpc/server";
 import { ProfileEditor } from "@/components/profile/ProfileEditor";
 import { UserPenalties } from "@/components/profile/UserPenalties";
+import { HydrateClient } from "@/server/api/trpc/server";
+import { createClient } from "@/utils/supabase/server";
+import { Metadata } from "next";
+import { redirect } from "next/navigation";
 
 export const metadata: Metadata = {
   title: "Min Side | Teknologiporten",
