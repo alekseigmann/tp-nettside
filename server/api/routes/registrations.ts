@@ -1,11 +1,11 @@
+import { handleSupabaseError } from "@/server/errorHandlers";
+import { TRPCError } from "@trpc/server";
+import { z } from "zod";
 import {
   baseProcedure,
   createTRPCRouter,
   protectedProcedure,
 } from "../trpc/init";
-import { TRPCError } from "@trpc/server";
-import { handleSupabaseError } from "@/server/errorHandlers";
-import { z } from "zod";
 
 // Define the schema for registration creation
 const createRegistrationSchema = z.object({
