@@ -32,7 +32,9 @@ export function EventSection2({ events }: EventsSectionProps) {
             utvide ditt nettverk.
           </p>
         </div>
-        <EventCardFrontpage />
+        <div className="flex flex-row bg-tpBlue">
+          <EventCarousel events={events} />
+        </div>
       </div>
     </section>
   );

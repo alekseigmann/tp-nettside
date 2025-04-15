@@ -12,13 +12,6 @@ type EventCardFrontpage = {
   image: string;
 };
 
-const companyLogos: Record<string, { logo: string; name: string }> = {
-  "1": { logo: "/logoerKA/equinor_logo.png", name: "Equinor" },
-  "2": { logo: "/logoerKA/dnv_trans.png", name: "DNV" },
-  "3": { logo: "/logoerKA/EY_logo_2.png", name: "EY" },
-  "4": { logo: "/logoerKA/equinor_logo.png", name: "Equinor" },
-};
-
 const Card = ({
   dateDay,
   date,
@@ -29,7 +22,7 @@ const Card = ({
   image,
 }: EventCardFrontpage) => {
   return (
-    <div className="flex flex-col bg-white rounded-3xl pt-4">
+    <div className="flex flex-col bg-white w-full rounded-3xl pt-4">
       <div className="flex flex-row h-1/4 items-center justify-center bg-transparent">
         {/* Må legge til funksjon her for å hente bilde for å stemme overns med arrangement */}
         {/* <img
