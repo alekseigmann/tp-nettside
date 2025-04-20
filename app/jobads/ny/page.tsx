@@ -1,7 +1,7 @@
 "use client";
 
 import { trpc } from "@/server/api/trpc/client";
-import { JobadFormNew } from "@/components/forms/JobadFormNew";
+import { JobadForm } from "@/components/forms/JobadForm";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft } from "lucide-react";
@@ -107,7 +107,7 @@ export default function NewJobadPage() {
           Opprett ny stillingsannonse
         </h1>
 
-        <JobadFormNew companies={companies || []} />
+        <JobadForm companies={companies || []} />
       </div>
     </div>
   );

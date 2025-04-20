@@ -5,6 +5,7 @@ import {
   baseProcedure,
   createTRPCRouter,
   protectedProcedure,
+  adminProcedure,
 } from "../trpc/init";
 
 // Define the schema for job ad creation
@@ -107,7 +108,7 @@ export const jobsRouter = createTRPCRouter({
     }),
 
   // Add deleteJob mutation
-  deleteJob: protectedProcedure
+  deleteJob: adminProcedure
     .input(z.number())
     .mutation(async ({ ctx, input }) => {
       try {

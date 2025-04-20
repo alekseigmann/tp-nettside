@@ -74,7 +74,8 @@ export const updateSession = async (request: NextRequest) => {
       if (
         request.nextUrl.pathname.startsWith("/admin") ||
         request.nextUrl.pathname === "/arrangementer/ny" ||
-        request.nextUrl.pathname.match(/^\/arrangementer\/[^/]+\/rediger$/)
+        request.nextUrl.pathname.match(/^\/arrangementer\/[^/]+\/rediger$/) ||
+        request.nextUrl.pathname.match(/^\/jobads\/[^/]+\/rediger$/)
       ) {
         // If no user or error, redirect to sign-in
         if (error || !user) {
