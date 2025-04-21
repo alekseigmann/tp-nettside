@@ -23,9 +23,9 @@ export default function About_us() {
   const cropMap: Record<string, string> = {
     OmOss: "object-[30%_40%]",
     Medarbeidere: "object-[20%_5%]",
-    Partnere: "object-[50%_30%]",
-    Linjeforeninger: "object-[0%_30%]",
-    Prospective: "object-[30%_50%]", // Kan justeres separat hvis ønskes
+    Partnere: "object-[50%30%]",
+    Linjeforeninger: "object-[50%_20%]",
+    Prospective: "object-[30%_50%]", 
   };
 
   // Hent crop-klass basert på selectedView
