@@ -51,7 +51,7 @@ export default async function Home() {
         new Date(a.start_time).getTime() - new Date(b.start_time).getTime()
       );
     })
-    .slice(0, 3);
+    .slice(0, 6);
 
   // Images for scattered hero
   const heroImages = [

@@ -1,10 +1,9 @@
 import Link from "next/link";
-
 import { Utensils, MapPin, Calendar, Clock } from "lucide-react";
 
 type EventCardFrontpage = {
   dateDay: string;
-  date: number;
+  date: string;
   company: string;
   time: number;
   place: string;
@@ -22,8 +21,8 @@ const Card = ({
   image,
 }: EventCardFrontpage) => {
   return (
-    <div className="flex flex-col bg-white w-full rounded-3xl pt-4">
-      <div className="flex flex-row h-1/4 items-center justify-center bg-transparent">
+    <div className="flex flex-col bg-white  rounded-3xl pt-4">
+      <div className="flex flex-row  items-center justify-center bg-transparent">
         {/* Må legge til funksjon her for å hente bilde for å stemme overns med arrangement */}
         {/* <img
           src={
@@ -36,21 +35,21 @@ const Card = ({
       </div>
 
       <div className="flex flex-row items-center h-1/5 justify-center bg-transparent font-bold text-tpBlue text-2xl">
-        {dateDay}
+        {company}
       </div>
 
       <div className="flex flex-row bg-transparent h-1/5 justify-center ">
         <div className="flex flex-row bg-transparent w-1/3 p-5 justify-center">
           <div className="flex flex-row bg-transparent w-1/3 ">
             <Utensils className="h-5 w-5 text-tpBlue flex-shrink-0" />
-            <span className="text-gray-700">Fire fine</span>
+            <span className="text-gray-700">{food}</span>
           </div>
         </div>
 
         <div className="flex flex-row bg-transparent w-1/3 p-5 jusitfy-center">
           <div className="flex flex-row bg-transparent w-1/3 ">
             <Clock className="h-5 w-5 text-tpBlue flex-shrink-0" />
-            <span className="text-gray-700">21:00</span>
+            <span className="text-gray-700">{time}</span>
           </div>
         </div>
 
@@ -58,14 +57,14 @@ const Card = ({
           <div className="flex flex-row bg-transparent w-1/3 p-5 justify-center">
             <div className="flex flex-row bg-transparent w-1/3 ">
               <MapPin className="h-5 w-5 text-tpBlue flex-shrink-0" />
-              <span className="text-gray-700">Sentralbygget</span>
+              <span className="text-gray-700">{place}</span>
             </div>
           </div>
 
           <div className="flex flex-row bg-transparent w-1/3 p-5 justify-center">
             <div className="flex flex-row bg-transparent w-1/3 ">
               <Calendar className="h-5 w-5 text-tpBlue flex-shrink-0" />
-              <span className="text-gray-700">24.04</span>
+              <span className="text-gray-700">{date}</span>
             </div>
           </div>
         </div>
