@@ -14,16 +14,7 @@ import { format, parseISO } from "date-fns";
 import { nb } from "date-fns/locale";
 import EventCardFrontpage from "./user/EventCardFrontpage";
 import { Utensils, MapPin, Calendar, Clock } from "lucide-react";
-import type { Company } from "@/app/global";
-
-interface Event {
-  company: number;
-  date: string;
-  time: string;
-  place: string;
-  food: string;
-  id: bigint;
-}
+import type { Company, Event } from "@/app/global";
 
 interface EventCarouselProps {
   events: Event[] | undefined;
@@ -33,6 +24,8 @@ interface EventCarouselProps {
 export const EventCarousel = ({ events, companies }: EventCarouselProps) => {
   const [api, setApi] = useState<CarouselApi>();
   const [current, setCurrent] = useState(0);
+
+  // console.log("Events in EventCarousel:", events); // Debugging the events prop
 
   const companyLogos: Record<string, { logo: string; name: string }> = {
     "1": { logo: "/logoerKA/equinor_logo.png", name: "Equinor" },
@@ -73,42 +66,44 @@ export const EventCarousel = ({ events, companies }: EventCarouselProps) => {
   }
 
   return (
-    <section className="grid grid-row w-full h-80 ">
+    <section className="grid grid-row w-screen h-80 ">
       <Carousel>
         <CarouselContent>
           {events && events.length > 0 ? (
             events.map((event: Event, index: number) => (
               <CarouselItem
-                key={event.id}
+                key={index}
                 className="basis-1 md:basis-1/2 lg:basis-1/3"
               >
                 <div className="flex flex-col bg-white h-80 rounded-3xl pt-4">
                   <div className="flex flex-row items-center h-1/5 justify-center bg-transparent font-bold text-tpBlue text-2xl">
-                    logo
+                    LOGO
                   </div>
 
                   <div className="flex flex-col bg-transparent h-4/5 justify-center ">
                     <div className="flex flex-row bg-transparent h-1/3 p-5 justify-around  ">
                       <div className="flex flex-row bg-transparent w-1/2 ">
                         <Utensils className="h-5 w-5 text-tpBlue flex-shrink-0" />
-                        <span className="text-gray-700">{event.food}</span>
+                        <span className="text-gray-700">{event.location}</span>
                       </div>
 
                       <div className="flex flex-row bg-transparent w-1/2 ">
                         <Clock className="h-5 w-5 text-tpBlue flex-shrink-0" />
-                        <span className="text-gray-700">{event.time}</span>
+                        <span className="text-gray-700">{event.company}</span>
                       </div>
                     </div>
 
                     <div className="flex flex-row justify-center bg-transparent p-5 h-1/3">
                       <div className="flex flex-row bg-transparent w-1/2 ">
                         <MapPin className="h-5 w-5 text-tpBlue flex-shrink-0" />
-                        <span className="text-gray-700">{event.place}</span>
+                        <span className="text-gray-700">{}</span>
                       </div>
 
                       <div className="flex flex-row bg-transparent w-1/2 ">
                         <Calendar className="h-5 w-5 text-tpBlue flex-shrink-0" />
-                        <span className="text-gray-700">{event.date}</span>
+                        <span className="text-gray-700">
+                          {event.start_time}
+                        </span>
                       </div>
                     </div>
 

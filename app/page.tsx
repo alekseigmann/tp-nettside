@@ -23,6 +23,7 @@ export default async function Home() {
 
   // Use tRPC to fetch data
   const jobads = (await trpc.jobs.getAll()) as JobListing[] | undefined;
+
   const companyIds = jobads?.map((jobad: JobListing) => jobad.company) || [];
 
   // Fetch companies using tRPC
@@ -96,7 +97,7 @@ export default async function Home() {
   ];
 
   return (
-    <div className="flex flex-col space-y-10 pb-20 pt-20">
+    <div className="flex flex-col space-y-10 pb-20 pt-20 bg-tpBeige">
       {/*HeroSection */}
       <GlosSection heroImages={heroImages} />
 
