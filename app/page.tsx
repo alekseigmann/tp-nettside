@@ -65,11 +65,6 @@ export default async function Home() {
   // Partner data for carousel
   const partners = [
     {
-      name: "DNV",
-      logo: "../logoerKA/dnv_trans.png",
-      url: "https://www.dnv.no/",
-    },
-    {
       name: "Above IT",
       logo: "../logoerKA/aboveit_black.png",
       url: "https://www.aboveit.no/",
