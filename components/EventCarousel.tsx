@@ -75,9 +75,9 @@ export const EventCarousel = ({ events, companies }: EventCarouselProps) => {
                 key={index}
                 className="basis-1 md:basis-1/2 lg:basis-1/3"
               >
-                <div className="flex flex-col bg-white h-80 rounded-3xl pt-4">
+                <div className="flex flex-col bg-white h-80 shadow-sm rounded-3xl pt-4">
                   <div className="flex flex-row items-center h-1/5 justify-center bg-transparent font-bold text-tpBlue text-2xl">
-                    LOGO
+                    {event.title}
                   </div>
 
                   <div className="flex flex-col bg-transparent h-4/5 justify-center ">
