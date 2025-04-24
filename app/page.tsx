@@ -56,12 +56,7 @@ export default async function Home() {
     .slice(0, 6);
 
   // Images for scattered hero
-  const heroImages = [
-    "/pagecontent/forsidebilde_hvit.jpg",
-    "/logo/Akerdagen.JPG",
-    "/logo/Kakestand.JPG",
-    "/logoerKA/equinor_logo.png",
-  ];
+  const heroImages = ["/pagecontent/HovedbyggR.jpg"];
 
   // Partner data for carousel
   const partners = [

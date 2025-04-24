@@ -1,13 +1,21 @@
 import { Button } from "@/components/ui/button";
 
-interface GlosSectionProps {
-  glosImages: string[];
+interface heroImages {
+  picture: string;
 }
 
-export function GlosSection({ glosImages }: GlosSectionProps) {
+interface GlosSectionProps {
+  heroImages: string[];
+}
+
+export function GlosSection({ heroImages }: GlosSectionProps) {
   return (
-    <section className="relative bg-tpBlue overflow-hidden py-20 md:py-32">
-      <div className="container mx-auto px-4 ">wlfmdfmdfs</div>
+    <section className="relative py-20 md:py-32">
+      <div className="container mx-auto px-4 ">
+        {heroImages.map((image) => (
+          <img src={image} alt={"Glos"} className="" />
+        ))}
+      </div>
     </section>
   );
 }
