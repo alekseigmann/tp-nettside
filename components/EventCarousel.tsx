@@ -76,31 +76,39 @@ export const EventCarousel = ({ events, companies }: EventCarouselProps) => {
                 className="basis-1 md:basis-1/2 lg:basis-1/3"
               >
                 <div className="flex flex-col bg-white h-80 shadow-sm rounded-3xl pt-4">
+                  <div className="h-1/5 flex flex-row justify-center">
+                    Her kommer logo
+                  </div>
+
                   <div className="flex flex-row items-center h-1/5 justify-center bg-transparent font-bold text-tpBlue text-2xl">
                     {event.title}
                   </div>
 
-                  <div className="flex flex-col bg-transparent h-4/5 justify-center ">
+                  <div className="flex flex-col bg-transparent h-3/5 justify-bottom ">
                     <div className="flex flex-row bg-transparent h-1/3 p-5 justify-around  ">
                       <div className="flex flex-row bg-transparent w-1/2 ">
-                        <Utensils className="h-5 w-5 text-tpBlue flex-shrink-0" />
-                        <span className="text-gray-700">{event.location}</span>
+                        <Utensils className="h-5 w-10 text-tpBlue flex-shrink-0" />
+                        <span className="text-gray-700">
+                          {event.restaurant}
+                        </span>
                       </div>
 
                       <div className="flex flex-row bg-transparent w-1/2 ">
-                        <Clock className="h-5 w-5 text-tpBlue flex-shrink-0" />
-                        <span className="text-gray-700">{event.company}</span>
+                        <Clock className="h-5 w-10 text-tpBlue flex-shrink-0" />
+                        <span className="text-gray-700">
+                          {formatDateTime(event.start_time, event.start_time)}
+                        </span>
                       </div>
                     </div>
 
                     <div className="flex flex-row justify-center bg-transparent p-5 h-1/3">
                       <div className="flex flex-row bg-transparent w-1/2 ">
-                        <MapPin className="h-5 w-5 text-tpBlue flex-shrink-0" />
-                        <span className="text-gray-700">{}</span>
+                        <MapPin className="h-5 w-10 text-tpBlue flex-shrink-0" />
+                        <span className="text-gray-700">{event.location}</span>
                       </div>
 
                       <div className="flex flex-row bg-transparent w-1/2 ">
-                        <Calendar className="h-5 w-5 text-tpBlue flex-shrink-0" />
+                        <Calendar className="h-5 w-10 text-tpBlue flex-shrink-0" />
                         <span className="text-gray-700">
                           {event.start_time}
                         </span>
