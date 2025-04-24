@@ -159,12 +159,12 @@ export default async function Home() {
       <PartnersSection partners={partners} />
 
       {/* Featured job listings */}
-      {jobads && jobads.length > 0 && (
+      {/* {jobads && jobads.length > 0 && (
         <JobListingsSection
           jobads={jobads}
           filteredCompanies={filteredCompanies}
         />
-      )}
+      )} */}
     </div>
   );
 }

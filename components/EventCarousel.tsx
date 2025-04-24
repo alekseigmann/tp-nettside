@@ -66,7 +66,7 @@ export const EventCarousel = ({ events, companies }: EventCarouselProps) => {
   }
 
   return (
-    <section className="grid grid-row w-screen h-80 ">
+    <section className="container w-full h-80 ">
       <Carousel>
         <CarouselContent>
           {events && events.length > 0 ? (
