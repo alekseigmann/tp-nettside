@@ -56,7 +56,16 @@ export default async function Home() {
     .slice(0, 6);
 
   // Images for scattered hero
-  const heroImages = ["/pagecontent/HovedbyggR.jpg"];
+  const heroImages = [
+    {
+      name: "Hovedbygget",
+      picture: "/pagecontent/HovedbyggR.jpg",
+    },
+    {
+      name: "Teknologiporten",
+      picture: "/logo/tp_helmork.png",
+    },
+  ];
 
   // Partner data for carousel
   const partners = [
@@ -126,7 +135,7 @@ export default async function Home() {
   ];
 
   return (
-    <div className="flex flex-col space-y-10 pb-20 pt-20 bg-tpBeige">
+    <div className="flex flex-col pb-20 bg-tpBeige">
       {/*HeroSection */}
       <GlosSection heroImages={heroImages} />
 
