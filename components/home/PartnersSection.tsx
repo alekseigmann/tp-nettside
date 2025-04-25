@@ -27,22 +27,22 @@ export function PartnersSection({ partners }: PartnersSectionProps) {
           </p>
         </div>
 
-        <div className="w-auto">
+        <div className="w-auto h-auto mb-8">
           <Link
             href="https://www.dnv.no/"
-            className="flex items-center justify-center h-24 p-4 rounded-md hover:bg-tpBg transition-colors"
+            className="flex items-center justify-center h-auto  p-4 rounded-md hover:bg-tpBg transition-colors"
             target="_blank"
             rel="noopener noreferrer"
           >
             <img
               src="../logoerKA/dnv_trans.png"
               alt="DNV Logo"
-              className="h-24 w-auto mx-auto"
+              className="h-60 w-auto mx-auto"
             />
           </Link>
         </div>
 
-        <div className="text-center text-xl mb-8">
+        <div className="text-center text-2xl mb-8">
           <p className="text-gray-700 max-w-2xl mx-auto">Samarbeidspartner</p>
         </div>
         <PartnerCarousel partners={partners} />

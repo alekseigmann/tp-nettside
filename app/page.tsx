@@ -135,7 +135,7 @@ export default async function Home() {
   ];
 
   return (
-    <div className="flex flex-col pb-20 bg-tpBeige">
+    <div className="flex flex-col pb-20 bg-tpBg">
       {/*HeroSection */}
       <GlosSection heroImages={heroImages} />
 
