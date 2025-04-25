@@ -13,6 +13,7 @@ import {
   Clock,
   GraduationCap,
   MapPin,
+  Utensils,
   PencilIcon,
   User,
 } from "lucide-react";
@@ -179,6 +180,16 @@ export default async function EventPage({
                         <div>
                           <p className="font-medium">Sted</p>
                           <p className="text-gray-600">{event.location}</p>
+                        </div>
+                      </div>
+                    )}
+
+                    {event.restaurant && (
+                      <div className="flex items-start gap-3">
+                        <Utensils className="h-5 w-5 text-tpBlue mt-0.5" />
+                        <div>
+                          <p className="font-medium">Restaurant</p>
+                          <p className="text-gray-600">{event.restaurant}</p>
                         </div>
                       </div>
                     )}
