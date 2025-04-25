@@ -28,19 +28,31 @@ function Aboutusdisplay({
 
   const buttons = [
     { label: "Generelt", content: <OmOss />, view: "OmOss" },
-    { label: "Medarbeidere", content: <Medarbeidere tpmembers={tpmembers} />, view: "Medarbeidere" },
+    {
+      label: "Medarbeidere",
+      content: <Medarbeidere tpmembers={tpmembers} />,
+      view: "Medarbeidere",
+    },
     { label: "Partnere", content: <Partnere />, view: "Partnere" },
-    { label: "Linjeforeninger", content: <Linjeforeninger />, view: "Linjeforeninger" },
-    { label: "Prospective", content: <Prospective tpmembers={tpmembers} />, view: "Prospective" },
+    {
+      label: "Linjeforeninger",
+      content: <Linjeforeninger />,
+      view: "Linjeforeninger",
+    },
+    {
+      label: "Prospective",
+      content: <Prospective tpmembers={tpmembers} />,
+      view: "Prospective",
+    },
   ];
 
   const buttonClass =
-    "bg-tpBlue text-gray-100 p-3 pr-16 pl-16 rounded-md border-b border-gray-100 hover:bg-blue-700 hover:text-white hover:border-blue-500 transition-all duration-300 shadow-md hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-opacity-50";
+    "bg-tpBlue text-white p-3 pr-16 pl-16 rounded-md border-b border-gray-100 hover:bg-tpBeige hover:text-black transition-all duration-300 shadow-md hover:shadow-lg";
 
   return (
     <div className="flex flex-col w-full items-center space-y-6">
       {/* Knappemeny */}
-      <div className="flex flex-row flex-wrap gap-4 justify-center w-full p-4 bg-Tp-bg">
+      <div className="flex flex-row flex-wrap gap-4 justify-center w-full p-4 bg-tpBg">
         {buttons.map((button, index) => (
           <button
             key={index}
@@ -56,7 +68,7 @@ function Aboutusdisplay({
       </div>
 
       {/* Innhold */}
-      <div className="flex flex-col w-full bg-blue-200 min-h-screen overflow-y-auto p-6">
+      <div className="flex flex-col w-full bg-tpBg min-h-screen overflow-y-auto p-6">
         <div>{content}</div>
       </div>
     </div>

@@ -10,11 +10,16 @@ export default function About_us() {
   const [selectedView, setSelectedView] = useState("OmOss");
 
   const imageMap: Record<string, string> = {
-    OmOss: "https://wbvqhlhkrjfsqradtgxa.supabase.co/storage/v1/object/public/images/about_us/Generelt.png",
-    Medarbeidere: "https://wbvqhlhkrjfsqradtgxa.supabase.co/storage/v1/object/public/images/about_us/Brukbart%20julekort%202.JPG",
-    Partnere: "https://wbvqhlhkrjfsqradtgxa.supabase.co/storage/v1/object/public/images/about_us/Partnere.JPG",
-    Linjeforeninger: "https://wbvqhlhkrjfsqradtgxa.supabase.co/storage/v1/object/public/images/about_us/Linjeforeninger.JPG",
-    Prospective: "https://wbvqhlhkrjfsqradtgxa.supabase.co/storage/v1/object/public/images/about_us/Prospective.JPG",
+    OmOss:
+      "https://wbvqhlhkrjfsqradtgxa.supabase.co/storage/v1/object/public/images/about_us/Generelt.png",
+    Medarbeidere:
+      "https://wbvqhlhkrjfsqradtgxa.supabase.co/storage/v1/object/public/images/about_us/Brukbart%20julekort%202.JPG",
+    Partnere:
+      "https://wbvqhlhkrjfsqradtgxa.supabase.co/storage/v1/object/public/images/about_us/Partnere.JPG",
+    Linjeforeninger:
+      "https://wbvqhlhkrjfsqradtgxa.supabase.co/storage/v1/object/public/images/about_us/Linjeforeninger.JPG",
+    Prospective:
+      "https://wbvqhlhkrjfsqradtgxa.supabase.co/storage/v1/object/public/images/about_us/Prospective.JPG",
   };
 
   const imageUrl = imageMap[selectedView] || imageMap["OmOss"];
@@ -25,7 +30,7 @@ export default function About_us() {
     Medarbeidere: "object-[20%_5%]",
     Partnere: "object-[50%30%]",
     Linjeforeninger: "object-[50%_20%]",
-    Prospective: "object-[30%_50%]", 
+    Prospective: "object-[30%_50%]",
   };
 
   // Hent crop-klass basert på selectedView
@@ -54,7 +59,7 @@ export default function About_us() {
       </div>
 
       {/* Innhold */}
-      <div className="flex flex-col p-6 space-y-6 bg-white">
+      <div className="flex flex-col p-6 space-y-6 bg-tpBg">
         <Aboutusdisplay
           tpmembers={tpmembers}
           url={imageUrl}

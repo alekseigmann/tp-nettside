@@ -6,26 +6,19 @@ type Props = {
 };
 
 const imageUrl =
-    "https://wbvqhlhkrjfsqradtgxa.supabase.co/storage/v1/object/public/images/subgroup/it.jpg";
+  "https://wbvqhlhkrjfsqradtgxa.supabase.co/storage/v1/object/public/images/subgroup/planlegging.jpg";
 
-  const Planlegging = ({ tpmembers = [] }: Props) => {
+const Okonomi = ({ tpmembers = [] }: Props) => {
   return (
-    <><div className="flex w-full h-[70vh]">
+    <div className="flex w-full h-[70vh]">
       <img
         src={imageUrl}
         alt="Brukbart julekort"
         className="w-full h-full object-cover"
-        style={{ objectPosition: "50% 15%" }} />
-    </div><div>
-        <h2 className="text-xl font-bold mb-4">Planlegging</h2>
-
-
-        {tpmembers.map((member, index) => (
-          <div key={index}>{member.name}</div>
-        ))}
-      </div></>
-
+        style={{ objectPosition: "50% 15%" }}
+      />
+    </div>
   );
 };
 
-export default Planlegging;
+export default Okonomi;

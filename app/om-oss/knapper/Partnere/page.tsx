@@ -19,7 +19,7 @@ export default function Partnere() {
       <p>
         Les mer om DNV på{" "}
         <a
-          className="text-white"
+          className="text-sm text-blue-600 underline"
           href="https://www.dnv.no/"
           target="_blank"
           rel="noopener noreferrer"

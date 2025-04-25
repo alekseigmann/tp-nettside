@@ -1,6 +1,3 @@
-
-
-
 function OmOss() {
   return (
     <div className="text-tpBlue m-10 p-4">
