@@ -21,7 +21,7 @@ const EventFilter = ({
   setSelectedLine,
 }: EventFilterProps) => {
   const years = ["1.", "2.", "3.", "4.", "5."];
-  
+
   const allOptions = [
     "Alle",
     "Teknologiporten",
@@ -32,7 +32,7 @@ const EventFilter = ({
     "Aarhønen",
     "Mannhullet",
     "EMIL",
-    "Berg"
+    "Berg",
   ];
 
   return (
@@ -54,17 +54,21 @@ const EventFilter = ({
           <h3 className="font-medium mb-3">Stillingstype</h3>
           <ul className="space-y-2">
             {allOptions.map((option) => (
-              <li 
+              <li
                 key={option}
                 className="flex items-center space-x-2 hover:bg-gray-50 p-1 rounded cursor-pointer transition-colors"
                 onClick={() => setSelectedLine(option === null ? null : option)}
               >
-                <Checkbox 
+                <Checkbox
                   checked={selectedLine === option}
-                  onCheckedChange={() => setSelectedLine(option === null ? null : option)}
+                  onCheckedChange={() =>
+                    setSelectedLine(option === null ? null : option)
+                  }
                   className="data-[state=checked]:bg-tpBlue data-[state=checked]:border-tpblue"
                 />
-                <span className={`${selectedLine === option ? 'font-medium' : ''}`}>
+                <span
+                  className={`${selectedLine === option ? "font-medium" : ""}`}
+                >
                   {option}
                 </span>
               </li>
@@ -79,11 +83,14 @@ const EventFilter = ({
             {years.map((year) => (
               <button
                 key={year}
-                onClick={() => setSelectedYear(selectedYear === year ? '' : year)}
+                onClick={() =>
+                  setSelectedYear(selectedYear === year ? "" : year)
+                }
                 className={`w-8 h-8 rounded-full border transition-colors
-                  ${selectedYear === year 
-                    ? 'bg-tpBlue text-white border-tpBlue' 
-                    : 'border-tpBlue text-gray-700 hover:border-tpBLue'
+                  ${
+                    selectedYear === year
+                      ? "bg-tpBlue text-white border-tpBlue"
+                      : "border-tpBlue text-gray-700 hover:border-tpBLue"
                   }`}
               >
                 {year}
@@ -95,8 +102,8 @@ const EventFilter = ({
         {/* Reset Button */}
         <button
           onClick={() => {
-            setSearchQuery('');
-            setSelectedYear('');
+            setSearchQuery("");
+            setSelectedYear("");
             setSelectedLine(null);
           }}
           className="w-full py-2 px-4 bg-gray-900 text-white rounded-md hover:bg-gray-800 transition-colors"

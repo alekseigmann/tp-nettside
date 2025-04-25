@@ -1,4 +1,4 @@
-"use client" 
+"use client";
 import type { Company, Event } from "@/app/global";
 import {
   AlertDialog,
@@ -32,7 +32,7 @@ import {
   MoreVertical,
   PencilIcon,
   Plus,
-  Trash2
+  Trash2,
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
@@ -214,16 +214,16 @@ export default function EventListingsTable({
       // Enhanced search query to check multiple fields
       const matchesSearchQuery = searchquery
         ? // Check title
-        (event.title?.toLowerCase().includes(searchquery.toLowerCase()) ??
-          false) ||
-        // Check location
-        (event.location?.toLowerCase().includes(searchquery.toLowerCase()) ??
-          false) ||
-        // Check company name
-        (event.company &&
-          getCompanyName(event.company)
-            .toLowerCase()
-            .includes(searchquery.toLowerCase()))
+          (event.title?.toLowerCase().includes(searchquery.toLowerCase()) ??
+            false) ||
+          // Check location
+          (event.location?.toLowerCase().includes(searchquery.toLowerCase()) ??
+            false) ||
+          // Check company name
+          (event.company &&
+            getCompanyName(event.company)
+              .toLowerCase()
+              .includes(searchquery.toLowerCase()))
         : true;
 
       // Check if the event is associated with the selected study program
@@ -341,45 +341,47 @@ export default function EventListingsTable({
       // Add actions column for admin users
       ...(isAdmin
         ? [
-          {
-            id: "actions",
-            cell: ({ row }: { row: Row<Event> }) => {
-              const event = row.original as Event;
-              return (
-                <div
-                  className="flex justify-end"
-                  onClick={(e) => e.stopPropagation()}
-                >
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                      <Button variant="ghost" className="h-8 w-8 p-0">
-                        <span className="sr-only">Åpne meny</span>
-                        <MoreVertical className="h-4 w-4" />
-                      </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end">
-                      <DropdownMenuItem
-                        className="cursor-pointer"
-                        onClick={(e) => router.push(`/arrangementer/${event.id}/rediger`)}
-                      >
-                        <PencilIcon className="mr-2 h-4 w-4" />
-                        Rediger
-                      </DropdownMenuItem>
+            {
+              id: "actions",
+              cell: ({ row }: { row: Row<Event> }) => {
+                const event = row.original as Event;
+                return (
+                  <div
+                    className="flex justify-end"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button variant="ghost" className="h-8 w-8 p-0">
+                          <span className="sr-only">Åpne meny</span>
+                          <MoreVertical className="h-4 w-4" />
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end">
+                        <DropdownMenuItem
+                          className="cursor-pointer"
+                          onClick={(e) =>
+                            router.push(`/arrangementer/${event.id}/rediger`)
+                          }
+                        >
+                          <PencilIcon className="mr-2 h-4 w-4" />
+                          Rediger
+                        </DropdownMenuItem>
 
-                      <DropdownMenuItem
-                        className="text-red-600 cursor-pointer"
-                        onClick={(e) => handleDeleteClick(e, event)}
-                      >
-                        <Trash2 className="mr-2 h-4 w-4" />
-                        Slett
-                      </DropdownMenuItem>
-                    </DropdownMenuContent>
-                  </DropdownMenu>
-                </div>
-              );
+                        <DropdownMenuItem
+                          className="text-red-600 cursor-pointer"
+                          onClick={(e) => handleDeleteClick(e, event)}
+                        >
+                          <Trash2 className="mr-2 h-4 w-4" />
+                          Slett
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  </div>
+                );
+              },
             },
-          },
-        ]
+          ]
         : []),
     ],
     [isAdmin]
@@ -403,7 +405,6 @@ export default function EventListingsTable({
         )}
       </div>
 
-
       <FilterToolbar
         searchQuery={searchquery}
         setSearchQuery={setSearchquery}
@@ -412,7 +413,6 @@ export default function EventListingsTable({
         searchPlaceholder="Søk etter arrangementer..."
       />
 
-
       <div className="bg-white rounded-lg">
         <DataTable
           columns={columns}
@@ -420,7 +420,6 @@ export default function EventListingsTable({
           onRowClick={handleRowClick}
         />
       </div>
-
 
       <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
         <AlertDialogContent>
@@ -446,4 +445,3 @@ export default function EventListingsTable({
     </div>
   );
 }
-

@@ -184,7 +184,12 @@ export function EventStepperForm({
     if (activeStep === 0) {
       return await methods.trigger(["title", "description"]);
     } else if (activeStep === 1) {
-      return await methods.trigger(["start_time", "end_time", "location", "restaurant"]);
+      return await methods.trigger([
+        "start_time",
+        "end_time",
+        "location",
+        "restaurant",
+      ]);
     } else if (activeStep === 2) {
       return await methods.trigger(["company", "responsible"]);
     }
