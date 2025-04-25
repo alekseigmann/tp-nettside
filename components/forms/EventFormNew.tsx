@@ -310,6 +310,20 @@ export function EventFormNew({
 
           <FormField
             control={form.control}
+            name="restaurant"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Sted</FormLabel>
+                <FormControl>
+                  <Input placeholder="Restaurant for arrangementet" {...field} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
+          <FormField
+            control={form.control}
             name="company"
             render={({ field }) => (
               <FormItem>

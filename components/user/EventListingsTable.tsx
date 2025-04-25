@@ -43,6 +43,7 @@ interface Event {
   title: string;
   start_time: string;
   location: string;
+  restaurant: string;
   food_location: string;
   company: number;
   active?: boolean;
@@ -103,7 +104,7 @@ const EventCard = ({
                 </div>
                 <div className="flex items-center gap-2">
                   <Utensils className="h-4 w-4" />
-                  <span>{event.food_location}</span>
+                  <span>{event.restaurant}</span>
                 </div>
               </div>
             </div>
