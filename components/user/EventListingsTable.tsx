@@ -57,15 +57,15 @@ type EventListingsTableProps = {
   isAdmin?: boolean;
 };
 
-const EventCard = ({ 
-  event, 
-  company, 
+const EventCard = ({
+  event,
+  company,
   onEventClick,
   isAdmin,
   onDeleteClick,
-  onEditClick 
-}: { 
-  event: Event; 
+  onEditClick,
+}: {
+  event: Event;
   company: Company;
   onEventClick: () => void;
   isAdmin?: boolean;
@@ -73,7 +73,7 @@ const EventCard = ({
   onEditClick?: (e: React.MouseEvent) => void;
 }) => {
   return (
-    <div 
+    <div
       className="bg-white rounded-lg p-6 mb-4 shadow-sm hover:shadow-md transition-shadow cursor-pointer"
       onClick={onEventClick}
     >
@@ -90,13 +90,21 @@ const EventCard = ({
               />
             </div>
             <div>
-              <h3 className="text-lg font-medium mb-2">Bedriftspresentasjon med</h3>
+              <h3 className="text-lg font-medium mb-2">
+                Bedriftspresentasjon med
+              </h3>
               <h2 className="text-xl font-bold mb-4">{company.company_name}</h2>
-              
+
               <div className="space-y-2">
                 <div className="flex items-center gap-2">
                   <Calendar className="h-4 w-4" />
-                  <span>{format(new Date(event.start_time), "dd.MM.yyyy 'kl' HH:mm", { locale: nb })}</span>
+                  <span>
+                    {format(
+                      new Date(event.start_time),
+                      "dd.MM.yyyy 'kl' HH:mm",
+                      { locale: nb }
+                    )}
+                  </span>
                 </div>
                 <div className="flex items-center gap-2">
                   <MapPin className="h-4 w-4" />
@@ -122,7 +130,9 @@ const EventCard = ({
               />
             ) : (
               <div className="w-32 h-16 bg-gray-100 flex items-center justify-center rounded">
-                <span className="text-gray-400 text-sm">{company.company_name.substring(0, 2).toUpperCase()}</span>
+                <span className="text-gray-400 text-sm">
+                  {company.company_name.substring(0, 2).toUpperCase()}
+                </span>
               </div>
             )}
           </div>
@@ -429,9 +439,11 @@ export default function EventListingsTable({
 
         <div className="space-y-4">
           {filteredEvents.map((event) => {
-            const company = companies.find(c => c.id === event.company || c.org_number === event.company);
+            const company = companies.find(
+              (c) => c.id === event.company || c.org_number === event.company
+            );
             if (!company) return null;
-            
+
             return (
               <EventCard
                 key={event.id}

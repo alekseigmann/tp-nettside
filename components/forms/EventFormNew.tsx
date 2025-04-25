@@ -315,7 +315,10 @@ export function EventFormNew({
               <FormItem>
                 <FormLabel>Sted</FormLabel>
                 <FormControl>
-                  <Input placeholder="Restaurant for arrangementet" {...field} />
+                  <Input
+                    placeholder="Restaurant for arrangementet"
+                    {...field}
+                  />
                 </FormControl>
                 <FormMessage />
               </FormItem>
