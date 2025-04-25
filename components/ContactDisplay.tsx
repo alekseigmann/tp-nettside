@@ -5,10 +5,13 @@ import { Button } from "./ui/button"
 import MailOutlineIcon from '@mui/icons-material/MailOutline';
 import { Accordion, AccordionItem, AccordionTrigger, AccordionContent} from "./ui/accordion";
 import { useAuth } from "@/hooks/useAuth";
+import { User } from "@supabase/supabase-js";
 
+type ContactProps = {
+    user: User | null,
+}
 
-const ContactDisplay = () => {
-    const { user, isLoading } = useAuth();
+const ContactDisplay = ({user}: ContactProps) => {
 
     const [generelt, setGenerelt] = useState(true)
     const [student, setStudent] = useState(false)
@@ -138,16 +141,26 @@ const ContactDisplay = () => {
                 {student && (
                     <div className="flex flex-col w-full items-center h-full space-y-20">
 
-                        <div className="flex flex-col lg:text-lg w-2/3 mt-10 lg:ml-80 md:ml-36">
+                        {student && !user && (
+                            <div className="flex flex-col lg:text-lg w-2/3 mt-10 lg:ml-80 md:ml-36">
                             <h1 className="text-3xl font-bold">Lurer du på noe?</h1>
                             <div className="mt-4">
-                            {/* <p>Sjekk vår FAQ under så får du muligens svar med en gang. Hvis ikke,</p>
-                            <p>vennligst benytt skjema under, så svarer vi deg så fort som mulig.</p>
-                            <p>Vennligst logg inn for å bruke innsendingskjema.</p>
-                            <p>Om du ikke klarer å logge inn, send mail til: post@teknologiporten.no</p> */}
                             <p className="w-2/3">Sjekk vår FAQ under så får du muligens svar med en gang. Hvis ikke vennligst benytt skjema under, så svarer vi deg så fort som mulig. Vennligst logg inn for å bruke innsendingskjema Om du ikke klarer å logge inn, send mail til: post@teknologiporten.no.</p>
                             </div>
-                        </div>
+                            </div>
+                        )}
+
+                        {student && user && (
+                            <div className="flex flex-col lg:text-lg w-2/3 mt-10 lg:ml-80 md:ml-36">
+                                <h1 className="text-3xl font-bold">Lurer du på noe?</h1>
+                                <div className="mt-4">
+                                    <p className="w-2/3">Sjekk vår FAQ under så får du muligens svar med en gang. Hvis ikke vennligst benytt skjema under, så svarer vi deg så fort som mulig.</p>
+                                </div>
+                                <Button className="w-2/5 p-10 text-lg mt-10 ml-10">
+                                    Send Inn Skjema her
+                                </Button>
+                            </div>
+                        )}                                                                    
 
                         <div className="flex flex-col w-2/3 lg:ml-80 md:ml-36">
                             <h1 className="text-3xl font-bold">FAQ</h1>
@@ -189,14 +202,14 @@ const ContactDisplay = () => {
                             <Button className={`w-1/4 font-semibold ${!keyAccount ? `bg-white text-tpBlue` : ``}`} onClick={e => handleclick("keyAccount")}>Key Account</Button>
                             <Button className={`w-1/4 font-semibold rounded-r-3xl ${!andreTilbud ? `bg-white text-tpBlue` : ``}`} onClick={e => handleclick("andreTilbud")}>Andre tilbud</Button>
                         </div>
-                        {user && (
-                <div>
-                    bruker
-                </div>
-            )}
+
+
                         {presentasjoner && (
-                            <div className="flex flex-col bg-white shadow-md rounded-lg w-2/3 mt-10 p-4">                                
-                                <p className="w-full">Teknologiporten arrangerer ukentlig bedriftspresentasjoner på Campus Gløshaugen og ved ulike spisesteder i Trondheim sentrum. Vi skreddersyr opplegg tilpasset bedriftens ønsker og behov, og sørger selvfølgelig for god og treffsikker markedsføring av arrangementet. Dette fører til at Teknologiportens bedriftspresentasjoner vanligvis blir fulltegnet i løpet av kort tid. Våre dyktige bedriftskontakter kommer med råd og veiledning angående gjennomføringen underveis i planleggingsprosessen for å sikre et best mulig arrangement både for bedriften og studentene. I etterkant av arrangementet vil bedriftene få en fyldig tilbakemelding fra vår arrangementsansvarlig basert på vedkommendes observasjoner, samt en vurdering fra deltagende studenter basert på en kort spørreundersøkelse som gjennomføres etter endt presentasjon.</p>        
+                            <div className="flex flex-col bg-white shadow-md rounded-lg w-2/3 mt-10 p-4">
+                                <h1 className="text-3xl font-bold">Bedriftspresentasjoner</h1>
+                                <div className="mt-4">                                
+                                <p className="w-full">Teknologiporten arrangerer ukentlig bedriftspresentasjoner på Campus Gløshaugen og ved ulike spisesteder i Trondheim sentrum. Vi skreddersyr opplegg tilpasset bedriftens ønsker og behov, og sørger selvfølgelig for god og treffsikker markedsføring av arrangementet. Dette fører til at Teknologiportens bedriftspresentasjoner vanligvis blir fulltegnet i løpet av kort tid. Våre dyktige bedriftskontakter kommer med råd og veiledning angående gjennomføringen underveis i planleggingsprosessen for å sikre et best mulig arrangement både for bedriften og studentene. I etterkant av arrangementet vil bedriftene få en fyldig tilbakemelding fra vår arrangementsansvarlig basert på vedkommendes observasjoner, samt en vurdering fra deltagende studenter basert på en kort spørreundersøkelse som gjennomføres etter endt presentasjon.</p> 
+                                </div>       
                             </div>
                             )}
                         {partner && (

@@ -1,6 +1,10 @@
 import ContactDisplay from "@/components/ContactDisplay";
+import { getUserData } from "@/utils/auth-helpers";
 
-export default function ContactPage() {
+export default async function ContactPage() {
+
+  const { user } = await getUserData()
+
 
   return (
     <div className="flex flex-col w-full min-h-screen">
@@ -14,7 +18,7 @@ export default function ContactPage() {
         <h1 className="absolute text-white text-3xl font-bold">Kontakt oss</h1>
       </div>
 
-      <ContactDisplay />
+      <ContactDisplay user={user || null} />
     </div>
   );
 }
