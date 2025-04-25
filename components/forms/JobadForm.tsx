@@ -147,7 +147,11 @@ export function JobadFormSkeleton() {
   );
 }
 
-export function JobadForm({ initialData, companies, isEditing = false }: JobadFormProps) {
+export function JobadForm({
+  initialData,
+  companies,
+  isEditing = false,
+}: JobadFormProps) {
   const router = useRouter();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
@@ -504,7 +508,9 @@ export function JobadForm({ initialData, companies, isEditing = false }: JobadFo
               className="w-full md:w-auto"
               disabled={isSubmitting}
             >
-              {isEditing ? "Oppdater stillingsannonse" : "Opprett stillingsannonse"}
+              {isEditing
+                ? "Oppdater stillingsannonse"
+                : "Opprett stillingsannonse"}
             </Button>
           )}
         </div>

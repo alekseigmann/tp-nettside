@@ -40,7 +40,9 @@ export function EventStepperForm({
   const router = useRouter();
   const [activeStep, setActiveStep] = useState(0);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [createdEventId, setCreatedEventId] = useState<number | null>(defaultValues?.id || null);
+  const [createdEventId, setCreatedEventId] = useState<number | null>(
+    defaultValues?.id || null
+  );
   const [createdPools, setCreatedPools] = useState<any[]>([]);
 
   // Define the steps
@@ -57,7 +59,11 @@ export function EventStepperForm({
       label: "Påmelding",
       description: "Opprett påmeldingspooler",
     },
-    { id: "summary", label: "Oppsummering", description: isEditing ? "Bekreft endringer" : "Bekreft og opprett" },
+    {
+      id: "summary",
+      label: "Oppsummering",
+      description: isEditing ? "Bekreft endringer" : "Bekreft og opprett",
+    },
   ];
 
   // Initialize the form with default values

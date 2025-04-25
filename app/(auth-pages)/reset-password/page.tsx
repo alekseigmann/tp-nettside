@@ -42,20 +42,24 @@ export default function ResetPasswordPage() {
     try {
       await resetPasswordAction(formData);
     } catch (error: unknown) {
-      setError(error instanceof Error ? error.message : "Det oppstod en feil under tilbakestilling av passord");
+      setError(
+        error instanceof Error
+          ? error.message
+          : "Det oppstod en feil under tilbakestilling av passord"
+      );
     } finally {
       setIsLoading(false);
     }
-  }
+  };
 
   return (
     <div className={cn("flex flex-col gap-6")}>
       <Card>
         <CardHeader>
-          <CardTitle className="text-2xl text-tpBlue">Tilbakestill passord</CardTitle>
-          <CardDescription>
-            Skriv inn ditt nye passord nedenfor
-          </CardDescription>
+          <CardTitle className="text-2xl text-tpBlue">
+            Tilbakestill passord
+          </CardTitle>
+          <CardDescription>Skriv inn ditt nye passord nedenfor</CardDescription>
         </CardHeader>
         {errorParam && (
           <Alert variant="destructive" className="mb-4">
@@ -89,10 +93,12 @@ export default function ResetPasswordPage() {
                   autoComplete="new-password"
                 />
               </div>
-              {error && (
-                <p className="text-sm text-red-500">{error}</p>
-              )}
-              <Button type="submit" className="w-full bg-tpBlue hover:bg-tpBlue/90 text-white" disabled={isLoading}>
+              {error && <p className="text-sm text-red-500">{error}</p>}
+              <Button
+                type="submit"
+                className="w-full bg-tpBlue hover:bg-tpBlue/90 text-white"
+                disabled={isLoading}
+              >
                 {isLoading ? "Lagrer..." : "Lagre nytt passord"}
               </Button>
             </div>

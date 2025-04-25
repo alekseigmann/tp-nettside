@@ -22,10 +22,7 @@ export function GlosSection({ heroImages }: GlosSectionProps) {
         <div className="absolute inset-0 bg-white opacity-20"></div>
 
         <div className="absolute inset-0 flex flex-col items-center justify-center space-y-10">
-          <img 
-            src={heroImages[1].picture} 
-            alt={heroImages[1].name} 
-            />
+          <img src={heroImages[1].picture} alt={heroImages[1].name} />
 
           <h1 className="text-4xl font-semi text-center text-tpBlue">
             Vi er broen mellom næringslivet og morgendagens helter

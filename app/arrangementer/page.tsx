@@ -14,7 +14,7 @@ export default async function Arrangementer() {
       trpc.events.getEventsWithPools(),
     ]);
 
-    const { isAdmin } = await getUserData()
+    const { isAdmin } = await getUserData();
 
     // Calculate stats for the header
     const totalEvents = events?.length || 0;

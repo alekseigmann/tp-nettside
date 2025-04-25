@@ -59,7 +59,8 @@ export default function DeleteJobButton({ jobId }: DeleteJobButtonProps) {
         <AlertDialogHeader>
           <AlertDialogTitle>Er du sikker?</AlertDialogTitle>
           <AlertDialogDescription>
-            Dette vil permanent slette stillingsannonsen. Denne handlingen kan ikke angres.
+            Dette vil permanent slette stillingsannonsen. Denne handlingen kan
+            ikke angres.
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
@@ -71,4 +72,4 @@ export default function DeleteJobButton({ jobId }: DeleteJobButtonProps) {
       </AlertDialogContent>
     </AlertDialog>
   );
-} 
+}

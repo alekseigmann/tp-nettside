@@ -14,7 +14,7 @@ import {
   GraduationCap,
   MapPin,
   PencilIcon,
-  User
+  User,
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
@@ -26,7 +26,7 @@ export default async function EventPage({
 }) {
   const eventId = params.id;
 
-  const { isAdmin } = await getUserData()
+  const { isAdmin } = await getUserData();
 
   try {
     const event = await trpc.events.getOne(eventId);
