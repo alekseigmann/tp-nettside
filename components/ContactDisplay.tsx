@@ -6,6 +6,7 @@ import MailOutlineIcon from '@mui/icons-material/MailOutline';
 import { Accordion, AccordionItem, AccordionTrigger, AccordionContent} from "./ui/accordion";
 import { useAuth } from "@/hooks/useAuth";
 import { User } from "@supabase/supabase-js";
+import Link from "next/link";
 
 type ContactProps = {
     user: User | null,
@@ -151,14 +152,18 @@ const ContactDisplay = ({user}: ContactProps) => {
                         )}
 
                         {student && user && (
-                            <div className="flex flex-col lg:text-lg w-2/3 mt-10 lg:ml-80 md:ml-36">
-                                <h1 className="text-3xl font-bold">Lurer du på noe?</h1>
-                                <div className="mt-4">
-                                    <p className="w-2/3">Sjekk vår FAQ under så får du muligens svar med en gang. Hvis ikke vennligst benytt skjema under, så svarer vi deg så fort som mulig.</p>
+                            <div className="flex flex-col w-full items-center lg:text-lg mt-10">
+                                <div className="flex flex-col w-96">
+                                    <h1 className="text-3xl font-bold w-full">Lurer du på noe?</h1>
+                                    <div className="mt-4">
+                                        <p>Sjekk vår FAQ under så får du muligens svar med en gang. Hvis ikke vennligst benytt skjema under, så svarer vi deg så fort som mulig.</p>
+                                    </div>
                                 </div>
-                                <Button className="w-2/5 p-10 text-lg mt-10 ml-10">
-                                    Send Inn Skjema her
-                                </Button>
+                                <Link href={"/contact/student_schema"}>
+                                    <Button className="p-10 text-lg mt-10">
+                                        Send Inn Skjema her
+                                    </Button>
+                                </Link>
                             </div>
                         )}                                                                    
 
