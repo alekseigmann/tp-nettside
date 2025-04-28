@@ -89,7 +89,8 @@ export const EventCarousel = ({ events, companies }: EventCarouselProps) => {
                       <div className="flex flex-row bg-transparent w-1/2 ">
                         <Utensils className="h-5 w-10 text-tpBlue flex-shrink-0" />
                         <span className="text-gray-700">
-                          {event.restaurant}
+                          {/* {event.restaurant} */}
+                          Restaurant
                         </span>
                       </div>
 
