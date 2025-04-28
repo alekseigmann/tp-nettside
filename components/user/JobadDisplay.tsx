@@ -119,13 +119,13 @@ const JobadDisplay = ({ jobads, companies, isAdmin }: jobadsdisplayprops) => {
     <div className="flex flex-col w-full min-h-screen items-cente">
       <div className=" flex flex-row justify-end w-full p-4 ">
         {isAdmin && (
-            <Link href="/jobads/ny">
-              <Button className="flex items-center gap-2 bg-tpBlue hover:bg-tpPink">
-                <Plus className="h-4 w-4" />
-                Ny stillingsannonse
-              </Button>
-            </Link>
-          )}
+          <Link href="/jobads/ny">
+            <Button className="flex items-center gap-2 bg-tpBlue hover:bg-tpPink">
+              <Plus className="h-4 w-4" />
+              Ny stillingsannonse
+            </Button>
+          </Link>
+        )}
       </div>
       <div className="flex flex-col items-center sm:flex-row sm:items-start w-full mt-10">
         <div className="flex flex-col w-4/5 sm:w-1/4 sm:ml-8 py-8 px-8 border border-gray-200 rounded-lg bg-white shadow-md space-y-8">

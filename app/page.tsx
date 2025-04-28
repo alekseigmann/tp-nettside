@@ -10,6 +10,10 @@ import { HeroSection } from "@/components/home/HeroSection";
 import { EventsSection } from "@/components/home/EventsSection";
 import { PartnersSection } from "@/components/home/PartnersSection";
 import { JobListingsSection } from "@/components/home/JobListingsSection";
+import Link from "next/link";
+import { EventSection2 } from "@/components/home/EventSection2";
+import { GlosSection } from "@/components/home/GlosSection";
+import { StudiesSection } from "@/components/home/StudiesSection";
 
 export default async function Home() {
   // Get user and student data from the cached helper function
@@ -20,6 +24,7 @@ export default async function Home() {
 
   // Use tRPC to fetch data
   const jobads = (await trpc.jobs.getAll()) as JobListing[] | undefined;
+
   const companyIds = jobads?.map((jobad: JobListing) => jobad.company) || [];
 
   // Fetch companies using tRPC
@@ -48,23 +53,22 @@ export default async function Home() {
         new Date(a.start_time).getTime() - new Date(b.start_time).getTime()
       );
     })
-    .slice(0, 3);
+    .slice(0, 6);
 
   // Images for scattered hero
   const heroImages = [
-    "/pagecontent/forsidebilde_hvit.jpg",
-    "/logo/Akerdagen.JPG",
-    "/logo/Kakestand.JPG",
-    "/logoerKA/equinor_logo.png",
+    {
+      name: "Hovedbygget",
+      picture: "/pagecontent/HovedbyggR.jpg",
+    },
+    {
+      name: "Teknologiporten",
+      picture: "/logo/tp_helmork.png",
+    },
   ];
 
   // Partner data for carousel
   const partners = [
-    {
-      name: "DNV",
-      logo: "../logoerKA/dnv_trans.png",
-      url: "https://www.dnv.no/",
-    },
     {
       name: "Above IT",
       logo: "../logoerKA/aboveit_black.png",
@@ -92,9 +96,48 @@ export default async function Home() {
     },
   ];
 
+  const studies = [
+    {
+      name: "Smørekoppen",
+      logo: "../linjeforeninger/Smorekoppen.png",
+      url: "https://www.xn--smrekoppen-1cb.no/",
+    },
+    {
+      name: "H.M. Aarhønen",
+      logo: "../linjeforeninger/Aarhonen.png",
+      url: "https://aarhonen.no/",
+    },
+    {
+      name: "EMIL",
+      logo: "../linjeforeninger/Emil.png",
+      url: "https://www.emilweb.no/",
+    },
+    {
+      name: "Mannhullet",
+      logo: "../linjeforeninger/Mannhullet.png",
+      url: "https://www.mannhullet.no/",
+    },
+    {
+      name: "Hybrida",
+      logo: "../linjeforeninger/Hybrida.png",
+      url: "https://hybrida.no/",
+    },
+    {
+      name: "Leonardo",
+      logo: "../linjeforeninger/Leonardo.png",
+      url: "https://www.industrielldesign.no/",
+    },
+    {
+      name: "Bergstuderendes Forening",
+      logo: "../linjeforeninger/Berg.png",
+      url: "https://bergstud.no/",
+    },
+  ];
+
   return (
-    <div className="flex flex-col space-y-10 pb-20 pt-20">
-      <HeroSection heroImages={heroImages} />
+    <div className="flex flex-col pb-20 bg-tpBg">
+      {/*HeroSection */}
+      <GlosSection heroImages={heroImages} />
 
       {/* Show toast for email confirmation if applicable */}
       {isNewlyConfirmed && <EmailConfirmationToast />}
@@ -107,20 +150,25 @@ export default async function Home() {
       )}
 
       {/* Featured events */}
+
+      {/* EventSection */}
       {upcomingEvents && upcomingEvents.length > 0 && (
-        <EventsSection events={upcomingEvents} />
+        <EventSection2 events={upcomingEvents} />
       )}
+
+      {/* Represented studies */}
+      <StudiesSection studies={studies} />
 
       {/* Featured partners */}
       <PartnersSection partners={partners} />
 
       {/* Featured job listings */}
-      {jobads && jobads.length > 0 && (
+      {/* {jobads && jobads.length > 0 && (
         <JobListingsSection
           jobads={jobads}
           filteredCompanies={filteredCompanies}
         />
-      )}
+      )} */}
     </div>
   );
 }

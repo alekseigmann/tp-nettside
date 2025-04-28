@@ -29,7 +29,7 @@ export default async function JobadDetails({
   params: { id: string };
 }) {
   const { isAdmin } = await getUserData();
-  
+
   try {
     const jobId = params.id;
     const job = await trpc.jobs.getOne(jobId);
@@ -102,7 +102,10 @@ export default async function JobadDetails({
                 {isAdmin && (
                   <div className="ml-auto flex gap-2">
                     <Button variant="tertiary" asChild>
-                      <Link href={`/jobads/${jobId}/rediger`} className="flex items-center gap-2">
+                      <Link
+                        href={`/jobads/${jobId}/rediger`}
+                        className="flex items-center gap-2"
+                      >
                         <PencilIcon className="w-4 h-4" />
                         Rediger
                       </Link>
