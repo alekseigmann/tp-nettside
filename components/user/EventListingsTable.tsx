@@ -23,6 +23,7 @@ import { format } from "date-fns";
 import { nb } from "date-fns/locale";
 import {
   Calendar,
+  Clock,
   MapPin,
   MoreVertical,
   PencilIcon,
@@ -30,13 +31,14 @@ import {
   Trash2,
   Utensils
 } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import EventFilter from "./EventFilter";
-import { CellContext, ColumnDef } from "@tanstack/react-table";
+import { CellContext, ColumnDef, Row } from "@tanstack/react-table";
 import { TableSortHeader } from "../ui/table-sort-header";
 
 interface Event {
@@ -73,6 +75,8 @@ const EventCard = ({
   onDeleteClick?: (e: React.MouseEvent) => void;
   onEditClick?: (e: React.MouseEvent) => void;
 }) => {
+
+  
   return (
     <div
       className="bg-white rounded-lg p-6 mb-4 shadow-sm hover:shadow-md transition-shadow cursor-pointer"
@@ -184,12 +188,32 @@ export default function EventListingsTable({
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [eventToDelete, setEventToDelete] = useState<Event | null>(null);
 
+  function getCompanyLogo(companyId: number | null) {
+    if (!companyId) return null;
+    const company = companies.find(
+      (c) => c.id === companyId || c.org_number === companyId
+    );
+    return company?.logo_url || null;
+  }
+
+  function formatDate(dateString: string | null) {
+    if (!dateString) return "";
+    const date = new Date(dateString);
+    return format(date, "dd.MM.yyyy", { locale: nb });
+  }
+
+  function formatTime(dateString: string | null) {
+    if (!dateString) return "";
+    const date = new Date(dateString);
+    return format(date, "HH:mm", { locale: nb });
+  }
+
   const deleteEventMutation = trpc.events.deleteEvent.useMutation({
     onSuccess: () => {
       toast.success("Arrangement slettet");
       router.refresh();
     },
-    onError: (error) => {
+    onError: (error: { message: any; }) => {
       toast.error(`Feil ved sletting: ${error.message}`);
     },
   });
@@ -235,30 +259,28 @@ export default function EventListingsTable({
   const filteredEvents = useMemo(() => {
     return events.filter((event) => {
       const matchesSearchQuery = searchquery
-        ? // Check title
-          (event.title?.toLowerCase().includes(searchquery.toLowerCase()) ??
-            false) ||
-          // Check location
-          (event.location?.toLowerCase().includes(searchquery.toLowerCase()) ??
-            false) ||
-          // Check company name
+        ? (event.title?.toLowerCase().includes(searchquery.toLowerCase()) ?? false) ||
+          (event.location?.toLowerCase().includes(searchquery.toLowerCase()) ?? false) ||
           (event.company &&
             getCompanyName(event.company)
               .toLowerCase()
               .includes(searchquery.toLowerCase()))
         : true;
-
+  
       const matchesLine = selectedLine
         ? selectedLine === "Alle"
           ? true
           : selectedLine === event.type
         : true;
-
-      // Only include events that match all active filters
-      // return matchesEventType && matchesSearchQuery && matchesStudyProgram;
-      return matchesSearchQuery;
+  
+      const matchesYear = selectedYear
+        ? new Date(event.start_time).getFullYear().toString() === selectedYear
+        : true;
+  
+      // Now actually use all of the matches!
+      return matchesSearchQuery && matchesLine && matchesYear;
     });
-  }, [events, searchquery, selectedLine, eventToStudyProgramMap]);
+  }, [events, searchquery, selectedLine, selectedYear]);
 
   // Define columns for the data table
   const columns: ColumnDef<Event>[] = useMemo(
