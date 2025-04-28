@@ -29,7 +29,6 @@ import {
   Plus,
   Trash2,
   Utensils
-  Trash2,
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
@@ -37,6 +36,8 @@ import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import EventFilter from "./EventFilter";
+import { CellContext, ColumnDef } from "@tanstack/react-table";
+import { TableSortHeader } from "../ui/table-sort-header";
 
 interface Event {
   id: number;
@@ -254,9 +255,10 @@ export default function EventListingsTable({
         : true;
 
       // Only include events that match all active filters
-      return matchesEventType && matchesSearchQuery && matchesStudyProgram;
+      // return matchesEventType && matchesSearchQuery && matchesStudyProgram;
+      return matchesSearchQuery;
     });
-  }, [events, eventType, searchquery, selectedLine, eventToStudyProgramMap]);
+  }, [events, searchquery, selectedLine, eventToStudyProgramMap]);
 
   // Define columns for the data table
   const columns: ColumnDef<Event>[] = useMemo(
