@@ -153,7 +153,7 @@ export default async function Home() {
 
       {/* EventSection */}
       {upcomingEvents && upcomingEvents.length > 0 && (
-        <EventSection2 events={upcomingEvents} />
+        <EventSection2 events={upcomingEvents} companies={[]} />
       )}
 
       {/* Represented studies */}
