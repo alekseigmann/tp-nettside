@@ -96,23 +96,44 @@ export const EventCarousel = ({ events, companies }: EventCarouselProps) => {
                 key={index}
                 className="basis-full md:basis-1/2 lg:basis-1/3"
               >
-                <div className="md:hidden flex flex-row bg-white shadow-sm rounded-3xl pt-4">
-                  <div className="flex flex-col w-1/3 h-full items-center justify-center">
+                {/* Mobile view */}
+
+                <div className="md:hidden h-full flex flex-row bg-white shadow-sm rounded-3xl pt-4 px-2 pb-2 ">
+                  <div className="flex flex-col w-1/3 p-2 h-full items-center justify-center">
                     <img
                       src={getCompanyLogo(event.company) || " || "}
                       alt="Company Logo"
-                      className="h-full object-fill "
+                      className="object-fill "
                     />
                   </div>
 
-                  <div className="w-2/3 flex flex-col">
-                    <div className="flex flex-row h-1/2 items-center justify-center bg-tpBlue">
-                      sfdf
+                  <div className="w-2/3 flex flex-col ">
+                    <div className="flex flex-row h-1/2 items-center justify-center ">
+                      <div className="flex flex-row w-1/2 items-center">
+                        <MapPin className="h-5 w-10 text-tpBlue flex-shrink-0" />
+                        <span className="text-gray-700">{event.location}</span>
+                      </div>
+
+                      <div className="flex flex-row w-1/2 items-center">
+                        <Calendar className="h-5 w-10 text-tpBlue flex-shrink-0" />
+                        <span className="text-gray-700">
+                          {formatDate(event.start_time)}
+                        </span>
+                      </div>
                     </div>
 
-                    <div></div>
+                    <div className="flex flex-col h-1/2 items-left justify-center ">
+                      <Link
+                        href={"arrangement"}
+                        className="flex flex-row hover:bg-tpBg border-sm hover:text-tpBlue bg-tpBlue w-full h-1/2 items-center font-bold justify-center text-white rounded-lg"
+                      >
+                        Meld deg på
+                      </Link>
+                    </div>
                   </div>
                 </div>
+
+                {/* Desktop view */}
 
                 <div className="hidden md:flex flex flex-col bg-white h-80 shadow-sm rounded-3xl pt-4">
                   <div className="h-1/5 flex flex-row items-center justify-center">
@@ -175,8 +196,11 @@ export const EventCarousel = ({ events, companies }: EventCarouselProps) => {
             <p>Cant find any events</p>
           )}
         </CarouselContent>
-        <CarouselPrevious />
-        <CarouselNext />
+
+        <div className="hidden md:block">
+          <CarouselPrevious />
+          <CarouselNext />
+        </div>
       </Carousel>
     </section>
   );
