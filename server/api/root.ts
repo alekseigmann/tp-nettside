@@ -8,6 +8,7 @@ import { adminRouter } from "./routes/admin";
 import { poolsRouter } from "./routes/pools";
 import { registrationsRouter } from "./routes/registrations";
 import { penaltiesRouter } from "./routes/penalties";
+import { contactRouter } from "./routes/contact";
 import { createCallerFactory, createTRPCRouter } from "./trpc/init";
 
 export const appRouter = createTRPCRouter({
@@ -21,6 +22,7 @@ export const appRouter = createTRPCRouter({
   pools: poolsRouter,
   registrations: registrationsRouter,
   penalties: penaltiesRouter,
+  contact: contactRouter,
 });
 // export type definition of API
 export type AppRouter = typeof appRouter;
