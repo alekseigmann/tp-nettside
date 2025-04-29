@@ -23,21 +23,23 @@ export default async function Home() {
   const isNewlyConfirmed = checkEmailConfirmation();
 
   // Use tRPC to fetch data
-  const jobads = (await trpc.jobs.getAll()) as JobListing[] | undefined;
+  //const jobads = (await trpc.jobs.getAll()) as JobListing[] | undefined;
 
-  const companyIds = jobads?.map((jobad: JobListing) => jobad.company) || [];
+  //const companyIds = jobads?.map((jobad: JobListing) => jobad.company) || [];
 
   // Fetch companies using tRPC
   const companies = (await trpc.companies.getAll()) as Company[] | undefined;
 
+  // Get events using tRPC
+  const events = (await trpc.events.getAll()) as Event[] | undefined;
+
+  const eventCompanyIds = events?.map((event: Event) => event.company) || [];
+
   // Filter companies to match the job listings
   const filteredCompanies =
     companies?.filter((company: Company) =>
-      companyIds.includes(company.org_number)
+      eventCompanyIds.includes(company.id)
     ) || [];
-
-  // Get events using tRPC
-  const events = (await trpc.events.getAll()) as Event[] | undefined;
 
   // Get upcoming events
   const upcomingEvents = events
@@ -153,7 +155,7 @@ export default async function Home() {
 
       {/* EventSection */}
       {upcomingEvents && upcomingEvents.length > 0 && (
-        <EventSection2 events={upcomingEvents} companies={[]} />
+        <EventSection2 events={upcomingEvents} companies={filteredCompanies} />
       )}
 
       {/* Represented studies */}
