@@ -84,8 +84,6 @@ export const EventCarousel = ({ events, companies }: EventCarouselProps) => {
     return company?.logo_url || null;
   }
 
-  console.log(companies.length);
-
   return (
     <section className="container w-full h-80 ">
       <Carousel>
@@ -124,7 +122,7 @@ export const EventCarousel = ({ events, companies }: EventCarouselProps) => {
 
                     <div className="flex flex-col h-1/2 items-left justify-center ">
                       <Link
-                        href={"arrangement"}
+                        href={`/arrangementer/${event.id}`}
                         className="flex flex-row hover:bg-tpBg border-sm hover:text-tpBlue bg-tpBlue w-full h-1/2 items-center font-bold justify-center text-white rounded-lg"
                       >
                         Meld deg på
@@ -182,7 +180,7 @@ export const EventCarousel = ({ events, companies }: EventCarouselProps) => {
 
                     <div className="flex flex-row justify-center items-center bg-transparent h-1/3 bg-transparent">
                       <Link
-                        href={"arrangement/"}
+                        href={`/arrangementer/${event.id}`}
                         className="flex flex-row hover:bg-tpBg border-sm hover:text-tpBlue bg-tpBlue w-2/3 h-1/2 items-center font-bold justify-center text-white rounded-lg"
                       >
                         Meld deg på
