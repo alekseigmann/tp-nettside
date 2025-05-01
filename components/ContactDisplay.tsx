@@ -169,18 +169,30 @@ const ContactDisplay = ({user}: ContactProps) => {
 
                         <div className="flex flex-col w-2/3 lg:ml-80 md:ml-36">
                             <h1 className="text-3xl font-bold">FAQ</h1>
-                            <Accordion type="single" collapsible className="mt-6 space-y-6 w-2/3">
-                                <AccordionItem className="bg-white rounded-2xl px-8" value="item-1">
+                            <Accordion type="single" collapsible className="mt-6 space-y-6 w-3/4">
+                                <AccordionItem className="bg-white rounded-2xl" value="item-1">
                                     <AccordionTrigger className="text-md font-semibold">
                                         Folk på samme linje som meg er invitert, men ikke jeg. Hvorfor?
                                     </AccordionTrigger>
-                                    <AccordionContent>Du lukter mest sannsynlig vondt</AccordionContent>
+                                    <AccordionContent>Du er mest sannsynlig registrert med feil linje. Dobbeltsjekk på min profil om den er riktig. Hvis den er feil, tar du kontakt med support på skjemaet under kontakt oss.</AccordionContent>
                                 </AccordionItem>
                                 <AccordionItem className="bg-white rounded-2xl px-6" value="item-2">
                                     <AccordionTrigger className="text-md font-semibold">
                                         Jeg har meldt meg på en bedpress som jeg ikke kan møte på. Nå er fristen for avmelding gått ut. Hva gjør jeg da?
                                     </AccordionTrigger>
-                                    <AccordionContent>Meld deg av, men du får prikk</AccordionContent>
+                                    <AccordionContent>Du kan fortsatt trykke meld av. Du vil da blir registrert som sent avmeldt og det blir sendt en mail til de øverste på ventelisten. Om en av disse godtar slipper du prikk. Om ingen svarer vil du få en prikk som vanlig.</AccordionContent>
+                                </AccordionItem>
+                                <AccordionItem className="bg-white rounded-2xl px-6" value="item-3">
+                                    <AccordionTrigger className="text-md font-semibold">
+                                        Hvor ofte tilbakestilles prikker?
+                                    </AccordionTrigger>
+                                    <AccordionContent>Prikker blir nullstilt hvert semester.</AccordionContent>
+                                </AccordionItem>
+                                <AccordionItem className="bg-white rounded-2xl px-6" value="item-4">
+                                    <AccordionTrigger className="text-md font-semibold">
+                                        Jeg er registrert med feil linje eller årstrinn. Hva gjør jeg?
+                                    </AccordionTrigger>
+                                    <AccordionContent>Velg typen "jeg er registrert med feil linje"- valget over og deretter "Send inn". Vi vil åpne linjevalget for deg slik at du kan velge den riktige linjen selv.</AccordionContent>
                                 </AccordionItem>
                             </Accordion>
                         </div>
