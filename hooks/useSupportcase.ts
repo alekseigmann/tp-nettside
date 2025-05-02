@@ -2,8 +2,8 @@
 
 import { trpc } from "@/server/api/trpc/client";
 
-const useContact = () => {
-  const contactMutation = trpc.contact.submitInquiry.useMutation();
+const useSupportcase = () => {
+  const contactMutation = trpc.supportcase.submitInquiry.useMutation();
 
 const sendInquiry = async (data: {
     email: string;
@@ -20,4 +20,4 @@ return {
 };
 };
 
-export default useContact;
+export default useSupportcase;

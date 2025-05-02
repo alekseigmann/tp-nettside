@@ -1,40 +1,60 @@
 'use client';
 
-import useContact from '@/hooks/useContact';
+import { useAuth } from '@/hooks/useAuth';
+import useContact from '@/hooks/useSupportcase';
+import { createClient } from '@/utils/supabase/client';
+import { User } from '@supabase/supabase-js';
+import { set } from 'lodash';
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { ref } from 'process';
+import { useEffect, useState } from 'react';
+import { getUserData } from "@/utils/auth-helpers";
+import { is } from 'date-fns/locale';
+
 
 export default function ContactFormPage() {
+  const supabase = createClient();
   const { sendInquiry, success, error } = useContact();
   const router = useRouter();
+  const { user, isLoading, error:usererror} = useAuth();
 
-  const [email, setEmail] = useState('');
+if(isLoading) {
+  return (
+    <div className="flex flex-col w-full min-h-screen p-4 space-y-4">
+      <h1 className="text-2xl font-semibold">Laster...</h1>
+    </div>
+  );
+}
+
+if (!user) {
+  return <p>User not logged in.</p>;
+}
+
   const [casetype, setCasetype] = useState('');
   const [inquiry, setInquiry] = useState('');
+  let email = user?.email || '';
+  
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    try {
-      await sendInquiry({ email, casetype, inquiry });
-      router.push('/');
-    } catch (err) {
-      // Error is already exposed by the hook
-    }
-  };
+  // const handleSubmit = async (e: React.FormEvent) => {
+  //   e.preventDefault();
+  //   try {
+  //     await sendInquiry({email, casetype, inquiry });
+  //     router.push('/');
+  //   } catch (err) {
+  //     // Error is already exposed by the hook
+  //   }
+  // };
+
+  const handleSubmit = () => {
+    alert(user)
+    console.log(user)
+  }
 
   return (
     <div className="flex flex-col w-full min-h-screen p-4 space-y-4">
       <h1 className="text-2xl font-semibold">Her kan du levere skjemaet</h1>
 
       <form onSubmit={handleSubmit} className="space-y-4">
-        <input
-          type="email"
-          placeholder="Din e-post"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          className="border p-2 rounded w-full"
-          required
-        />
 
         <input
           type="text"

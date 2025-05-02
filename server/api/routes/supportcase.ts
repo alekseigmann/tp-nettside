@@ -2,16 +2,19 @@ import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 import { baseProcedure, createTRPCRouter } from "../trpc/init";
 
+// URL for the Slack webhook, mabe move to .env
+const SLACK_WEBHOOK_URL = 'https://hooks.slack.com/services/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';
+
+
 const contactSchema = z.object({
   email: z.string().email(),
   casetype: z.string().min(1, "Case type is required"),
   inquiry: z.string().min(1, "Inquiry message is required"),
 });
 
-// Slack webhook URL
-const SLACK_WEBHOOK_URL = 'https://hooks.slack.com/services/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';
 
-export const contactRouter = createTRPCRouter({
+export const supportcaseRouter = createTRPCRouter({
+  
   submitInquiry: baseProcedure
     .input(contactSchema)
     .mutation(async ({ input }) => {
