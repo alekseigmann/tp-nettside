@@ -29,7 +29,7 @@ import {
   PencilIcon,
   Plus,
   Trash2,
-  Utensils
+  Utensils,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import Image from "next/image";
@@ -75,8 +75,6 @@ const EventCard = ({
   onDeleteClick?: (e: React.MouseEvent) => void;
   onEditClick?: (e: React.MouseEvent) => void;
 }) => {
-
-  
   return (
     <div
       className="bg-white rounded-lg p-6 mb-4 shadow-sm hover:shadow-md transition-shadow cursor-pointer"
@@ -213,7 +211,7 @@ export default function EventListingsTable({
       toast.success("Arrangement slettet");
       router.refresh();
     },
-    onError: (error: { message: any; }) => {
+    onError: (error: { message: any }) => {
       toast.error(`Feil ved sletting: ${error.message}`);
     },
   });
@@ -259,24 +257,26 @@ export default function EventListingsTable({
   const filteredEvents = useMemo(() => {
     return events.filter((event) => {
       const matchesSearchQuery = searchquery
-        ? (event.title?.toLowerCase().includes(searchquery.toLowerCase()) ?? false) ||
-          (event.location?.toLowerCase().includes(searchquery.toLowerCase()) ?? false) ||
+        ? (event.title?.toLowerCase().includes(searchquery.toLowerCase()) ??
+            false) ||
+          (event.location?.toLowerCase().includes(searchquery.toLowerCase()) ??
+            false) ||
           (event.company &&
             getCompanyName(event.company)
               .toLowerCase()
               .includes(searchquery.toLowerCase()))
         : true;
-  
+
       const matchesLine = selectedLine
         ? selectedLine === "Alle"
           ? true
           : selectedLine === event.type
         : true;
-  
+
       const matchesYear = selectedYear
         ? new Date(event.start_time).getFullYear().toString() === selectedYear
         : true;
-  
+
       // Now actually use all of the matches!
       return matchesSearchQuery && matchesLine && matchesYear;
     });

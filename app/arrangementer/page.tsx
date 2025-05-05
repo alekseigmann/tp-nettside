@@ -18,11 +18,11 @@ export default async function Arrangementer() {
 
     // Calculate stats for the header
     const totalEvents = events?.length || 0;
-    
 
     // Calculate the number of unique companies with events
     const uniqueCompanyIds = new Set(
-      events?.map((event: { company: any; }) => event.company).filter(Boolean) || []
+      events?.map((event: { company: any }) => event.company).filter(Boolean) ||
+        []
     );
     const uniqueCompanies = uniqueCompanyIds.size;
 
