@@ -6,9 +6,9 @@ const useSupportcase = () => {
   const contactMutation = trpc.supportcase.submitInquiry.useMutation();
 
 const sendInquiry = async (data: {
-    email: string;
     casetype: string;
     inquiry: string;
+    student: string;
 }) => {
     return contactMutation.mutateAsync(data);
 };

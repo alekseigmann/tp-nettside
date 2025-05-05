@@ -176,19 +176,19 @@ const ContactDisplay = ({user}: ContactProps) => {
                                     </AccordionTrigger>
                                     <AccordionContent>Du er mest sannsynlig registrert med feil linje. Dobbeltsjekk på min profil om den er riktig. Hvis den er feil, tar du kontakt med support på skjemaet under kontakt oss.</AccordionContent>
                                 </AccordionItem>
-                                <AccordionItem className="bg-white rounded-2xl px-6" value="item-2">
+                                <AccordionItem className="bg-white rounded-2xl" value="item-2">
                                     <AccordionTrigger className="text-md font-semibold">
                                         Jeg har meldt meg på en bedpress som jeg ikke kan møte på. Nå er fristen for avmelding gått ut. Hva gjør jeg da?
                                     </AccordionTrigger>
                                     <AccordionContent>Du kan fortsatt trykke meld av. Du vil da blir registrert som sent avmeldt og det blir sendt en mail til de øverste på ventelisten. Om en av disse godtar slipper du prikk. Om ingen svarer vil du få en prikk som vanlig.</AccordionContent>
                                 </AccordionItem>
-                                <AccordionItem className="bg-white rounded-2xl px-6" value="item-3">
+                                <AccordionItem className="bg-white rounded-2xl" value="item-3">
                                     <AccordionTrigger className="text-md font-semibold">
                                         Hvor ofte tilbakestilles prikker?
                                     </AccordionTrigger>
                                     <AccordionContent>Prikker blir nullstilt hvert semester.</AccordionContent>
                                 </AccordionItem>
-                                <AccordionItem className="bg-white rounded-2xl px-6" value="item-4">
+                                <AccordionItem className="bg-white rounded-2xl" value="item-4">
                                     <AccordionTrigger className="text-md font-semibold">
                                         Jeg er registrert med feil linje eller årstrinn. Hva gjør jeg?
                                     </AccordionTrigger>

@@ -7,9 +7,9 @@ const SLACK_WEBHOOK_URL = 'https://hooks.slack.com/services/T03T863AS/B01B665NQE
 
 
 const contactSchema = z.object({
-  email: z.string().email(),
   casetype: z.string().min(1, "Case type is required"),
   inquiry: z.string().min(1, "Inquiry message is required"),
+  student: z.string().min(1, "Student ID is required"),
 });
 
 
@@ -18,11 +18,11 @@ export const supportcaseRouter = createTRPCRouter({
   submitInquiry: baseProcedure
     .input(contactSchema)
     .mutation(async ({ input }) => {
-      const { email, casetype, inquiry } = input;
+      const { casetype, inquiry, student } = input;
 
       try {
         const slackMessage = {
-          text: `*Nytt support-skjema levert inn av:* ${email}\n*Saken gjelder:* ${casetype}\n*Studentens kommentar:* ${inquiry}\n\n*Behandle saken:* https://teknologiporten.no/intern/support_case/`,
+          text: `*Nytt support-skjema levert inn av:* ${student}\n*Saken gjelder:* ${casetype}\n*Studentens kommentar:* ${inquiry}\n\n*Behandle saken:* https://teknologiporten.no/intern/support_case/`,
         };
 
         await fetch(SLACK_WEBHOOK_URL, {

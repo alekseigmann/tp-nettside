@@ -1,54 +1,55 @@
 'use client';
 
 import { useAuth } from '@/hooks/useAuth';
-import useContact from '@/hooks/useSupportcase';
+import useSupportcase from '@/hooks/useSupportcase';
 import { createClient } from '@/utils/supabase/client';
 import { User } from '@supabase/supabase-js';
-import { set } from 'lodash';
+import { get, set } from 'lodash';
 import { useRouter } from 'next/navigation';
 import { ref } from 'process';
-import { useEffect, useState } from 'react';
+import { use, useEffect, useState } from 'react';
 import { getUserData } from "@/utils/auth-helpers";
 import { is } from 'date-fns/locale';
+import useEvents from '@/hooks/useEvents';
 
 
 export default function ContactFormPage() {
   const supabase = createClient();
-  const { sendInquiry, success, error } = useContact();
+  const { sendInquiry, success, error } = useSupportcase();
   const router = useRouter();
   const { user, isLoading, error:usererror} = useAuth();
-
-if(isLoading) {
-  return (
-    <div className="flex flex-col w-full min-h-screen p-4 space-y-4">
-      <h1 className="text-2xl font-semibold">Laster...</h1>
-    </div>
-  );
-}
-
-if (!user) {
-  return <p>User not logged in.</p>;
-}
+  // const  [currentUser, setUser] = useState<User | null>(null);
+  
 
   const [casetype, setCasetype] = useState('');
   const [inquiry, setInquiry] = useState('');
-  let email = user?.email || '';
+  const student = user?.id || '';
+
+  // useEffect(() => {
+  //   const getUser = async () => {
+  //     try{
+  //       const {data:user, error:usererror} = await supabase.auth.getUser();
+  //       console.log(user.user)
+  //       setUser(user.user);
+  //     } catch (error) {
+  //       console.error("Error getting user:", error);
+  //     }
+  //   } 
+  //   getUser();
+  // }, []);
   
 
-  // const handleSubmit = async (e: React.FormEvent) => {
-  //   e.preventDefault();
-  //   try {
-  //     await sendInquiry({email, casetype, inquiry });
-  //     router.push('/');
-  //   } catch (err) {
-  //     // Error is already exposed by the hook
-  //   }
-  // };
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      await sendInquiry({casetype, inquiry, student });
+      router.push('/contact');
+    } catch (err) {
+      // Error is already exposed by the hook
+    }
+  };
 
-  const handleSubmit = () => {
-    alert(user)
-    console.log(user)
-  }
+
 
   return (
     <div className="flex flex-col w-full min-h-screen p-4 space-y-4">
@@ -80,6 +81,7 @@ if (!user) {
           {/* {loading ? 'Sender...' : 'Send henvendelse'} */}
           Send Henvendelse
         </button>
+
 
         {success && <p className="text-green-600">Henvendelsen er sendt!</p>}
         {error && <p className="text-red-600">Feil: {error}</p>}
