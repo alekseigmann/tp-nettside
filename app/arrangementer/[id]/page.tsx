@@ -120,6 +120,14 @@ export default async function EventPage({
                       </Link>
                     </Button>
                   )}
+
+                  {isAdmin && (
+                    <Button variant="tertiary">
+                      <Link href={`/arrangementer/${eventId}/statistics`}>
+                        Statistikk
+                      </Link>
+                    </Button>
+                  )}
                 </div>
               </div>
             </header>

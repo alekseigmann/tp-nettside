@@ -5,6 +5,7 @@
 
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts";
 import { useState } from "react";
+import { trpc } from "@/server/api/trpc/client";
 
 import {
   ChartConfig,
@@ -22,6 +23,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
+import { useRouter } from "next/navigation";
 
 
 const chartData = [
@@ -74,10 +76,21 @@ const expandedSummedYears = chartData.flatMap((item) => item.yearsRegistered.map
 
 
 
-export default function Stats() {
-    const [selectedLinjeforening, setSelectedLinjeforening] = useState("all");
+export default function EventStatistics( {params }: {params: {id:string}}) {
 
-    const filteredData = selectedLinjeforening === "all" ? summedYears : expandedSummedYears.filter((item) => item.linjeforening == selectedLinjeforening
+  const router = useRouter();
+  const eventId = params.id;
+
+  //Check if user us admin
+  const { data: isAdmin, isLoading: isAdminLoading } =
+    trpc.admin.isAdmin.useQuery();
+
+  const { data: event, isLoading: eventLoading } =
+    trpc.events.getOne.useQuery(eventId);
+
+  const [selectedLinjeforening, setSelectedLinjeforening] = useState("all");
+
+  const filteredData = selectedLinjeforening === "all" ? summedYears : expandedSummedYears.filter((item) => item.linjeforening == selectedLinjeforening
 );
 
 
