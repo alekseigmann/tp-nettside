@@ -1,5 +1,6 @@
-import { baseProcedure, createTRPCRouter } from "../trpc/init";
+import { TRPCError } from "@trpc/server";
 import { z } from "zod";
+import { baseProcedure, createTRPCRouter } from "../trpc/init";
 
 export const studentsRouter = createTRPCRouter({
   getAll: baseProcedure.query(async ({ ctx }) => {
@@ -48,7 +49,6 @@ export const studentsRouter = createTRPCRouter({
         userId: z.string(),
         firstname: z.string().optional(),
         surname: z.string().optional(),
-        email: z.string().email().optional(),
         year: z.number().int().min(1).max(5).optional(),
         profilePictureUrl: z
           .string()
@@ -58,12 +58,50 @@ export const studentsRouter = createTRPCRouter({
       })
     )
     .mutation(async ({ ctx, input }) => {
+      // If year is being updated, check the last change date
+      if (input.year !== undefined) {
+        const { data: currentStudent, error: fetchError } = await ctx.supabase
+          .from("Student")
+          .select("year, last_year_change")
+          .eq("id", input.userId)
+          .single();
+
+        if (fetchError) {
+          console.error("[TRPC] Error fetching student data:", fetchError);
+          throw new Error(
+            `Failed to fetch student data: ${fetchError.message}`
+          );
+        }
+
+        if (currentStudent.last_year_change) {
+          const lastChanged = new Date(currentStudent.last_year_change);
+          const currentDate = new Date();
+          const currentMonth = currentDate.getMonth();
+          const lastChangedMonth = lastChanged.getMonth();
+
+          // Check if both dates are in same semester period (Jan-Jun or Jul-Dec)
+          const inSameSemester =
+            ((currentMonth <= 5 && lastChangedMonth <= 5) || // Jan-Jun semester
+              (currentMonth >= 6 && lastChangedMonth >= 6)) && // Jul-Dec semester
+            currentDate.getFullYear() === lastChanged.getFullYear();
+
+          if (inSameSemester) {
+            throw new TRPCError({
+              code: "BAD_REQUEST",
+              message: "Årstrinn kan kun endres en gang per semester",
+            });
+          }
+        }
+      }
+
       // Create an update object with only the fields that are provided
       const updateData: Record<string, any> = {};
       if (input.firstname !== undefined) updateData.firstname = input.firstname;
       if (input.surname !== undefined) updateData.surname = input.surname;
-      if (input.email !== undefined) updateData.email = input.email;
-      if (input.year !== undefined) updateData.year = input.year;
+      if (input.year !== undefined) {
+        updateData.year = input.year;
+        updateData.last_year_change = new Date().toISOString();
+      }
       if (
         input.profilePictureUrl !== undefined &&
         input.profilePictureUrl.length > 0

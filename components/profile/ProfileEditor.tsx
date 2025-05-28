@@ -1,12 +1,10 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
-import { trpc } from "@/server/api/trpc/client";
+import ProfileImageUpload from "@/components/profile/ProfileImageUpload";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Separator } from "@/components/ui/separator";
-import { toast } from "sonner";
 import {
   Select,
   SelectContent,
@@ -14,12 +12,13 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import useMemberships from "@/hooks/useMemberships";
-import ProfileImageUpload from "@/components/profile/ProfileImageUpload";
+import { Separator } from "@/components/ui/separator";
 import useGroups from "@/hooks/useGroups";
 import { cn } from "@/lib/utils";
+import { trpc } from "@/server/api/trpc/client";
 import { TRPCClientErrorLike } from "@trpc/client";
+import { useCallback, useEffect, useState } from "react";
+import { toast } from "sonner";
 
 interface Group {
   id: number;
@@ -34,6 +33,8 @@ interface Membership {
   group: number;
   role: string;
   Group?: Group;
+  last_changed?: string;
+  last_year_change?: string;
 }
 
 interface ProfileEditorProps {
@@ -47,6 +48,23 @@ interface ProfileEditorProps {
   };
 }
 
+type FormDataType = ProfileEditorProps['initialData'];
+
+interface UpdateData {
+  userId: string;
+  firstname?: string;
+  surname?: string;
+  email?: string;
+  year?: number;
+  profilePictureUrl?: string;
+}
+
+interface AssignStudyProgramParams {
+  student: string;
+  programId?: number;
+  specializationId?: number;
+}
+
 const isValidUrl = (url: string): boolean => {
   try {
     new URL(url);
@@ -58,17 +76,29 @@ const isValidUrl = (url: string): boolean => {
 
 export function ProfileEditor({ initialData }: ProfileEditorProps) {
   const [isEditing, setIsEditing] = useState(false);
-  const [formData, setFormData] = useState(initialData);
+  const [formData, setFormData] = useState<FormDataType>(initialData);
+  const [dirtyFields, setDirtyFields] = useState<Set<keyof FormDataType>>(new Set());
   const [selectedProgram, setSelectedProgram] = useState<number | null>(null);
   const [selectedSpecialization, setSelectedSpecialization] = useState<
     number | null
   >(null);
+  const [initialProgram, setInitialProgram] = useState<number | null>(null);
+  const [initialSpecialization, setInitialSpecialization] = useState<number | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // Membership data hooks
-  const membershipsHook = useMemberships();
-  const { data: programAndSpecialization } =
-    membershipsHook.getStudentProgramAndSpecialization(initialData.userId);
+  const utils = trpc.useContext();
+
+  // Query hooks
+  const { data: programAndSpecialization } = trpc.memberships.getStudentProgramAndSpecialization.useQuery(
+    { student: initialData.userId },
+    {
+      enabled: !!initialData.userId,
+    }
+  );
+
+  const { data: profile } = trpc.students.getProfile.useQuery({
+    userId: initialData.userId,
+  });
 
   // Groups data hooks
   const { getStudyPrograms, getSpecializations } = useGroups();
@@ -82,15 +112,17 @@ export function ProfileEditor({ initialData }: ProfileEditorProps) {
   // Initialize selected program and specialization from memberships
   useEffect(() => {
     if (programAndSpecialization?.program?.Group) {
-      setSelectedProgram(programAndSpecialization.program.Group.id);
+      const programId = programAndSpecialization.program.Group.id;
+      setSelectedProgram(programId);
+      setInitialProgram(programId);
     }
   }, [programAndSpecialization]);
 
   useEffect(() => {
     if (programAndSpecialization?.specialization?.Group) {
-      setSelectedSpecialization(
-        programAndSpecialization.specialization.Group.id
-      );
+      const specId = programAndSpecialization.specialization.Group.id;
+      setSelectedSpecialization(specId);
+      setInitialSpecialization(specId);
     }
   }, [programAndSpecialization]);
 
@@ -100,10 +132,39 @@ export function ProfileEditor({ initialData }: ProfileEditorProps) {
     return membership.Group?.name || "Ikke angitt";
   }, []);
 
+  // Function to check if a date is within the last semester (6 months)
+  const isWithinLastSemester = (dateStr?: string) => {
+    if (!dateStr) return false;
+    const changeDate = new Date(dateStr);
+    const now = new Date();
+    const currentYear = now.getFullYear();
+
+    // First semester: January 1st to June 30th
+    // Second semester: July 1st to December 31st
+    const isFirstSemester = now.getMonth() < 6;
+
+    const currentSemesterStart = new Date(
+      currentYear,
+      isFirstSemester ? 0 : 6, // Month 0 = Jan, 6 = July
+      1
+    );
+
+    return changeDate >= currentSemesterStart;
+  };
+
+  // Check if fields should be disabled
+  const isProgramDisabled = isWithinLastSemester(programAndSpecialization?.program?.last_changed);
+  const isSpecializationDisabled = isWithinLastSemester(programAndSpecialization?.specialization?.last_changed);
+  const isYearDisabled = isWithinLastSemester(profile?.last_year_change);
+
+  console.log(profile);
+
   // Mutation hooks
   const updateStudentMutation = trpc.students.updateProfile.useMutation({
     onSuccess: () => {
       toast.success("Profil oppdatert!");
+      // Invalidate the profile query to refetch the latest data
+      utils.students.getProfile.invalidate({ userId: initialData.userId });
       setIsEditing(false);
     },
     onError: (error: TRPCClientErrorLike<any>) => {
@@ -111,7 +172,13 @@ export function ProfileEditor({ initialData }: ProfileEditorProps) {
     },
   });
 
-  const assignStudyProgramMutation = membershipsHook.assignStudyProgram();
+  const assignStudyProgramMutation = trpc.memberships.assignStudyProgram.useMutation({
+    onSuccess: () => {
+      // Invalidate queries to refetch the latest data
+      utils.students.getProfile.invalidate({ userId: initialData.userId });
+      utils.memberships.getStudentProgramAndSpecialization.invalidate({ student: initialData.userId });
+    },
+  });
 
   // Input change handlers
   const handleInputChange = (
@@ -119,16 +186,34 @@ export function ProfileEditor({ initialData }: ProfileEditorProps) {
   ) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
+    setDirtyFields((prev) => {
+      const newDirty = new Set(prev);
+      if (value !== initialData[name as keyof typeof initialData]) {
+        newDirty.add(name as keyof FormDataType);
+      } else {
+        newDirty.delete(name as keyof FormDataType);
+      }
+      return newDirty;
+    });
   };
 
   const handleYearChange = (value: string) => {
-    setFormData((prev) => ({ ...prev, year: parseInt(value, 10) }));
+    const yearValue = parseInt(value, 10);
+    setFormData((prev) => ({ ...prev, year: yearValue }));
+    setDirtyFields((prev) => {
+      const newDirty = new Set(prev);
+      if (yearValue !== initialData.year) {
+        newDirty.add('year' as keyof FormDataType);
+      } else {
+        newDirty.delete('year' as keyof FormDataType);
+      }
+      return newDirty;
+    });
   };
 
   const handleProgramChange = (value: string) => {
     const programId = parseInt(value, 10);
     setSelectedProgram(programId);
-    // Reset specialization when program changes
     setSelectedSpecialization(null);
   };
 
@@ -141,26 +226,52 @@ export function ProfileEditor({ initialData }: ProfileEditorProps) {
     setIsSubmitting(true);
 
     try {
-      // Update student profile
-      await updateStudentMutation.mutateAsync({
+      // Only include dirty fields in the update
+      const updateData: UpdateData = {
         userId: formData.userId,
-        firstname: formData.firstname,
-        surname: formData.surname,
-        email: formData.email,
-        year: formData.year,
-        profilePictureUrl: formData.profilePictureUrl,
+      };
+
+      // Always include year in the update if it's not disabled
+      if (!isYearDisabled) {
+        updateData.year = formData.year;
+      }
+
+      // Add other dirty fields
+      dirtyFields.forEach((field) => {
+        if (field !== 'userId' && field !== 'year' && field in formData) {
+          const value = formData[field];
+          if (value !== undefined) {
+            (updateData as any)[field] = value;
+          }
+        }
       });
 
-      // Update study program and specialization if a program is selected
-      if (selectedProgram) {
-        await assignStudyProgramMutation.mutateAsync({
-          student: formData.userId,
-          programId: selectedProgram,
-          specializationId: selectedSpecialization || undefined,
-        });
-        toast.success("Studieprogram og spesialisering oppdatert!");
+      // Only update profile if there are fields to update
+      if (Object.keys(updateData).length > 1) { // > 1 because userId is always included
+        await updateStudentMutation.mutateAsync(updateData);
       }
+
+      // Only update program/specialization if they've changed
+      const programChanged = selectedProgram !== initialProgram;
+      const specializationChanged = selectedSpecialization !== initialSpecialization;
+
+      if (programChanged || specializationChanged) {
+        // Only proceed with the update if we have a valid program ID
+        if (selectedProgram !== null) {
+          await assignStudyProgramMutation.mutateAsync({
+            student: formData.userId,
+            programId: selectedProgram,
+            specializationId: selectedSpecialization ?? undefined,
+          });
+          toast.success("Studieprogram og spesialisering oppdatert!");
+        }
+      }
+
       setIsEditing(false);
+      // Reset dirty fields after successful submission
+      setDirtyFields(new Set());
+      setInitialProgram(selectedProgram);
+      setInitialSpecialization(selectedSpecialization);
     } catch (error: any) {
       toast.error(`Feil ved oppdatering: ${error.message}`);
     } finally {
@@ -170,12 +281,9 @@ export function ProfileEditor({ initialData }: ProfileEditorProps) {
 
   const handleProfileImageSuccess = (url: string) => {
     setFormData((prev) => ({ ...prev, profilePictureUrl: url }));
+    setDirtyFields((prev) => new Set([...prev, 'profilePictureUrl' as keyof FormDataType]));
     updateStudentMutation.mutate({
       userId: formData.userId,
-      firstname: formData.firstname,
-      surname: formData.surname,
-      email: formData.email,
-      year: formData.year,
       profilePictureUrl: url,
     });
   };
@@ -199,7 +307,6 @@ export function ProfileEditor({ initialData }: ProfileEditorProps) {
             <h3 className="text-xl font-semibold">
               {formData.firstname} {formData.surname}
             </h3>
-            <p className="text-sm text-muted-foreground">{formData.email}</p>
           </div>
         </div>
         <Button
@@ -243,22 +350,11 @@ export function ProfileEditor({ initialData }: ProfileEditorProps) {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="email">E-post</Label>
-              <Input
-                id="email"
-                name="email"
-                type="email"
-                value={formData.email}
-                onChange={handleInputChange}
-                required
-              />
-            </div>
-
-            <div className="space-y-2">
               <Label htmlFor="year">Årstrinn</Label>
               <Select
                 value={formData.year.toString()}
                 onValueChange={handleYearChange}
+                disabled={isYearDisabled}
               >
                 <SelectTrigger>
                   <SelectValue placeholder="Velg årstrinn" />
@@ -271,6 +367,11 @@ export function ProfileEditor({ initialData }: ProfileEditorProps) {
                   ))}
                 </SelectContent>
               </Select>
+              {isYearDisabled && (
+                <p className="text-sm text-muted-foreground">
+                  Årstrinn kan ikke endres før neste semester
+                </p>
+              )}
             </div>
 
             <div className="space-y-2">
@@ -287,6 +388,7 @@ export function ProfileEditor({ initialData }: ProfileEditorProps) {
               <Select
                 value={selectedProgram?.toString() || ""}
                 onValueChange={handleProgramChange}
+                disabled={isProgramDisabled}
               >
                 <SelectTrigger>
                   <SelectValue placeholder="Velg studieprogram" />
@@ -308,6 +410,11 @@ export function ProfileEditor({ initialData }: ProfileEditorProps) {
                   )}
                 </SelectContent>
               </Select>
+              {isProgramDisabled && (
+                <p className="text-sm text-muted-foreground">
+                  Studieprogram kan ikke endres før neste semester
+                </p>
+              )}
             </div>
 
             {selectedProgram &&
@@ -318,6 +425,7 @@ export function ProfileEditor({ initialData }: ProfileEditorProps) {
                   <Select
                     value={selectedSpecialization?.toString() || ""}
                     onValueChange={handleSpecializationChange}
+                    disabled={isSpecializationDisabled}
                   >
                     <SelectTrigger>
                       <SelectValue placeholder="Velg spesialisering" />
@@ -336,6 +444,11 @@ export function ProfileEditor({ initialData }: ProfileEditorProps) {
                       )}
                     </SelectContent>
                   </Select>
+                  {isSpecializationDisabled && (
+                    <p className="text-sm text-muted-foreground">
+                      Spesialisering kan ikke endres før neste semester
+                    </p>
+                  )}
                 </div>
               )}
           </div>
@@ -350,7 +463,7 @@ export function ProfileEditor({ initialData }: ProfileEditorProps) {
               }}
               disabled={isSubmitting}
             >
-              Tilbakestill
+              Avbryt
             </Button>
             <Button
               type="submit"

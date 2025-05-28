@@ -26,7 +26,7 @@ export default async function EventPage({
 }) {
   const eventId = params.id;
 
-  const { isAdmin } = await getUserData();
+  const { isAdmin, user } = await getUserData()
 
   try {
     const event = await trpc.events.getOne(eventId);
@@ -309,7 +309,7 @@ export default async function EventPage({
                               })
                           )}
                         </div>
-                        <EventRegistration eventId={parseInt(eventId)} />
+                        <EventRegistration eventId={parseInt(eventId)} user={user} />
                       </div>
                     </div>
                   </>
