@@ -38,7 +38,11 @@ export default async function JobAds() {
           </h1>
         </div>
 
-        <JobadDisplay jobads={jobs || []} companies={companies || []} isAdmin={adminStatus}/>
+        <JobadDisplay
+          jobads={jobs || []}
+          companies={companies || []}
+          isAdmin={adminStatus}
+        />
       </div>
     );
   } catch (error) {

@@ -14,7 +14,7 @@ import {
   GraduationCap,
   MapPin,
   PencilIcon,
-  User
+  User,
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";

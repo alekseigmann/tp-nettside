@@ -20,6 +20,7 @@ import {
   Plus,
   Trash2,
   MoreVertical,
+  Pencil,
 } from "lucide-react";
 import {
   Select,
@@ -434,6 +435,15 @@ export default function JobListingsTable({
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
                         <DropdownMenuItem
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            router.push(`/jobads/${job.id}/rediger`);
+                          }}
+                        >
+                          <Pencil className="mr-2 h-4 w-4" />
+                          Rediger
+                        </DropdownMenuItem>
+                        <DropdownMenuItem
                           className="text-red-600 cursor-pointer"
                           onClick={(e) => handleDeleteClick(e, job)}
                         >
@@ -454,7 +464,7 @@ export default function JobListingsTable({
 
   // Handle row click to navigate to job details
   const handleRowClick = (job: JobListing) => {
-    router.push(`/karriere/${job.id}`);
+    router.push(`/jobads/${job.id}`);
   };
 
   // Function to handle delete button click
@@ -479,7 +489,7 @@ export default function JobListingsTable({
         <div className="flex justify-between items-center mb-6">
           <h2 className="text-2xl font-bold text-tpBlue">Stillingsannonser</h2>
           {isAdmin && (
-            <Link href="/karriere/ny">
+            <Link href="/jobads/ny">
               <Button className="flex items-center gap-2 bg-tpBlue hover:bg-tpPink">
                 <Plus className="h-4 w-4" />
                 Ny stillingsannonse
