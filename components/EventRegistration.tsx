@@ -1,18 +1,18 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { trpc } from "@/server/api/trpc/client";
-import { RegistrationForm } from "@/components/forms/RegistrationForm";
-import { LoadingSpinner } from "@/components/ui/loading-spinner";
-import { LogIn, CheckCircle2, AlertCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import Link from "next/link";
+import { LoadingSpinner } from "@/components/ui/loading-spinner";
 import { useAuth } from "@/hooks/useAuth";
+import { useRegistrationSubscription } from "@/hooks/useRegistrationSubscription";
+import { trpc } from "@/server/api/trpc/client";
 import { createClient } from "@/utils/supabase/client";
-import { RegistrationStats } from "./registration/RegistrationStats";
+import { AlertCircle, CheckCircle2, LogIn } from "lucide-react";
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { RegistrationForm } from "./forms/RegistrationForm";
 import { ParticipantAvatars } from "./registration/ParticipantAvatars";
 import { ParticipantsDialog } from "./registration/ParticipantsDialog";
-import { useRegistrationSubscription } from "@/hooks/useRegistrationSubscription";
+import { RegistrationStats } from "./registration/RegistrationStats";
 
 interface EventRegistrationProps {
   eventId: number;
@@ -56,6 +56,7 @@ export function EventRegistration({ eventId }: EventRegistrationProps) {
     refetchOnWindowFocus: true,
     refetchOnReconnect: true,
     staleTime: 0,
+    retry: 3,
   });
 
   // Verify auth state on mount and when user changes

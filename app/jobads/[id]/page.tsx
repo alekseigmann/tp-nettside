@@ -16,15 +16,20 @@ import {
   BriefcaseIcon,
   GraduationCapIcon,
   ArrowLeft,
+  PencilIcon,
 } from "lucide-react";
 import Link from "next/link";
 import TiptapRenderer from "@/components/TiptapRenderer";
+import { getUserData } from "@/utils/auth-helpers";
+import DeleteJobButton from "@/components/jobads/DeleteJobButton";
 
 export default async function JobadDetails({
   params,
 }: {
   params: { id: string };
 }) {
+  const { isAdmin } = await getUserData();
+
   try {
     const jobId = params.id;
     const job = await trpc.jobs.getOne(jobId);
@@ -38,7 +43,7 @@ export default async function JobadDetails({
           <p className="mb-8">
             Vi kunne ikke finne stillingsannonsen du leter etter.
           </p>
-          <Link href="/karriere">
+          <Link href="/jobads">
             <Button className="flex items-center gap-2 text-white">
               <ArrowLeft size={16} />
               Se alle stillinger
@@ -63,7 +68,7 @@ export default async function JobadDetails({
             Vi kunne ikke finne bedriftsinformasjonen for denne
             stillingsannonsen.
           </p>
-          <Link href="/karriere">
+          <Link href="/jobads">
             <Button className="flex items-center gap-2 text-white">
               <ArrowLeft size={16} />
               Se alle stillinger
@@ -76,7 +81,7 @@ export default async function JobadDetails({
     return (
       <div className="container mx-auto py-8 px-4">
         <div className="mb-6">
-          <Link href="/karriere">
+          <Link href="/jobads">
             <Button
               variant="ghost"
               className="flex items-center gap-2 pl-0 hover:pl-2 transition-all text-gray-600 hover:text-tpBlue"
@@ -94,6 +99,20 @@ export default async function JobadDetails({
               <h1 className="text-3xl font-bold mb-2">{job.header}</h1>
               <div className="flex items-center text-muted-foreground mb-6">
                 <span className="font-medium">{company.company_name}</span>
+                {isAdmin && (
+                  <div className="ml-auto flex gap-2">
+                    <Button variant="tertiary" asChild>
+                      <Link
+                        href={`/jobads/${jobId}/rediger`}
+                        className="flex items-center gap-2"
+                      >
+                        <PencilIcon className="w-4 h-4" />
+                        Rediger
+                      </Link>
+                    </Button>
+                    <DeleteJobButton jobId={jobId} />
+                  </div>
+                )}
               </div>
 
               <div className="flex flex-wrap gap-2 mb-6">
@@ -249,7 +268,7 @@ export default async function JobadDetails({
           Det oppstod en feil ved lasting av stillingsannonsen. Vennligst prøv
           igjen senere.
         </p>
-        <Link href="/karriere">
+        <Link href="/jobads">
           <Button className="flex items-center gap-2 text-white">
             <ArrowLeft size={16} />
             Se alle stillinger

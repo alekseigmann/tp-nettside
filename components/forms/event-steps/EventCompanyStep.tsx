@@ -30,19 +30,23 @@ export function EventCompanyStep({
   companies,
   responsibles,
 }: EventCompanyStepProps) {
-  const { control, setValue, formState: { errors } } = useFormContext<EventFormValues>();
-
+  const {
+    control,
+    setValue,
+    formState: { errors },
+  } = useFormContext<EventFormValues>();
 
   useEffect(() => {
-    if (Object.keys(errors).length == 0) return
+    if (Object.keys(errors).length == 0) return;
 
     console.log(errors);
     toast.error("Følgende feil oppstod:", {
       description: `
-           ${Object.values(errors).map((error) => `• ${error.message}`).join("\n")}
+           ${Object.values(errors)
+             .map((error) => `• ${error.message}`)
+             .join("\n")}
         `,
     });
-
   }, [errors]);
 
   return (

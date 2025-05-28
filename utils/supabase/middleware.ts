@@ -43,6 +43,11 @@ export const updateSession = async (request: NextRequest) => {
       }
     );
 
+    const code = request.nextUrl.searchParams.get("code");
+    if (code) {
+      await supabase.auth.exchangeCodeForSession(code);
+    }
+
     // This will refresh session if expired - required for Server Components
     // https://supabase.com/docs/guides/auth/server-side/nextjs
     try {
@@ -57,6 +62,11 @@ export const updateSession = async (request: NextRequest) => {
         }
       }
 
+      if (request.nextUrl.pathname.startsWith("/reset-password")) {
+        if (!user)
+          return NextResponse.redirect(new URL("/sign-in", request.url));
+      }
+
       // Protected routes - removing /arrangementer from protected routes
       // The /arrangementer/ny path should still be protected, which will be handled by the page itself
 
@@ -64,7 +74,8 @@ export const updateSession = async (request: NextRequest) => {
       if (
         request.nextUrl.pathname.startsWith("/admin") ||
         request.nextUrl.pathname === "/arrangementer/ny" ||
-        request.nextUrl.pathname.match(/^\/arrangementer\/[^/]+\/rediger$/)
+        request.nextUrl.pathname.match(/^\/arrangementer\/[^/]+\/rediger$/) ||
+        request.nextUrl.pathname.match(/^\/jobads\/[^/]+\/rediger$/)
       ) {
         // If no user or error, redirect to sign-in
         if (error || !user) {
@@ -95,8 +106,7 @@ export const updateSession = async (request: NextRequest) => {
       if (
         (request.nextUrl.pathname === "/sign-in" ||
           request.nextUrl.pathname === "/sign-up" ||
-          request.nextUrl.pathname === "/forgot-password" ||
-          request.nextUrl.pathname === "/reset-password") &&
+          request.nextUrl.pathname === "/forgot-password") &&
         !error
       ) {
         return NextResponse.redirect(new URL("/min-side", request.url));

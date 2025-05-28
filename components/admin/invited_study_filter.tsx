@@ -16,7 +16,7 @@ const InvitedStudyFilter: React.FC<InvitedStudyFilterProps> = ({
   readOnly = false,
 }) => {
   const [studyProgramsData, setStudyProgramsData] = useState<StudyProgram[]>(
-    [],
+    []
   );
   const [selectedPrograms, setSelectedPrograms] = useState<StudyProgram[]>([]);
   const [checkedStates, setCheckedStates] = useState<{
@@ -74,7 +74,7 @@ const InvitedStudyFilter: React.FC<InvitedStudyFilterProps> = ({
   const handleYearCheckboxChange = (
     categoryName: string,
     year: number,
-    checked: boolean,
+    checked: boolean
   ) => {
     setCheckedStates((prev) => ({
       ...prev,
@@ -104,7 +104,7 @@ const InvitedStudyFilter: React.FC<InvitedStudyFilterProps> = ({
             disabled={readOnly}
             onChange={(e) => {
               const selectedProgram = studyProgramsData.find(
-                (p) => p.name === e.target.value,
+                (p) => p.name === e.target.value
               );
               if (selectedProgram) handleAddProgram(selectedProgram);
             }}
@@ -155,7 +155,7 @@ const InvitedStudyFilter: React.FC<InvitedStudyFilterProps> = ({
                         handleYearCheckboxChange(
                           category.name,
                           year,
-                          e.target.checked,
+                          e.target.checked
                         )
                       }
                     />
@@ -178,7 +178,7 @@ const InvitedStudyFilter: React.FC<InvitedStudyFilterProps> = ({
                     onChange={(e) =>
                       handleNumberChange(
                         category.name,
-                        Number.parseInt(e.target.value),
+                        Number.parseInt(e.target.value)
                       )
                     }
                     className="w-full text-xs"
@@ -189,9 +189,7 @@ const InvitedStudyFilter: React.FC<InvitedStudyFilterProps> = ({
                     className="text-xs"
                     onClick={() =>
                       setSelectedPrograms(
-                        selectedPrograms.filter(
-                          (p) => p.name !== category.name,
-                        ),
+                        selectedPrograms.filter((p) => p.name !== category.name)
                       )
                     }
                   >
@@ -215,7 +213,7 @@ const InvitedStudyFilter: React.FC<InvitedStudyFilterProps> = ({
                           handleYearCheckboxChange(
                             subProgram,
                             year,
-                            e.target.checked,
+                            e.target.checked
                           )
                         }
                       />

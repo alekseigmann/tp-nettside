@@ -1,7 +1,7 @@
 "use client";
 
 import { trpc } from "@/server/api/trpc/client";
-import { JobadFormNew } from "@/components/forms/JobadFormNew";
+import { JobadForm } from "@/components/forms/JobadForm";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft } from "lucide-react";
@@ -58,7 +58,7 @@ export default function NewJobadPage() {
     return (
       <div className="container mx-auto py-8 px-4">
         <div className="mb-6">
-          <Link href="/karriere">
+          <Link href="/jobads">
             <Button
               variant="ghost"
               className="flex items-center gap-2 pl-0 hover:pl-2 transition-all"
@@ -91,7 +91,7 @@ export default function NewJobadPage() {
   return (
     <div className="container mx-auto py-8 px-4">
       <div className="mb-6">
-        <Link href="/karriere">
+        <Link href="/jobads">
           <Button
             variant="ghost"
             className="flex items-center gap-2 pl-0 hover:pl-2 transition-all"
@@ -107,7 +107,7 @@ export default function NewJobadPage() {
           Opprett ny stillingsannonse
         </h1>
 
-        <JobadFormNew companies={companies || []} />
+        <JobadForm companies={companies || []} />
       </div>
     </div>
   );

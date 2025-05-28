@@ -1,4 +1,5 @@
 import { PartnerCarousel } from "@/components/PartnerCarousel";
+import Link from "next/link";
 
 interface Partner {
   name: string;
@@ -12,17 +13,38 @@ interface PartnersSectionProps {
 
 export function PartnersSection({ partners }: PartnersSectionProps) {
   return (
-    <section className="py-16 md:py-24 bg-white">
+    <section className="py-16 md:py-24 bg-transparent">
       <div className="container mx-auto px-4">
         <div className="text-center mb-12">
           <h2 className="text-3xl md:text-4xl font-bold text-tpBlue mb-4">
             Våre samarbeidspartnere
           </h2>
+        </div>
+
+        <div className="text-center text-2xl mb-8">
           <p className="text-gray-700 max-w-2xl mx-auto">
-            Vi er stolte av å samarbeide med ledende bedrifter i Norge
+            Hovedsamarbeidspartner
           </p>
         </div>
 
+        <div className="w-auto h-auto mb-8">
+          <Link
+            href="https://www.dnv.no/"
+            className="flex items-center justify-center h-auto  p-4 rounded-md hover:bg-tpBg transition-colors"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <img
+              src="../logoerKA/dnv_trans.png"
+              alt="DNV Logo"
+              className="h-60 w-auto mx-auto"
+            />
+          </Link>
+        </div>
+
+        <div className="text-center text-2xl mb-8">
+          <p className="text-gray-700 max-w-2xl mx-auto">Samarbeidspartner</p>
+        </div>
         <PartnerCarousel partners={partners} />
       </div>
     </section>

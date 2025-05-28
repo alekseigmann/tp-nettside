@@ -1,107 +1,110 @@
 "use client";
 
 import { resetPasswordAction } from "@/app/actions";
-import { FormMessage } from "@/components/ui/form-message";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import Link from "next/link";
-import Image from "next/image";
-import { useState, useEffect } from "react";
-import { ReloadIcon } from "@radix-ui/react-icons";
-import { useRouter, useSearchParams } from "next/navigation";
-import { toast } from "sonner";
+import { cn } from "@/lib/utils";
+import { useSearchParams } from "next/navigation";
+import { useState } from "react";
 
-export default function ResetPassword() {
-  const [isLoading, setIsLoading] = useState(false);
-  const router = useRouter();
+export default function ResetPasswordPage() {
   const searchParams = useSearchParams();
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [error, setError] = useState<string | null>(null);
   const errorParam = searchParams.get("error");
-  const successParam = searchParams.get("success");
+  const [isLoading, setIsLoading] = useState(false);
 
-  // Show toast notifications if there are error or success messages in URL params
-  useEffect(() => {
-    if (errorParam) {
-      toast.error(errorParam);
-      router.replace("/reset-password"); // Remove the query params
-      setIsLoading(false); // Reset loading state if there was an error
-    }
-    if (successParam) {
-      toast.success(successParam);
-      router.replace("/reset-password"); // Remove the query params
-      setIsLoading(false); // Reset loading state on success
-    }
-  }, [errorParam, successParam, router]);
+  const handlePasswordReset = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsLoading(true);
+    setError(null);
 
-  // Custom form submission handler
-  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    setIsLoading(true); // Set loading state when form is submitted
-    const formData = new FormData(event.currentTarget);
-    await resetPasswordAction(formData);
+    if (password !== confirmPassword) {
+      setError("Passordene matcher ikke");
+      setIsLoading(false);
+      return;
+    }
+
+    const formData = new FormData();
+    formData.append("password", password);
+    formData.append("confirmPassword", confirmPassword);
+
+    try {
+      await resetPasswordAction(formData);
+    } catch (error: unknown) {
+      setError(
+        error instanceof Error
+          ? error.message
+          : "Det oppstod en feil under tilbakestilling av passord"
+      );
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
-    <div className="bg-white p-6">
-      <div className="flex justify-center mb-6">
-        <Image
-          src="/logo/tp_helmork.png"
-          alt="Teknologiporten"
-          width={300}
-          height={60}
-          priority
-        />
-      </div>
-      <div className="space-y-1 mb-6">
-        <h1 className="text-2xl font-bold text-center text-tpBlue">
-          Tilbakestill passord
-        </h1>
-        <p className="text-center text-muted-foreground">
-          Skriv inn ditt nye passord nedenfor.
-        </p>
-      </div>
-      <div>
-        <form className="flex flex-col space-y-4" onSubmit={handleSubmit}>
-          <div className="space-y-2">
-            <Label htmlFor="password">Nytt passord</Label>
-            <Input
-              id="password"
-              name="password"
-              type="password"
-              placeholder="Nytt passord"
-              className="border-2 border-tpBlue/50 focus:border-tpBlue focus:ring-2 focus:ring-tpBlue/20"
-              required
-              disabled={isLoading}
-            />
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="confirmPassword">Bekreft passord</Label>
-            <Input
-              id="confirmPassword"
-              name="confirmPassword"
-              type="password"
-              placeholder="Bekreft passord"
-              className="border-2 border-tpBlue/50 focus:border-tpBlue focus:ring-2 focus:ring-tpBlue/20"
-              required
-              disabled={isLoading}
-            />
-          </div>
-          <Button
-            type="submit"
-            className="w-full bg-tpBlue hover:bg-tpBlue/90 text-white"
-            disabled={isLoading}
-          >
-            {isLoading ? (
-              <>
-                <ReloadIcon className="mr-2 h-4 w-4 animate-spin" />
-                Tilbakestiller...
-              </>
-            ) : (
-              "Tilbakestill passord"
-            )}
-          </Button>
-        </form>
-      </div>
+    <div className={cn("flex flex-col gap-6")}>
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-2xl text-tpBlue">
+            Tilbakestill passord
+          </CardTitle>
+          <CardDescription>Skriv inn ditt nye passord nedenfor</CardDescription>
+        </CardHeader>
+        {errorParam && (
+          <Alert variant="destructive" className="mb-4">
+            <AlertDescription>{errorParam}</AlertDescription>
+          </Alert>
+        )}
+        <CardContent>
+          <form onSubmit={handlePasswordReset}>
+            <div className="flex flex-col gap-6">
+              <div className="grid gap-2">
+                <Label htmlFor="password">Nytt passord</Label>
+                <Input
+                  id="password"
+                  type="password"
+                  required
+                  value={password}
+                  className="border-2 border-tpBlue/50 focus:border-tpBlue focus:ring-2 focus:ring-tpBlue/20"
+                  onChange={(e) => setPassword(e.target.value)}
+                  autoComplete="new-password"
+                />
+              </div>
+              <div className="grid gap-2">
+                <Label htmlFor="confirmPassword">Bekreft passord</Label>
+                <Input
+                  id="confirmPassword"
+                  type="password"
+                  required
+                  value={confirmPassword}
+                  className="border-2 border-tpBlue/50 focus:border-tpBlue focus:ring-2 focus:ring-tpBlue/20"
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  autoComplete="new-password"
+                />
+              </div>
+              {error && <p className="text-sm text-red-500">{error}</p>}
+              <Button
+                type="submit"
+                className="w-full bg-tpBlue hover:bg-tpBlue/90 text-white"
+                disabled={isLoading}
+              >
+                {isLoading ? "Lagrer..." : "Lagre nytt passord"}
+              </Button>
+            </div>
+          </form>
+        </CardContent>
+      </Card>
     </div>
   );
 }

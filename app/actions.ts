@@ -1,11 +1,10 @@
 "use server";
 
+import { readblePasswordResetError } from "@/utils/error-helpers";
 import { createClient } from "@/utils/supabase/server";
-import { redirect } from "next/navigation";
 import { headers } from "next/headers";
-import { StudentRegistrationSchema } from "@/schemas";
+import { redirect } from "next/navigation";
 import { z } from "zod";
-import { cookies } from "next/headers";
 
 // Helper function to handle redirects with encoded messages
 export const encodedRedirect = (
@@ -147,14 +146,14 @@ export const signInAction = async (formData: FormData) => {
 export const forgotPasswordAction = async (formData: FormData) => {
   const email = formData.get("email")?.toString();
   const supabase = await createClient();
-  const origin = (await headers()).get("origin");
+  const origin = headers().get("origin");
 
   if (!email) {
     return encodedRedirect("error", "/forgot-password", "Email is required");
   }
 
   const { error } = await supabase.auth.resetPasswordForEmail(email, {
-    redirectTo: `${origin}/auth/callback?redirect_to=/reset-password`,
+    redirectTo: `${origin}/reset-password`,
   });
 
   if (error) {
@@ -183,7 +182,7 @@ export const resetPasswordAction = async (formData: FormData) => {
     return encodedRedirect(
       "error",
       "/reset-password",
-      "Password and confirm password are required"
+      "Passord og bekreftelsespassord må fylles ut"
     );
   }
 
@@ -191,19 +190,19 @@ export const resetPasswordAction = async (formData: FormData) => {
     return encodedRedirect(
       "error",
       "/reset-password",
-      "Passwords do not match"
+      "Passordene matcher ikke"
     );
   }
 
   const { error } = await supabase.auth.updateUser({
-    password: password,
+    password,
   });
 
   if (error) {
     return encodedRedirect(
       "error",
       "/reset-password",
-      "Password update failed"
+      readblePasswordResetError(error)
     );
   }
 
