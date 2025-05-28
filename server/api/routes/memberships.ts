@@ -18,12 +18,7 @@ export const membershipsRouter = createTRPCRouter({
     .query(async ({ ctx, input }) => {
       const result = await ctx.supabase
         .from("Membership")
-        .select(
-          `
-          *,
-          Group(*)
-        `
-        )
+        .select(`*, Group(*)`)
         .eq("student", input.student);
 
       if (result.error) handleSupabaseError(result.error);
@@ -117,21 +112,75 @@ export const membershipsRouter = createTRPCRouter({
       })
     )
     .mutation(async ({ ctx, input }) => {
-      // First add the student to the program
+      // Get all current specialization memberships for this student
+      const currentSpecializations = await ctx.supabase
+        .from("Membership")
+        .select("*, Group(*)")
+        .eq("student", input.student)
+        .not("Group.parent_group", "is", null);
+
+      if (currentSpecializations.error)
+        handleSupabaseError(currentSpecializations.error);
+
+      // If there are existing specializations, delete them
+      if (
+        currentSpecializations.data &&
+        currentSpecializations.data.length > 0
+      ) {
+        if (currentSpecializations.data[0].last_changed) {
+          const lastChanged = new Date(
+            currentSpecializations.data[0].last_changed
+          );
+
+          // Get current date and last changed date's month
+          const currentDate = new Date();
+          const currentMonth = currentDate.getMonth();
+          const lastChangedMonth = lastChanged.getMonth();
+
+          // Check if both dates are in same semester period (Jan-Jun or Jul-Dec)
+          const inSameSemester =
+            ((currentMonth <= 5 && lastChangedMonth <= 5) || // Jan-Jun semester
+              (currentMonth >= 6 && lastChangedMonth >= 6)) && // Jul-Dec semester
+            currentDate.getFullYear() === lastChanged.getFullYear();
+
+          if (inSameSemester) {
+            throw new TRPCError({
+              code: "BAD_REQUEST",
+              message:
+                "Spesialisering og studieretning kan kun endres en gang per semester",
+            });
+          }
+        }
+
+        const deleteResult = await ctx.supabase
+          .from("Membership")
+          .delete()
+          .eq("student", input.student)
+          .in(
+            "group",
+            currentSpecializations.data.map((m) => m.group)
+          );
+
+        if (deleteResult.error) handleSupabaseError(deleteResult.error);
+      }
+
+      // First add/update the student to the program
       const programResult = await ctx.supabase
         .from("Membership")
-        .insert([
+        .upsert([
           {
             student: input.student,
             group: input.programId,
             role: "student",
           },
         ])
+        .eq("student", input.student)
+        .eq("group", input.programId)
         .select();
 
       if (programResult.error) handleSupabaseError(programResult.error);
 
-      // If a specialization is provided, add the student to that as well
+      // If a new specialization is provided, add it
       if (input.specializationId) {
         const specResult = await ctx.supabase
           .from("Membership")
