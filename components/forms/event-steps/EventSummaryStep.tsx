@@ -11,7 +11,7 @@ import { convertToLocaleString, formatEventDateTime } from "@/lib/utils";
 
 interface EventSummaryStepProps {
   eventData: EventFormValues;
-  createdPools: any[];
+  createdPools: EventFormValues["pools"];
 }
 
 export function EventSummaryStep({

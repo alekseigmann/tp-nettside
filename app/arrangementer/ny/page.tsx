@@ -34,12 +34,17 @@ export default function NewEventPage() {
   const { data: studyPrograms, isLoading: programsLoading } =
     trpc.groups.getStudyPrograms.useQuery();
 
+  // Fetch specializations for all study programs
+  const { data: allSpecializations, isLoading: specializationsLoading } =
+    trpc.groups.getAllSpecializations.useQuery();
+
   const isLoading =
     companiesLoading ||
     studentsLoading ||
     isAdminLoading ||
     groupsLoading ||
-    programsLoading;
+    programsLoading ||
+    specializationsLoading;
 
   // Set a timeout to hide the full-page loader after data is loaded or after 3 seconds
   useEffect(() => {
@@ -54,13 +59,6 @@ export default function NewEventPage() {
 
     return () => clearTimeout(timer);
   }, [isLoading]);
-
-  // Redirect non-admin users
-  useEffect(() => {
-    if (!isAdminLoading && isAdmin === false) {
-      router.push("/unauthorized");
-    }
-  }, [isAdmin, isAdminLoading, router]);
 
   // Show full-page loader during initial loading
   if (isInitialLoading) {
@@ -107,6 +105,18 @@ export default function NewEventPage() {
     );
   }
 
+  // Transform data for the form
+  const transformedPrograms = studyPrograms?.map((program) => ({
+    ...program,
+    specializations:
+      allSpecializations
+        ?.filter((spec) => spec.parent_group === program.id)
+        .map((spec) => ({
+          id: spec.id,
+          name: spec.name,
+        })) || [],
+  }));
+
   return (
     <div className="container mx-auto py-8 px-4">
       <div className="mb-6">
@@ -130,7 +140,7 @@ export default function NewEventPage() {
           companies={companies || []}
           responsibles={students || []}
           groups={groups || []}
-          studyPrograms={studyPrograms || []}
+          studyPrograms={transformedPrograms || []}
         />
       </div>
     </div>

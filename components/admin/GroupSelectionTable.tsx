@@ -38,9 +38,8 @@ interface Specialization {
 }
 
 interface PoolSettings {
-  years: boolean[];
+  yearCapacities: number[];
   expanded?: boolean;
-  capacity?: number;
   activationTime?: Date;
 }
 
@@ -51,142 +50,85 @@ interface GroupSelection {
 interface GroupSelectionTableProps {
   studyPrograms: StudyProgram[];
   onChange?: (selection: GroupSelection) => void;
-  eventStartTime?: Date; // Added to calculate default activation time
+  eventStartTime?: Date;
+  initialSelection?: GroupSelection;
 }
 
 export function GroupSelectionTable({
   studyPrograms,
   onChange,
   eventStartTime,
+  initialSelection,
 }: GroupSelectionTableProps) {
-  const [selection, setSelection] = useState<GroupSelection>({});
+  const selection = initialSelection || {};
   const [totalCapacity, setTotalCapacity] = useState(0);
-  const [openCapacity, setOpenCapacity] = useState(0);
 
-  // Initialize selection state for a program or specialization
-  const initializeSelection = (key: string) => {
-    if (!selection[key]) {
-      const defaultActivationTime = eventStartTime 
+  // Update year capacity for a program/specialization
+  const updateYearCapacity = (
+    key: string,
+    yearIndex: number,
+    capacity: number
+  ) => {
+    const currentEntry = selection[key] || {
+      yearCapacities: [0, 0, 0, 0, 0],
+      expanded: false,
+      activationTime: eventStartTime
         ? subWeeks(new Date(eventStartTime), 1)
-        : undefined;
+        : undefined,
+    };
 
-      setSelection((prev) => ({
-        ...prev,
-        [key]: {
-          years: [false, false, false, false, false],
-          expanded: false,
-          capacity: undefined,
-          activationTime: defaultActivationTime,
-        },
-      }));
-    }
-  };
+    const newYearCapacities = [...currentEntry.yearCapacities];
+    newYearCapacities[yearIndex] = Math.max(0, capacity);
 
-  // Toggle year selection for a program/specialization
-  const toggleYear = (key: string, yearIndex: number) => {
-    initializeSelection(key);
-    setSelection((prev) => ({
-      ...prev,
+    const newSelection = {
+      ...selection,
       [key]: {
-        ...prev[key],
-        years: prev[key].years.map((year, i) =>
-          i === yearIndex ? !year : year
-        ),
+        ...currentEntry,
+        yearCapacities: newYearCapacities,
       },
-    }));
-    onChange?.(selection);
-  };
-
-  // Update capacity for a program/specialization
-  const updateCapacity = (key: string, capacity: number | undefined) => {
-    setSelection((prev) => ({
-      ...prev,
-      [key]: {
-        ...prev[key],
-        capacity,
-      },
-    }));
-    onChange?.(selection);
+    };
+    onChange?.(newSelection);
   };
 
   // Update activation time for a program/specialization
   const updateActivationTime = (key: string, date: Date | undefined) => {
-    setSelection((prev) => ({
-      ...prev,
+    const currentEntry = selection[key] || {
+      yearCapacities: [0, 0, 0, 0, 0],
+      expanded: false,
+    };
+    const newSelection = {
+      ...selection,
       [key]: {
-        ...prev[key],
+        ...currentEntry,
         activationTime: date,
       },
-    }));
-    onChange?.(selection);
+    };
+    onChange?.(newSelection);
   };
 
   // Toggle expansion state for a program
   const toggleExpanded = (programId: string) => {
-    setSelection((prev) => ({
-      ...prev,
+    const currentEntry = selection[programId] || {
+      yearCapacities: [0, 0, 0, 0, 0],
+      expanded: false,
+    };
+    const newSelection = {
+      ...selection,
       [programId]: {
-        ...prev[programId],
-        expanded: !prev[programId]?.expanded,
+        ...currentEntry,
+        expanded: !currentEntry.expanded,
       },
-    }));
-  };
-
-  // Toggle all years for a program/specialization
-  const toggleAllYears = (key: string, value: boolean) => {
-    initializeSelection(key);
-    setSelection((prev) => ({
-      ...prev,
-      [key]: {
-        ...prev[key],
-        years: new Array(5).fill(value),
-      },
-    }));
-    onChange?.(selection);
-  };
-
-  // Toggle all programs and specializations for a specific year
-  const toggleYearColumn = (yearIndex: number) => {
-    const newSelection = { ...selection };
-    const allChecked = Object.values(selection).every(
-      (item) => item.years[yearIndex]
-    );
-
-    studyPrograms.forEach((program) => {
-      const programKey = `program-${program.id}`;
-      if (!newSelection[programKey]) {
-        newSelection[programKey] = {
-          years: new Array(5).fill(false),
-          expanded: false,
-        };
-      }
-      newSelection[programKey].years[yearIndex] = !allChecked;
-
-      program.specializations.forEach((spec) => {
-        const specKey = `spec-${spec.id}`;
-        if (!newSelection[specKey]) {
-          newSelection[specKey] = {
-            years: new Array(5).fill(false),
-          };
-        }
-        newSelection[specKey].years[yearIndex] = !allChecked;
-      });
-    });
-
-    setSelection(newSelection);
+    };
     onChange?.(newSelection);
   };
 
   // Calculate total reserved capacity
   useEffect(() => {
     const total = Object.entries(selection).reduce((sum, [_, settings]) => {
-      if (settings.years.some(year => year) && settings.capacity) {
-        return sum + settings.capacity;
-      }
-      return sum;
+      return sum + settings.yearCapacities.reduce((yearSum, capacity) => yearSum + capacity, 0);
     }, 0);
-    setTotalCapacity(total + openCapacity);
-  }, [selection, openCapacity]);
+    setTotalCapacity(total);
+  }, [selection]);
 
   return (
     <div className="space-y-4">
@@ -197,23 +139,15 @@ export function GroupSelectionTable({
               <TableHead className="w-[300px]">Studieprogram</TableHead>
               {[1, 2, 3, 4, 5].map((year) => (
                 <TableHead key={year} className="text-center">
-                  <Button
-                    variant="ghost"
-                    className="h-8 p-0 hover:bg-transparent"
-                    onClick={() => toggleYearColumn(year - 1)}
-                  >
-                    {year}. år
-                  </Button>
+                  {year}. år
                 </TableHead>
               ))}
-              <TableHead className="w-[100px] text-center">Plasser</TableHead>
               <TableHead className="w-[200px] text-center">Åpner</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {studyPrograms.map((program) => {
               const programKey = `program-${program.id}`;
-              initializeSelection(programKey);
 
               return (
                 <>
@@ -237,29 +171,27 @@ export function GroupSelectionTable({
                     </TableCell>
                     {[0, 1, 2, 3, 4].map((yearIndex) => (
                       <TableCell key={yearIndex} className="text-center">
-                        <Checkbox
-                          checked={selection[programKey]?.years[yearIndex]}
-                          onCheckedChange={() =>
-                            toggleYear(programKey, yearIndex)
+                        <Input
+                          type="number"
+                          placeholder="0"
+                          className="w-16 text-center"
+                          value={
+                            selection[programKey]?.yearCapacities[yearIndex] ||
+                            ""
                           }
+                          onChange={(e) =>
+                            updateYearCapacity(
+                              programKey,
+                              yearIndex,
+                              e.target.value === ""
+                                ? 0
+                                : parseInt(e.target.value)
+                            )
+                          }
+                          min={0}
                         />
                       </TableCell>
                     ))}
-                    <TableCell>
-                      <div className="flex justify-center">
-                        <Input
-                          type="number"
-                          placeholder="Antall"
-                          className="w-20 text-center"
-                          value={selection[programKey]?.capacity || ""}
-                          onChange={(e) => updateCapacity(
-                            programKey,
-                            e.target.value === "" ? undefined : parseInt(e.target.value)
-                          )}
-                          disabled={!selection[programKey]?.years.some(y => y)}
-                        />
-                      </div>
-                    </TableCell>
                     <TableCell>
                       <Popover>
                         <PopoverTrigger asChild>
@@ -267,35 +199,57 @@ export function GroupSelectionTable({
                             variant="outline"
                             className={cn(
                               "w-full justify-start text-left font-normal",
-                              !selection[programKey]?.activationTime && "text-muted-foreground"
+                              !selection[programKey]?.activationTime &&
+                                "text-muted-foreground"
                             )}
-                            disabled={!selection[programKey]?.years.some(y => y)}
+                            disabled={
+                              !selection[programKey]?.yearCapacities.some(
+                                (cap) => cap > 0
+                              )
+                            }
                           >
                             {selection[programKey]?.activationTime ? (
-                              format(selection[programKey].activationTime, "PPP HH:mm")
+                              format(
+                                selection[programKey].activationTime,
+                                "PPP HH:mm"
+                              )
                             ) : (
                               "Velg tidspunkt"
                             )}
                           </Button>
                         </PopoverTrigger>
-                        <PopoverContent className="w-auto p-0" align="start">
+                        <PopoverContent
+                          className="w-auto p-0"
+                          align="start"
+                        >
                           <Calendar
                             mode="single"
                             selected={selection[programKey]?.activationTime}
-                            onSelect={(date) => updateActivationTime(programKey, date)}
+                            onSelect={(date) =>
+                              updateActivationTime(programKey, date)
+                            }
                             initialFocus
                           />
                           <div className="p-3 border-t border-border">
                             <Input
                               type="time"
-                              value={selection[programKey]?.activationTime 
-                                ? format(selection[programKey].activationTime, "HH:mm")
-                                : ""}
+                              value={
+                                selection[programKey]?.activationTime
+                                  ? format(
+                                      selection[programKey].activationTime,
+                                      "HH:mm"
+                                    )
+                                  : ""
+                              }
                               onChange={(e) => {
-                                const [hours, minutes] = e.target.value.split(":");
-                                const newDate = selection[programKey]?.activationTime
-                                  ? new Date(selection[programKey].activationTime)
-                                  : new Date();
+                                const [hours, minutes] =
+                                  e.target.value.split(":");
+                                const newDate =
+                                  selection[programKey]?.activationTime
+                                    ? new Date(
+                                        selection[programKey].activationTime
+                                      )
+                                    : new Date();
                                 newDate.setHours(parseInt(hours, 10));
                                 newDate.setMinutes(parseInt(minutes, 10));
                                 updateActivationTime(programKey, newDate);
@@ -307,48 +261,39 @@ export function GroupSelectionTable({
                     </TableCell>
                   </TableRow>
                   {selection[programKey]?.expanded &&
-                    program.specializations.map((spec) => {
+                    (program.specializations || []).map((spec) => {
                       const specKey = `spec-${spec.id}`;
-                      initializeSelection(specKey);
 
                       return (
-                        <TableRow
-                          key={spec.id}
-                          className="bg-muted/50"
-                        >
-                          <TableCell className="pl-10">
-                            {spec.name}
-                          </TableCell>
+                        <TableRow key={spec.id} className="bg-muted/50">
+                          <TableCell className="pl-10">{spec.name}</TableCell>
                           {[0, 1, 2, 3, 4].map((yearIndex) => (
                             <TableCell
                               key={yearIndex}
                               className="text-center"
                             >
-                              <Checkbox
-                                checked={
-                                  selection[specKey]?.years[yearIndex]
+                              <Input
+                                type="number"
+                                placeholder="0"
+                                className="w-16 text-center"
+                                value={
+                                  selection[specKey]?.yearCapacities[
+                                    yearIndex
+                                  ] || ""
                                 }
-                                onCheckedChange={() =>
-                                  toggleYear(specKey, yearIndex)
+                                onChange={(e) =>
+                                  updateYearCapacity(
+                                    specKey,
+                                    yearIndex,
+                                    e.target.value === ""
+                                      ? 0
+                                      : parseInt(e.target.value)
+                                  )
                                 }
+                                min={0}
                               />
                             </TableCell>
                           ))}
-                          <TableCell>
-                            <div className="flex justify-center">
-                              <Input
-                                type="number"
-                                placeholder="Antall"
-                                className="w-20 text-center"
-                                value={selection[specKey]?.capacity || ""}
-                                onChange={(e) => updateCapacity(
-                                  specKey,
-                                  e.target.value === "" ? undefined : parseInt(e.target.value)
-                                )}
-                                disabled={!selection[specKey]?.years.some(y => y)}
-                              />
-                            </div>
-                          </TableCell>
                           <TableCell>
                             <Popover>
                               <PopoverTrigger asChild>
@@ -356,37 +301,67 @@ export function GroupSelectionTable({
                                   variant="outline"
                                   className={cn(
                                     "w-full justify-start text-left font-normal",
-                                    !selection[specKey]?.activationTime && "text-muted-foreground"
+                                    !selection[specKey]?.activationTime &&
+                                      "text-muted-foreground"
                                   )}
-                                  disabled={!selection[specKey]?.years.some(y => y)}
+                                  disabled={
+                                    !selection[specKey]?.yearCapacities.some(
+                                      (cap) => cap > 0
+                                    )
+                                  }
                                 >
                                   {selection[specKey]?.activationTime ? (
-                                    format(selection[specKey].activationTime, "PPP HH:mm")
+                                    format(
+                                      selection[specKey].activationTime,
+                                      "PPP HH:mm"
+                                    )
                                   ) : (
                                     "Velg tidspunkt"
                                   )}
                                 </Button>
                               </PopoverTrigger>
-                              <PopoverContent className="w-auto p-0" align="start">
+                              <PopoverContent
+                                className="w-auto p-0"
+                                align="start"
+                              >
                                 <Calendar
                                   mode="single"
-                                  selected={selection[specKey]?.activationTime}
-                                  onSelect={(date) => updateActivationTime(specKey, date)}
+                                  selected={
+                                    selection[specKey]?.activationTime
+                                  }
+                                  onSelect={(date) =>
+                                    updateActivationTime(specKey, date)
+                                  }
                                   initialFocus
                                 />
                                 <div className="p-3 border-t border-border">
                                   <Input
                                     type="time"
-                                    value={selection[specKey]?.activationTime 
-                                      ? format(selection[specKey].activationTime, "HH:mm")
-                                      : ""}
+                                    value={
+                                      selection[specKey]?.activationTime
+                                        ? format(
+                                            selection[specKey]
+                                              .activationTime,
+                                            "HH:mm"
+                                          )
+                                        : ""
+                                    }
                                     onChange={(e) => {
-                                      const [hours, minutes] = e.target.value.split(":");
-                                      const newDate = selection[specKey]?.activationTime
-                                        ? new Date(selection[specKey].activationTime)
-                                        : new Date();
-                                      newDate.setHours(parseInt(hours, 10));
-                                      newDate.setMinutes(parseInt(minutes, 10));
+                                      const [hours, minutes] =
+                                        e.target.value.split(":");
+                                      const newDate =
+                                        selection[specKey]?.activationTime
+                                          ? new Date(
+                                              selection[specKey]
+                                                .activationTime
+                                            )
+                                          : new Date();
+                                      newDate.setHours(
+                                        parseInt(hours, 10)
+                                      );
+                                      newDate.setMinutes(
+                                        parseInt(minutes, 10)
+                                      );
                                       updateActivationTime(specKey, newDate);
                                     }}
                                   />
@@ -404,37 +379,8 @@ export function GroupSelectionTable({
         </Table>
       </div>
 
-      <div className="rounded-md border p-4 space-y-4">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <h3 className="font-medium">Åpne plasser</h3>
-            <TooltipProvider>
-              <Tooltip>
-                <TooltipTrigger>
-                  <Info className="h-4 w-4 text-muted-foreground" />
-                </TooltipTrigger>
-                <TooltipContent>
-                  <p className="max-w-xs">
-                    Disse plassene er tilgjengelige for alle som har tilgang til minst én pool.
-                    Denne funksjonen er ikke tilgjengelig enda.
-                  </p>
-                </TooltipContent>
-              </Tooltip>
-            </TooltipProvider>
-          </div>
-          <div className="flex items-center gap-4">
-            <Input
-              type="number"
-              placeholder="Antall åpne plasser"
-              className="w-20 text-center"
-              value={openCapacity || ""}
-              onChange={(e) => setOpenCapacity(e.target.value === "" ? 0 : parseInt(e.target.value))}
-              disabled={true}
-            />
-          </div>
-        </div>
-
-        <div className="flex justify-between items-center pt-2 border-t">
+      <div className="rounded-md border p-4">
+        <div className="flex justify-between items-center">
           <span className="font-medium">Totalt antall plasser:</span>
           <span className="text-lg font-semibold">{totalCapacity}</span>
         </div>

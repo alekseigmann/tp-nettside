@@ -94,6 +94,12 @@ export const EventFormSchema = z
     responsible: z.string().optional(),
     responsible_full_name: z.string().optional(),
     active: z.boolean().default(false),
+    pools: z.array(z.object({
+      name: z.string(),
+      capacity: z.number().optional(),
+      activation_date: z.string().optional(),
+      permission_group: z.number(),
+    })).default([]),
   })
   .refine(
     (data) => {
@@ -118,7 +124,7 @@ export type EventFormValues = z.infer<typeof EventFormSchema>;
  * Validation schema for pool forms
  */
 export const PoolFormSchema = z.object({
-  name: z.string().min(1, "Navn er påkrevd"),
+  name: z.string().optional(),
   capacity: z.number().int().positive().optional(),
   activation_date: z.date().optional(),
   permission_group: z.number().optional(),

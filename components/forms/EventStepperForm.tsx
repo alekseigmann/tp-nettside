@@ -24,7 +24,11 @@ interface EventStepperFormProps {
   companies: { id: number; company_name: string }[];
   responsibles: { id: string; firstname: string; surname: string }[];
   groups: { id: number; name: string }[];
-  studyPrograms: { id: number; name: string }[];
+  studyPrograms: {
+    id: number;
+    name: string;
+    specializations: { id: number; name: string }[];
+  }[];
   defaultValues?: EventFormValues & { id?: number };
   isEditing?: boolean;
 }
@@ -43,7 +47,6 @@ export function EventStepperForm({
   const [createdEventId, setCreatedEventId] = useState<number | null>(
     defaultValues?.id || null
   );
-  const [createdPools, setCreatedPools] = useState<any[]>([]);
 
   // Define the steps
   const steps = [
@@ -57,7 +60,7 @@ export function EventStepperForm({
     {
       id: "pools",
       label: "Påmelding",
-      description: "Opprett påmeldingspooler",
+      description: "Opprett påmeldingsgrupper",
     },
     {
       id: "summary",
@@ -73,6 +76,7 @@ export function EventStepperForm({
       title: "",
       description: "",
       active: false,
+      pools: [],
     },
     mode: "onChange",
   });
@@ -82,10 +86,35 @@ export function EventStepperForm({
     onSuccess: (data) => {
       if (data?.id) {
         setCreatedEventId(data.id);
-        setIsSubmitting(false);
-        toast.success("Arrangement opprettet!");
-        // Move to the pools step
-        setActiveStep(3);
+        // Get pools from form state
+        const pools = methods.getValues("pools");
+        if (pools.length > 0) {
+          // Create pools sequentially
+          const createPoolsSequentially = async () => {
+            try {
+              for (const pool of pools) {
+                await createPool.mutateAsync({
+                  ...pool,
+                  event: data.id,
+                });
+              }
+              setIsSubmitting(false);
+              toast.success("Arrangement og påmeldingsgrupper opprettet!");
+              router.push("/arrangementer");
+              router.refresh();
+            } catch (error) {
+              console.error("Error creating pools:", error);
+              toast.error("Feil ved opprettelse av påmeldingsgrupper");
+              setIsSubmitting(false);
+            }
+          };
+          createPoolsSequentially();
+        } else {
+          setIsSubmitting(false);
+          toast.success("Arrangement opprettet!");
+          router.push("/arrangementer");
+          router.refresh();
+        }
       } else {
         toast.error("Noe gikk galt ved opprettelse av arrangement");
         setIsSubmitting(false);
@@ -93,6 +122,13 @@ export function EventStepperForm({
     },
     onError: (error) => {
       toast.error(`Feil ved opprettelse av arrangement: ${error.message}`);
+      setIsSubmitting(false);
+    },
+  });
+
+  const createPool = trpc.pools.createPool.useMutation({
+    onError: (error) => {
+      toast.error(`Feil ved opprettelse av påmeldingsgruppe: ${error.message}`);
       setIsSubmitting(false);
     },
   });
@@ -124,6 +160,8 @@ export function EventStepperForm({
       ...data,
       start_time: data.start_time ? data.start_time.toISOString() : undefined,
       end_time: data.end_time ? data.end_time.toISOString() : undefined,
+      // Remove pools from the event data since they're handled separately
+      pools: undefined,
     };
 
     if (isEditing && defaultValues?.id) {
@@ -136,19 +174,13 @@ export function EventStepperForm({
     }
   };
 
-  // Handle pool creation success
-  const handlePoolCreated = (pool: any) => {
-    setCreatedPools((prev) => [...prev, pool]);
-    toast.success("Pool lagt til!");
-  };
-
   // Handle next step
   const handleNext = async () => {
     const validStep = await isStepValid();
     if (!validStep) return;
 
-    if (activeStep === 2) {
-      // Validate and submit the form before moving to pools step
+    if (activeStep === steps.length - 1) {
+      // Final step - create event and redirect
       try {
         const isValid = await methods.trigger();
         if (isValid) {
@@ -158,10 +190,6 @@ export function EventStepperForm({
       } catch (error) {
         console.error("Form validation error:", error);
       }
-    } else if (activeStep === steps.length - 1) {
-      // Final step - redirect to events page
-      router.push("/arrangementer");
-      router.refresh();
     } else {
       // Just move to the next step
       setActiveStep((prev) => prev + 1);
@@ -170,45 +198,41 @@ export function EventStepperForm({
 
   // Handle previous step
   const handlePrevious = () => {
-    // If we're at the pools step and have created an event, we can't go back
-    if (activeStep === 3 && createdEventId) {
-      toast.info("Du kan ikke gå tilbake etter at arrangementet er opprettet");
-      return;
-    }
-
     setActiveStep((prev) => Math.max(0, prev - 1));
   };
 
-  // Check if the current step is valid
-  const isStepValid = async () => {
-    if (activeStep === 0) {
-      return await methods.trigger(["title", "description"]);
-    } else if (activeStep === 1) {
-      return await methods.trigger(["start_time", "end_time", "location"]);
-    } else if (activeStep === 2) {
-      return await methods.trigger(["company", "responsible"]);
+  // Handle step click
+  const handleStepClick = (stepIndex: number) => {
+    if (stepIndex < activeStep) {
+      setActiveStep(stepIndex);
     }
-    return true;
   };
 
-  // Handle step click
-  const handleStepClick = async (step: number) => {
-    // Don't allow clicking forward beyond the current step + 1
-    if (step > activeStep + 1) return;
+  // Check if current step is valid
+  const isStepValid = async () => {
+    const fields = getStepFields(activeStep);
+    if (!fields) return true;
 
-    // Don't allow going back from pools step if event is created
-    if (activeStep === 3 && createdEventId && step < 3) {
-      toast.info("Du kan ikke gå tilbake etter at arrangementet er opprettet");
-      return;
+    const result = await methods.trigger(fields);
+    return result;
+  };
+
+  // Get fields to validate for each step
+  const getStepFields = (step: number): Array<keyof EventFormValues> | undefined => {
+    switch (step) {
+      case 0: // Details
+        return ["title", "description"];
+      case 1: // Time and location
+        return ["start_time", "end_time", "location"];
+      case 2: // Company
+        return ["company", "responsible"];
+      case 3: // Pools
+        return ["pools"];
+      case 4: // Summary
+        return [];
+      default:
+        return undefined;
     }
-
-    // Validate current step before moving
-    if (step > activeStep) {
-      const valid = await isStepValid();
-      if (!valid) return;
-    }
-
-    setActiveStep(step);
   };
 
   return (
@@ -242,15 +266,13 @@ export function EventStepperForm({
               eventId={createdEventId}
               groups={groups}
               studyPrograms={studyPrograms}
-              onPoolCreated={handlePoolCreated}
-              createdPools={createdPools}
             />
           </StepperContent>
 
           <StepperContent step={4} activeStep={activeStep}>
             <EventSummaryStep
               eventData={methods.getValues()}
-              createdPools={createdPools}
+              createdPools={methods.getValues("pools")}
             />
           </StepperContent>
 
@@ -262,10 +284,9 @@ export function EventStepperForm({
             isNextDisabled={
               (activeStep < 3 && methods.formState.isSubmitting) ||
               isSubmitting ||
-              (activeStep === 3 && createdEventId === null) ||
-              (activeStep === 3 && createdPools.length === 0)
+              (activeStep === 3 && methods.getValues("pools").length === 0)
             }
-            isPreviousDisabled={activeStep === 3 && createdEventId !== null}
+            isPreviousDisabled={false}
             isLoading={
               isSubmitting || (activeStep < 3 && methods.formState.isSubmitting)
             }

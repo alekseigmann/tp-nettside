@@ -1,16 +1,8 @@
 "use client";
 import { trpc } from "@/server/api/trpc/client";
 import { toast } from "sonner";
+import { type Student } from "@/app/global";
 
-interface StudentData {
-  userId: string;
-  firstname: string;
-  surname: string;
-  email: string;
-  year: number;
-  programId?: number;
-  specializationId?: number;
-}
 
 export default function useStudents() {
   // Check if a student record exists for a user
@@ -45,8 +37,19 @@ export default function useStudents() {
     },
   });
 
-  const createStudent = async (data: StudentData) => {
-    return createStudentMutation.mutateAsync(data);
+  const createStudent = async (data: Student) => {
+    if (!data.firstname || !data.surname || !data.email || !data.year) {
+      return toast.error("Ufullstendig informasjon", {
+        description: "Fornavn, etternavn, e-post og årstall må være fylt ut.",
+      });
+    }
+    return createStudentMutation.mutateAsync({
+      userId: data.id,
+      firstname: data.firstname,
+      surname: data.surname,
+      email: data.email,
+      year: data.year,
+    });
   };
 
   return {

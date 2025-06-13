@@ -1,9 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { PoolForm } from "../PoolForm";
+import { useFormContext } from "react-hook-form";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -11,145 +9,198 @@ import {
   CardTitle,
   CardDescription,
 } from "@/components/ui/card";
-import { CalendarCheck, Plus, Info } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { ScrollArea } from "@/components/ui/scroll-area";
+import { CalendarCheck, Info } from "lucide-react";
+import { type EventFormValues } from "@/schemas";
+import { useEffect, useMemo, useState } from "react";
+import { type Pool } from "@/app/global";
+import { GroupSelectionTable } from "@/components/admin/GroupSelectionTable";
+
+interface StudyProgram {
+  id: number;
+  name: string;
+  specializations: { id: number; name: string }[];
+}
 
 interface EventPoolsStepProps {
   eventId: number | null;
   groups: { id: number; name: string }[];
-  studyPrograms: { id: number; name: string }[];
-  onPoolCreated: (pool: any) => void;
-  createdPools: any[];
+  studyPrograms: StudyProgram[];
 }
 
 export function EventPoolsStep({
   eventId,
   groups,
   studyPrograms,
-  onPoolCreated,
-  createdPools,
 }: EventPoolsStepProps) {
-  const [isAddingPool, setIsAddingPool] = useState(false);
+  const { watch, setValue } = useFormContext<EventFormValues>();
+  const pools = watch("pools") || [];
 
-  const handlePoolCreationSuccess = (pool: any) => {
-    onPoolCreated(pool);
-    setIsAddingPool(false);
-  };
+  const { programMap, specializationMap, specializationToProgramMap } =
+    useMemo(() => {
+      const programMap = new Map(studyPrograms.map((p) => [p.id, p]));
+      const specializationMap = new Map(
+        studyPrograms.flatMap((p) =>
+          (p.specializations || []).map((s) => [s.id, s])
+        )
+      );
+      const specializationToProgramMap = new Map(
+        studyPrograms.flatMap((p) =>
+          (p.specializations || []).map((s) => [s.id, p])
+        )
+      );
+      return { programMap, specializationMap, specializationToProgramMap };
+    }, [studyPrograms]);
 
-  if (!eventId) {
-    return (
-      <div className="flex items-center justify-center h-64">
-        <Alert className="bg-amber-50 border-amber-200 max-w-md">
-          <Info className="h-5 w-5 text-amber-600" />
-          <AlertTitle className="text-amber-800">
-            Venter på opprettelse av arrangement
-          </AlertTitle>
-          <AlertDescription className="text-amber-700">
-            Arrangementet må opprettes før du kan legge til påmeldingspooler.
-          </AlertDescription>
-        </Alert>
-      </div>
-    );
-  }
+  const selectionFromPools = useMemo(() => {
+    const selection: any = {};
+    pools.forEach((pool: EventFormValues["pools"][number]) => {
+      const yearMatch = pool.name?.match(/(\d+)\. år$/);
+      if (!yearMatch) return;
+      const year = parseInt(yearMatch[1], 10) - 1;
+
+      if (pool.permission_group === null) return;
+
+      const key = specializationMap.has(pool.permission_group)
+        ? `spec-${pool.permission_group}`
+        : programMap.has(pool.permission_group)
+        ? `program-${pool.permission_group}`
+        : `group-${pool.permission_group}`;
+
+      if (!selection[key]) {
+        selection[key] = {
+          yearCapacities: [0, 0, 0, 0, 0],
+          activationTime: pool.activation_date
+            ? new Date(pool.activation_date)
+            : undefined,
+        };
+      }
+      if (year >= 0 && year < 5) {
+        selection[key].yearCapacities[year] = pool.capacity || 0;
+      }
+    });
+    return selection;
+  }, [pools, programMap, specializationMap]);
+
+  const [groupSelection, setGroupSelection] = useState<any>(selectionFromPools);
+
+  useEffect(() => {
+    setGroupSelection((currentSelection: any) => {
+      const newSelection = { ...currentSelection };
+      Object.keys(selectionFromPools).forEach((key) => {
+        newSelection[key] = {
+          ...(newSelection[key] || {}),
+          ...selectionFromPools[key],
+        };
+      });
+      return newSelection;
+    });
+  }, [selectionFromPools]);
+
+  useEffect(() => {
+    const poolsToCreate = Object.entries(groupSelection)
+      .flatMap(([key, value]: [string, any]) => {
+        const [type, id] = key.split("-");
+        const groupId = parseInt(id, 10);
+
+        let name: string | undefined;
+        if (type === "program") {
+          name = programMap.get(groupId)?.name;
+        } else if (type === "spec") {
+          const specialization = specializationMap.get(groupId);
+          const program = specializationToProgramMap.get(groupId);
+          if (specialization && program) {
+            name = `${program.name}, Spesialisering: ${specialization.name}`;
+          } else {
+            name = specialization?.name;
+          }
+        } else {
+          name = groups.find((g) => g.id === groupId)?.name;
+        }
+
+        return value.yearCapacities
+          .map((capacity: number, yearIndex: number) => {
+            if (capacity > 0) {
+              const year = yearIndex + 1;
+              return {
+                name: `${name || "Ukjent gruppe"} - ${year}. år`,
+                capacity: capacity,
+                activation_date: value.activationTime
+                  ? value.activationTime.toISOString()
+                  : undefined,
+                permission_group: groupId,
+              };
+            }
+            return null;
+          })
+          .filter(Boolean);
+      })
+      .filter(Boolean);
+
+    if (JSON.stringify(poolsToCreate) !== JSON.stringify(pools)) {
+      setValue("pools", poolsToCreate as EventFormValues["pools"], {
+        shouldValidate: true,
+        shouldDirty: true,
+      });
+    }
+  }, [groupSelection, pools, programMap, specializationMap, specializationToProgramMap, groups, setValue]);
 
   return (
     <div className="space-y-6">
       <div className="mb-6">
         <h2 className="text-2xl font-semibold text-gray-900">
-          Påmeldingspooler
+          Hvem kan melde seg på?
         </h2>
         <p className="text-sm text-gray-500 mt-1">
-          Opprett påmeldingspooler for å kontrollere hvem som kan melde seg på
-          arrangementet
+          Velg hvilke studieprogrammer og årstrinn som skal ha tilgang til
+          arrangementet, og sett kapasitet for hver gruppe.
         </p>
       </div>
 
       <div className="bg-amber-50 border border-amber-200 rounded-md p-4 mb-6">
         <h3 className="text-amber-800 font-medium flex items-center gap-2 mb-2">
           <CalendarCheck className="h-5 w-5" />
-          Arrangementet er opprettet!
+          Velg deltakere og kapasitet
         </h3>
         <p className="text-amber-700 text-sm">
-          Nå kan du opprette påmeldingspooler for å kontrollere hvem som kan
-          melde seg på. Du kan opprette flere pooler med ulike tilgangsnivåer.
+          Velg studieprogrammer og årstrinn i tabellen under. For hver valgt
+          kombinasjon kan du sette antall plasser.
         </p>
         <p className="text-amber-700 text-sm mt-2">
-          <strong>Eksempler på pooler:</strong>
+          <strong>Tips:</strong>
         </p>
         <ul className="text-amber-700 text-sm list-disc list-inside mt-1">
-          <li>En pool for førsteårsstudenter med 20 plasser</li>
-          <li>En pool for andreårsstudenter med 15 plasser</li>
-          <li>En VIP-pool for styremedlemmer som åpner tidligere</li>
-          <li>En åpen pool for alle studenter</li>
+          <li>Du kan sette forskjellig kapasitet for hvert årstrinn</li>
+          <li>
+            La feltet være tomt eller 0 for årstrinn som ikke skal ha tilgang
+          </li>
+          <li>Du kan også velge spesifikke spesialiseringer</li>
         </ul>
       </div>
 
-      {createdPools.length > 0 && (
-        <div className="mb-6">
-          <h3 className="text-lg font-medium mb-3">Opprettede pooler</h3>
-          <ScrollArea className="h-[200px] rounded-md border p-4">
-            <div className="space-y-4">
-              {createdPools.map((pool, index) => (
-                <Card key={index} className="bg-gray-50">
-                  <CardHeader className="py-3">
-                    <div className="flex justify-between items-center">
-                      <CardTitle className="text-base">{pool.name}</CardTitle>
-                      {pool.capacity && (
-                        <Badge variant="outline" className="bg-white">
-                          {pool.capacity} plasser
-                        </Badge>
-                      )}
-                    </div>
-                    {pool.permission_group && (
-                      <CardDescription>
-                        Gruppe:{" "}
-                        {groups.find((g) => g.id === pool.permission_group)
-                          ?.name || "Ukjent gruppe"}
-                      </CardDescription>
-                    )}
-                  </CardHeader>
-                </Card>
-              ))}
-            </div>
-          </ScrollArea>
-        </div>
-      )}
+      <Card>
+        <CardHeader>
+          <CardTitle>Velg studieprogrammer og kapasitet</CardTitle>
+          <CardDescription>
+            Velg hvilke grupper som skal ha tilgang til arrangementet og sett
+            kapasitet for hvert årstrinn
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <GroupSelectionTable
+            studyPrograms={studyPrograms}
+            onChange={setGroupSelection}
+            initialSelection={groupSelection}
+          />
+        </CardContent>
+      </Card>
 
-      {isAddingPool ? (
-        <Card>
-          <CardHeader>
-            <CardTitle>Opprett ny pool</CardTitle>
-            <CardDescription>
-              Opprett en påmeldingspool for dette arrangementet
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <PoolForm
-              eventId={eventId}
-              onSuccess={(pool) => handlePoolCreationSuccess(pool)}
-              groups={groups}
-              studyPrograms={studyPrograms}
-            />
-          </CardContent>
-        </Card>
-      ) : (
-        <Button
-          onClick={() => setIsAddingPool(true)}
-          className="w-full flex items-center justify-center gap-2 py-6"
-        >
-          <Plus className="h-5 w-5" />
-          Legg til ny påmeldingspool
-        </Button>
-      )}
-
-      {createdPools.length === 0 && !isAddingPool && (
+      {pools.length === 0 && (
         <Alert className="bg-blue-50 border-blue-200 mt-6">
           <Info className="h-4 w-4 text-blue-500" />
           <AlertTitle className="text-blue-700">Tips</AlertTitle>
           <AlertDescription className="text-blue-600">
-            Du må opprette minst én pool for at studenter skal kunne melde seg
-            på arrangementet.
+            Du må velge minst én gruppe og sette kapasitet for at studenter skal
+            kunne melde seg på arrangementet.
           </AlertDescription>
         </Alert>
       )}
