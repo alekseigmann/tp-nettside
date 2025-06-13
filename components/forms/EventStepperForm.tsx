@@ -284,7 +284,7 @@ export function EventStepperForm({
             isNextDisabled={
               (activeStep < 3 && methods.formState.isSubmitting) ||
               isSubmitting ||
-              (activeStep === 3 && methods.getValues("pools").length === 0)
+              (activeStep === 3 && (methods.getValues("pools") || []).length === 0)
             }
             isPreviousDisabled={false}
             isLoading={

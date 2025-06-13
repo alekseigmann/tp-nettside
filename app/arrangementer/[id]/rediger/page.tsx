@@ -13,7 +13,7 @@ import { useEffect, useState } from "react";
 export default function EditEventPage({ params }: { params: { id: string } }) {
   const [isInitialLoading, setIsInitialLoading] = useState(true);
   const router = useRouter();
-  const eventId = params.id;
+  const eventId = parseInt(params.id, 10);
 
   // Check if user is admin
   const { data: isAdmin, isLoading: isAdminLoading } =
@@ -22,6 +22,10 @@ export default function EditEventPage({ params }: { params: { id: string } }) {
   // Fetch the event data
   const { data: event, isLoading: eventLoading } =
     trpc.events.getOne.useQuery(eventId);
+
+  // Fetch pools for the event
+  const { data: pools, isLoading: poolsLoading } =
+    trpc.pools.getByEvent.useQuery(eventId);
 
   // Fetch companies for the dropdown
   const { data: companies, isLoading: companiesLoading } =
@@ -39,13 +43,31 @@ export default function EditEventPage({ params }: { params: { id: string } }) {
   const { data: studyPrograms, isLoading: programsLoading } =
     trpc.groups.getStudyPrograms.useQuery();
 
+  // Fetch specializations for all study programs
+  const { data: allSpecializations, isLoading: specializationsLoading } =
+    trpc.groups.getAllSpecializations.useQuery();
+
   const isLoading =
     companiesLoading ||
     studentsLoading ||
     isAdminLoading ||
     groupsLoading ||
     programsLoading ||
-    eventLoading;
+    specializationsLoading ||
+    eventLoading ||
+    poolsLoading;
+
+  // Transform data for the form
+  const transformedPrograms = studyPrograms?.map((program) => ({
+    ...program,
+    specializations:
+      allSpecializations
+        ?.filter((spec) => spec.parent_group === program.id)
+        .map((spec) => ({
+          id: spec.id,
+          name: spec.name,
+        })) || [],
+  }));
 
   // Set a timeout to hide the full-page loader after data is loaded or after 3 seconds
   useEffect(() => {
@@ -145,6 +167,12 @@ export default function EditEventPage({ params }: { params: { id: string } }) {
     company_full_name: event.Company?.company_name,
     responsible_full_name:
       event.Student?.firstname + " " + event.Student?.surname,
+    pools: pools?.map(pool => ({
+      name: pool.name,
+      capacity: pool.capacity,
+      activation_date: pool.activation_date ? new Date(pool.activation_date) : undefined,
+      permission_group: pool.permission_group,
+    })) || [],
   };
 
   return (
@@ -170,7 +198,7 @@ export default function EditEventPage({ params }: { params: { id: string } }) {
           companies={companies || []}
           responsibles={students || []}
           groups={groups || []}
-          studyPrograms={studyPrograms || []}
+          studyPrograms={transformedPrograms || []}
           defaultValues={formDefaultValues}
           isEditing={true}
         />
