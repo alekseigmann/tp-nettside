@@ -48,7 +48,7 @@ interface ProfileEditorProps {
   };
 }
 
-type FormDataType = ProfileEditorProps['initialData'];
+type FormDataType = ProfileEditorProps["initialData"];
 
 interface UpdateData {
   userId: string;
@@ -77,24 +77,29 @@ const isValidUrl = (url: string): boolean => {
 export function ProfileEditor({ initialData }: ProfileEditorProps) {
   const [isEditing, setIsEditing] = useState(false);
   const [formData, setFormData] = useState<FormDataType>(initialData);
-  const [dirtyFields, setDirtyFields] = useState<Set<keyof FormDataType>>(new Set());
+  const [dirtyFields, setDirtyFields] = useState<Set<keyof FormDataType>>(
+    new Set()
+  );
   const [selectedProgram, setSelectedProgram] = useState<number | null>(null);
   const [selectedSpecialization, setSelectedSpecialization] = useState<
     number | null
   >(null);
   const [initialProgram, setInitialProgram] = useState<number | null>(null);
-  const [initialSpecialization, setInitialSpecialization] = useState<number | null>(null);
+  const [initialSpecialization, setInitialSpecialization] = useState<
+    number | null
+  >(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const utils = trpc.useContext();
 
   // Query hooks
-  const { data: programAndSpecialization } = trpc.memberships.getStudentProgramAndSpecialization.useQuery(
-    { student: initialData.userId },
-    {
-      enabled: !!initialData.userId,
-    }
-  );
+  const { data: programAndSpecialization } =
+    trpc.memberships.getStudentProgramAndSpecialization.useQuery(
+      { student: initialData.userId },
+      {
+        enabled: !!initialData.userId,
+      }
+    );
 
   const { data: profile } = trpc.students.getProfile.useQuery({
     userId: initialData.userId,
@@ -153,8 +158,12 @@ export function ProfileEditor({ initialData }: ProfileEditorProps) {
   };
 
   // Check if fields should be disabled
-  const isProgramDisabled = isWithinLastSemester(programAndSpecialization?.program?.last_changed);
-  const isSpecializationDisabled = isWithinLastSemester(programAndSpecialization?.specialization?.last_changed);
+  const isProgramDisabled = isWithinLastSemester(
+    programAndSpecialization?.program?.last_changed
+  );
+  const isSpecializationDisabled = isWithinLastSemester(
+    programAndSpecialization?.specialization?.last_changed
+  );
   const isYearDisabled = isWithinLastSemester(profile?.last_year_change);
 
   console.log(profile);
@@ -172,13 +181,16 @@ export function ProfileEditor({ initialData }: ProfileEditorProps) {
     },
   });
 
-  const assignStudyProgramMutation = trpc.memberships.assignStudyProgram.useMutation({
-    onSuccess: () => {
-      // Invalidate queries to refetch the latest data
-      utils.students.getProfile.invalidate({ userId: initialData.userId });
-      utils.memberships.getStudentProgramAndSpecialization.invalidate({ student: initialData.userId });
-    },
-  });
+  const assignStudyProgramMutation =
+    trpc.memberships.assignStudyProgram.useMutation({
+      onSuccess: () => {
+        // Invalidate queries to refetch the latest data
+        utils.students.getProfile.invalidate({ userId: initialData.userId });
+        utils.memberships.getStudentProgramAndSpecialization.invalidate({
+          student: initialData.userId,
+        });
+      },
+    });
 
   // Input change handlers
   const handleInputChange = (
@@ -203,9 +215,9 @@ export function ProfileEditor({ initialData }: ProfileEditorProps) {
     setDirtyFields((prev) => {
       const newDirty = new Set(prev);
       if (yearValue !== initialData.year) {
-        newDirty.add('year' as keyof FormDataType);
+        newDirty.add("year" as keyof FormDataType);
       } else {
-        newDirty.delete('year' as keyof FormDataType);
+        newDirty.delete("year" as keyof FormDataType);
       }
       return newDirty;
     });
@@ -238,7 +250,7 @@ export function ProfileEditor({ initialData }: ProfileEditorProps) {
 
       // Add other dirty fields
       dirtyFields.forEach((field) => {
-        if (field !== 'userId' && field !== 'year' && field in formData) {
+        if (field !== "userId" && field !== "year" && field in formData) {
           const value = formData[field];
           if (value !== undefined) {
             (updateData as any)[field] = value;
@@ -247,13 +259,15 @@ export function ProfileEditor({ initialData }: ProfileEditorProps) {
       });
 
       // Only update profile if there are fields to update
-      if (Object.keys(updateData).length > 1) { // > 1 because userId is always included
+      if (Object.keys(updateData).length > 1) {
+        // > 1 because userId is always included
         await updateStudentMutation.mutateAsync(updateData);
       }
 
       // Only update program/specialization if they've changed
       const programChanged = selectedProgram !== initialProgram;
-      const specializationChanged = selectedSpecialization !== initialSpecialization;
+      const specializationChanged =
+        selectedSpecialization !== initialSpecialization;
 
       if (programChanged || specializationChanged) {
         // Only proceed with the update if we have a valid program ID
@@ -281,7 +295,9 @@ export function ProfileEditor({ initialData }: ProfileEditorProps) {
 
   const handleProfileImageSuccess = (url: string) => {
     setFormData((prev) => ({ ...prev, profilePictureUrl: url }));
-    setDirtyFields((prev) => new Set([...prev, 'profilePictureUrl' as keyof FormDataType]));
+    setDirtyFields(
+      (prev) => new Set([...prev, "profilePictureUrl" as keyof FormDataType])
+    );
     updateStudentMutation.mutate({
       userId: formData.userId,
       profilePictureUrl: url,
