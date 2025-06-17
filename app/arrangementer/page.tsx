@@ -21,16 +21,25 @@ export default async function Arrangementer() {
 
     // Calculate the number of unique companies with events
     const uniqueCompanyIds = new Set(
-      events?.map((event) => event.company).filter(Boolean) || []
+      events?.map((event: { company: any }) => event.company).filter(Boolean) ||
+        []
     );
     const uniqueCompanies = uniqueCompanyIds.size;
 
     return (
       <div className="flex flex-col min-h-screen max-w-screen">
-        <EventStatsHeader
-          totalEvents={totalEvents}
-          uniqueCompanies={uniqueCompanies}
-        />
+        {/* IMAGE SECTION */}
+        <div className="relative">
+          <img
+            className="w-full h-[400px] object-cover"
+            src="https://wbvqhlhkrjfsqradtgxa.supabase.co/storage/v1/object/public/images/background/Jobad.png"
+            alt=""
+          />
+          <h1 className="absolute text-header top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 text-white font-bold">
+            Arrangementer
+          </h1>
+        </div>
+
         {/* Pass server-fetched data to client component */}
         <EventListingsTable
           events={events || []}

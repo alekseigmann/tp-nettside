@@ -47,7 +47,7 @@ export function EventStepperForm({
 
   // Define the steps
   const steps = [
-    { id: "details", label: "Detaljer", description: "Tittel og beskrivelse" },
+    { id: "details", label: "Detaljer", descriptix: "Tittel og beskrivelse" },
     { id: "time-location", label: "Tid og sted", description: "Når og hvor" },
     {
       id: "company",
@@ -184,7 +184,12 @@ export function EventStepperForm({
     if (activeStep === 0) {
       return await methods.trigger(["title", "description"]);
     } else if (activeStep === 1) {
-      return await methods.trigger(["start_time", "end_time", "location"]);
+      return await methods.trigger([
+        "start_time",
+        "end_time",
+        "location",
+        "restaurant",
+      ]);
     } else if (activeStep === 2) {
       return await methods.trigger(["company", "responsible"]);
     }
