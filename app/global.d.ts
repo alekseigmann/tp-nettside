@@ -24,6 +24,7 @@ export interface Event {
   registration_link?: string;
   responsible?: string;
   company?: string;
+  restaurant?: string;
   [key: string]: any;
 }
 

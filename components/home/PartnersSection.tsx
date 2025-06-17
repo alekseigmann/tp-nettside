@@ -21,7 +21,7 @@ export function PartnersSection({ partners }: PartnersSectionProps) {
           </h2>
         </div>
 
-        <div className="text-center text-2xl mb-8">
+        <div className="text-center text-xl md:text-2xl mb-8">
           <p className="text-gray-700 max-w-2xl mx-auto">
             Hovedsamarbeidspartner
           </p>
@@ -42,7 +42,7 @@ export function PartnersSection({ partners }: PartnersSectionProps) {
           </Link>
         </div>
 
-        <div className="text-center text-2xl mb-8">
+        <div className="text-center text-xl md:text-2xl mb-8">
           <p className="text-gray-700 max-w-2xl mx-auto">Samarbeidspartner</p>
         </div>
         <PartnerCarousel partners={partners} />

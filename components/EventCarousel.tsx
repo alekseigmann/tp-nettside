@@ -15,6 +15,7 @@ import { nb } from "date-fns/locale";
 import EventCardFrontpage from "./user/EventCardFrontpage";
 import { Utensils, MapPin, Calendar, Clock } from "lucide-react";
 import type { Company, Event } from "@/app/global";
+import { get } from "lodash";
 
 interface EventCarouselProps {
   events: Event[] | undefined;
@@ -35,17 +36,35 @@ export const EventCarousel = ({ events, companies }: EventCarouselProps) => {
   };
 
   // Function to format date and time
-  const formatDateTime = (
-    dateString: string | null,
-    timeString: string | null
-  ) => {
-    if (!dateString) return "02.02.2025 kl 16.00";
+  // const formatDateTime = (
+  //   dateString: string | null,
+  //   timeString: string | null
+  // ) => {
+  //   if (!dateString) return "02.02.2025 kl 16.00";
 
+  //   try {
+  //     // For the image example, we'll use a fixed format
+  //     return `${format(parseISO(dateString), "dd.MM.yyyy", { locale: nb })} kl ${timeString || "16.00"}`;
+  //   } catch (error) {
+  //     return "02.02.2025 kl 16.00";
+  //   }
+  // };
+
+  const formatTime = (timeString: string | null) => {
+    if (!timeString) return "16.00";
     try {
-      // For the image example, we'll use a fixed format
-      return `${format(parseISO(dateString), "dd.MM.yyyy", { locale: nb })} kl ${timeString || "16.00"}`;
+      return format(parseISO(timeString), "HH:mm", { locale: nb });
     } catch (error) {
-      return "02.02.2025 kl 16.00";
+      return "16.00";
+    }
+  };
+
+  const formatDate = (dateString: string | null) => {
+    if (!dateString) return "02.02.2025";
+    try {
+      return format(parseISO(dateString), "dd.MM.yyyy", { locale: nb });
+    } catch (error) {
+      return "02.02.2025";
     }
   };
 
@@ -73,11 +92,54 @@ export const EventCarousel = ({ events, companies }: EventCarouselProps) => {
             events.map((event: Event, index: number) => (
               <CarouselItem
                 key={index}
-                className="basis-1 md:basis-1/2 lg:basis-1/3"
+                className="basis-full md:basis-1/2 lg:basis-1/3"
               >
-                <div className="flex flex-col bg-white h-80 shadow-sm rounded-3xl pt-4">
-                  <div className="h-1/5 flex flex-row justify-center">
-                    Her kommer logo
+                {/* Mobile view */}
+
+                <div className="md:hidden h-full flex flex-row bg-white shadow-sm rounded-3xl pt-4 px-2 pb-2 ">
+                  <div className="flex flex-col w-1/3 p-2 h-full items-center justify-center">
+                    <img
+                      src={getCompanyLogo(event.company) || " || "}
+                      alt="Company Logo"
+                      className="object-fill "
+                    />
+                  </div>
+
+                  <div className="w-2/3 flex flex-col ">
+                    <div className="flex flex-row h-1/2 items-center justify-center ">
+                      <div className="flex flex-row w-1/2 items-center">
+                        <MapPin className="h-5 w-10 text-tpBlue flex-shrink-0" />
+                        <span className="text-gray-700">{event.location}</span>
+                      </div>
+
+                      <div className="flex flex-row w-1/2 items-center">
+                        <Calendar className="h-5 w-10 text-tpBlue flex-shrink-0" />
+                        <span className="text-gray-700">
+                          {formatDate(event.start_time)}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="flex flex-col h-1/2 items-left justify-center ">
+                      <Link
+                        href={`/arrangementer/${event.id}`}
+                        className="flex flex-row hover:bg-tpBg border-sm hover:text-tpBlue bg-tpBlue w-full h-1/2 items-center font-bold justify-center text-white rounded-lg"
+                      >
+                        Meld deg på
+                      </Link>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Desktop view */}
+
+                <div className="hidden md:flex flex flex-col bg-white h-80 shadow-sm rounded-3xl pt-4">
+                  <div className="h-1/5 flex flex-row items-center justify-center">
+                    <img
+                      src={getCompanyLogo(event.company) || " || "}
+                      alt="Company Logo"
+                      className="h-full object-fill "
+                    />
                   </div>
 
                   <div className="flex flex-row items-center h-1/5 justify-center bg-transparent font-bold text-tpBlue text-2xl">
@@ -97,7 +159,7 @@ export const EventCarousel = ({ events, companies }: EventCarouselProps) => {
                       <div className="flex flex-row bg-transparent w-1/2 ">
                         <Clock className="h-5 w-10 text-tpBlue flex-shrink-0" />
                         <span className="text-gray-700">
-                          {formatDateTime(event.start_time, event.start_time)}
+                          {formatTime(event.start_time)}
                         </span>
                       </div>
                     </div>
@@ -111,15 +173,15 @@ export const EventCarousel = ({ events, companies }: EventCarouselProps) => {
                       <div className="flex flex-row bg-transparent w-1/2 ">
                         <Calendar className="h-5 w-10 text-tpBlue flex-shrink-0" />
                         <span className="text-gray-700">
-                          {event.start_time}
+                          {formatDate(event.start_time)}
                         </span>
                       </div>
                     </div>
 
                     <div className="flex flex-row justify-center items-center bg-transparent h-1/3 bg-transparent">
                       <Link
-                        href={"arrangementer"}
-                        className="flex flex-row bg-tpBlue w-2/3 h-1/2 items-center font-bold justify-center text-white rounded-lg"
+                        href={`/arrangementer/${event.id}`}
+                        className="flex flex-row hover:bg-tpBg border-sm hover:text-tpBlue bg-tpBlue w-2/3 h-1/2 items-center font-bold justify-center text-white rounded-lg"
                       >
                         Meld deg på
                       </Link>
@@ -132,8 +194,11 @@ export const EventCarousel = ({ events, companies }: EventCarouselProps) => {
             <p>Cant find any events</p>
           )}
         </CarouselContent>
-        <CarouselPrevious />
-        <CarouselNext />
+
+        <div className="hidden md:block">
+          <CarouselPrevious />
+          <CarouselNext />
+        </div>
       </Carousel>
     </section>
   );
