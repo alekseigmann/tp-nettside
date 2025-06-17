@@ -28,9 +28,9 @@ export function EventRegistration({ eventId }: EventRegistrationProps) {
   const { data: pools, isLoading: loadingPools } =
     trpc.pools.getByEvent.useQuery(eventId, {
       refetchOnMount: true,
-      refetchOnWindowFocus: true,
+      refetchOnWindowFocus: false,
       refetchOnReconnect: true,
-      staleTime: 0,
+      staleTime: 30000, // 30 seconds
     });
 
   // Get registrations for this event
@@ -40,9 +40,9 @@ export function EventRegistration({ eventId }: EventRegistrationProps) {
     refetch: refetchRegistrations,
   } = trpc.registrations.getByEvent.useQuery(eventId, {
     refetchOnMount: true,
-    refetchOnWindowFocus: true,
+    refetchOnWindowFocus: false,
     refetchOnReconnect: true,
-    staleTime: 0,
+    staleTime: 30000, // 30 seconds
   });
 
   // Get the current user's registration status
@@ -53,10 +53,10 @@ export function EventRegistration({ eventId }: EventRegistrationProps) {
   } = trpc.registrations.checkUserRegistration.useQuery(eventId, {
     enabled: !!user,
     refetchOnMount: true,
-    refetchOnWindowFocus: true,
+    refetchOnWindowFocus: false,
     refetchOnReconnect: true,
-    staleTime: 0,
-    retry: 3,
+    staleTime: 30000, // 30 seconds
+    retry: 2,
   });
 
   // Verify auth state on mount and when user changes
@@ -76,14 +76,6 @@ export function EventRegistration({ eventId }: EventRegistrationProps) {
 
     verifyAuth();
   }, [refreshAuth, supabase.auth]);
-
-  // Force refetch when component mounts
-  useEffect(() => {
-    if (user) {
-      refetchUserRegistration();
-    }
-    refetchRegistrations();
-  }, [user, eventId, refetchUserRegistration, refetchRegistrations]);
 
   // Set up real-time subscription using custom hook
   useRegistrationSubscription(

@@ -121,8 +121,16 @@ export function EventPoolsStep({
           .map((capacity: number, yearIndex: number) => {
             if (capacity > 0) {
               const year = yearIndex + 1;
+              const poolName = `${name || "Ukjent gruppe"} - ${year}. år`;
+              
+              // Find existing pool with this name and group
+              const existingPool = pools.find(
+                (p) => p.name === poolName && p.permission_group === groupId
+              );
+
               return {
-                name: `${name || "Ukjent gruppe"} - ${year}. år`,
+                id: existingPool?.id, // Include the ID if it's an existing pool
+                name: poolName,
                 capacity: capacity,
                 activation_date: value.activationTime
                   ? value.activationTime.toISOString()

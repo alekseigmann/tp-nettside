@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { RegistrationTable } from "@/components/admin/RegistrationTable";
 
 export default async function EventPage({
   params,
@@ -29,7 +30,7 @@ export default async function EventPage({
   const { isAdmin } = await getUserData();
 
   try {
-    const event = await trpc.events.getOne(eventId);
+    const event = await trpc.events.getOne(Number(eventId));
 
     if (!event) {
       return (
@@ -112,11 +113,13 @@ export default async function EventPage({
                   )}
 
                   {isAdmin && (
-                    <Button variant="tertiary">
-                      <PencilIcon className="w-4 h-4" />
-
-                      <Link href={`/arrangementer/${eventId}/rediger`}>
+                    <Button variant="tertiary" asChild>
+                      <Link
+                        href={`/arrangementer/${eventId}/rediger`}
+                        className="flex items-center gap-2"
+                      >
                         Rediger
+                        <PencilIcon className="w-4 h-4" />
                       </Link>
                     </Button>
                   )}
@@ -135,6 +138,14 @@ export default async function EventPage({
                     </p>
                   )}
                 </div>
+
+                {/* Admin Registration Table */}
+                {isAdmin && (
+                  <div className="mt-12">
+                    <h2 className="text-2xl font-bold mb-6 text-tpBlue">Påmeldinger</h2>
+                    <RegistrationTable eventId={parseInt(eventId)} />
+                  </div>
+                )}
               </div>
 
               <div className="space-y-6">

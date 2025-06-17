@@ -46,7 +46,10 @@ export const registrationsRouter = createTRPCRouter({
           `
           *,
           Event(*),
-          Pool(*),
+          Pool(
+            *,
+            Group:permission_group(*)
+          ),
           Student(*)
         `
         )
@@ -370,6 +373,105 @@ export const registrationsRouter = createTRPCRouter({
         throw new TRPCError({
           code: "INTERNAL_SERVER_ERROR",
           message: "Failed to update presence",
+        });
+      }
+    }),
+
+  promoteFromWaitlist: protectedProcedure
+    .input(
+      z.object({
+        registrationId: z.number(),
+        targetPoolId: z.string(),
+      })
+    )
+    .mutation(async ({ ctx, input }) => {
+      try {
+        if (!ctx.user) {
+          throw new TRPCError({
+            code: "UNAUTHORIZED",
+            message: "You must be logged in to promote participants",
+          });
+        }
+
+        // Get the registration
+        const registration = await ctx.supabase
+          .from("Registration")
+          .select("*")
+          .eq("id", input.registrationId)
+          .single();
+
+        if (registration.error) {
+          handleSupabaseError(registration.error);
+        }
+
+        if (!registration.data) {
+          throw new TRPCError({
+            code: "NOT_FOUND",
+            message: "Registration not found",
+          });
+        }
+
+        // Get the target pool
+        const targetPool = await ctx.supabase
+          .from("Pool")
+          .select("*")
+          .eq("id", input.targetPoolId)
+          .single();
+
+        if (targetPool.error) {
+          handleSupabaseError(targetPool.error);
+        }
+
+        if (!targetPool.data) {
+          throw new TRPCError({
+            code: "NOT_FOUND",
+            message: "Target pool not found",
+          });
+        }
+
+        // Check if pool has capacity
+        if (targetPool.data.capacity) {
+          const registrations = await ctx.supabase
+            .from("Registration")
+            .select("*", { count: "exact" })
+            .eq("pool", input.targetPoolId)
+            .eq("status", "registered");
+
+          if (registrations.error) {
+            handleSupabaseError(registrations.error);
+          }
+
+          if (registrations.count !== null && registrations.count >= targetPool.data.capacity) {
+            throw new TRPCError({
+              code: "BAD_REQUEST",
+              message: "Target pool is full",
+            });
+          }
+        }
+
+        // Update the registration
+        const { data, error } = await ctx.supabase
+          .from("Registration")
+          .update({
+            pool: input.targetPoolId,
+            status: "registered",
+          })
+          .eq("id", input.registrationId)
+          .select();
+
+        if (error) {
+          handleSupabaseError(error);
+        }
+
+        return data?.[0] || null;
+      } catch (error) {
+        if (error instanceof TRPCError) {
+          throw error;
+        }
+        console.error("Error promoting from waitlist:", error);
+        throw new TRPCError({
+          code: "INTERNAL_SERVER_ERROR",
+          message: "Failed to promote from waitlist",
         });
       }
     }),

@@ -13,7 +13,7 @@ import { useEffect, useState } from "react";
 export default function EditEventPage({ params }: { params: { id: string } }) {
   const [isInitialLoading, setIsInitialLoading] = useState(true);
   const router = useRouter();
-  const eventId = parseInt(params.id, 10);
+  const eventId = params.id;
 
   // Check if user is admin
   const { data: isAdmin, isLoading: isAdminLoading } =
@@ -21,11 +21,15 @@ export default function EditEventPage({ params }: { params: { id: string } }) {
 
   // Fetch the event data
   const { data: event, isLoading: eventLoading } =
-    trpc.events.getOne.useQuery(eventId);
+    trpc.events.getOne.useQuery(Number(eventId));
 
   // Fetch pools for the event
   const { data: pools, isLoading: poolsLoading } =
-    trpc.pools.getByEvent.useQuery(eventId);
+    trpc.pools.getByEvent.useQuery(Number(eventId));
+
+  // Fetch registrations for the event
+  const { data: registrations, isLoading: registrationsLoading } =
+    trpc.registrations.getByEvent.useQuery(Number(eventId));
 
   // Fetch companies for the dropdown
   const { data: companies, isLoading: companiesLoading } =
@@ -55,7 +59,8 @@ export default function EditEventPage({ params }: { params: { id: string } }) {
     programsLoading ||
     specializationsLoading ||
     eventLoading ||
-    poolsLoading;
+    poolsLoading ||
+    registrationsLoading;
 
   // Transform data for the form
   const transformedPrograms = studyPrograms?.map((program) => ({

@@ -16,5 +16,6 @@ type Pool = DB["public"]["Tables"]["Pool"]["Row"];
 type Event = DB["public"]["Tables"]["Event"]["Row"];
 type Company = DB["public"]["Tables"]["Company"]["Row"];
 type JobListing = DB["public"]["Tables"]["JobListing"]["Row"];
+type Registration = DB["public"]["Tables"]["Registration"]["Row"];
 
 
