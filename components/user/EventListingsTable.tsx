@@ -437,7 +437,7 @@ export default function EventListingsTable({
   };
 
   return (
-    <div className="flex gap-8 p-8 bg-gray-50">
+    <div className="flex gap-8 p-8">
       {/* New EventFilter Component */}
       <EventFilter
         searchQuery={searchquery}

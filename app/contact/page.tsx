@@ -15,7 +15,9 @@ export default async function ContactPage() {
           src="./pagecontent/contact.png"
           alt=""
         />
-        <h1 className="absolute text-white text-3xl font-bold">Kontakt oss</h1>
+        <h1 className="absolute text-header top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 text-white font-bold">
+            Kontakt oss
+          </h1>
       </div>
 
       <ContactDisplay user={user || null} />
