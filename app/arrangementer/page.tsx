@@ -28,9 +28,8 @@ export default async function Arrangementer() {
 
     return (
       <div className="flex flex-col min-h-screen max-w-screen">
-
         {/* IMAGE SECTION */}
-       <div className="relative">
+        <div className="relative">
           <img
             className="w-full h-[400px] object-cover"
             src="https://wbvqhlhkrjfsqradtgxa.supabase.co/storage/v1/object/public/images/background/Jobad.png"
