@@ -2,7 +2,6 @@
 
 This project uses {issue number}-{issue-name} for branch names.
 When contributing, first pull main and perform a rebase locally:
-
 ```
 git checkout main && git pull
 git checkout feature && git rebase main
