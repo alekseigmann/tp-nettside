@@ -61,7 +61,7 @@ export function EventRegistration({ eventId, user }: EventRegistrationProps) {
     retry: 3,
   });
 
-  console.log(user)
+  console.log(user);
   // Get user profile data
   const { data: profile } = trpc.students.getProfile.useQuery(
     { userId: user?.id || "" },
@@ -87,10 +87,10 @@ export function EventRegistration({ eventId, user }: EventRegistrationProps) {
   console.log(isWithinCurrentSemester(profile?.last_year_change));
 
   // Check if profile needs updating - only check last_year_change
-  const needsProfileUpdate = user && (
-    !profile?.last_year_change ||
-    !isWithinCurrentSemester(profile.last_year_change)
-  );
+  const needsProfileUpdate =
+    user &&
+    (!profile?.last_year_change ||
+      !isWithinCurrentSemester(profile.last_year_change));
 
   // Verify auth state on mount and when user changes
   useEffect(() => {
@@ -173,9 +173,12 @@ export function EventRegistration({ eventId, user }: EventRegistrationProps) {
         <div className="border rounded-lg p-4 bg-amber-50 mb-4">
           <div className="flex flex-col items-center text-center">
             <AlertCircle className="h-6 w-6 text-amber-600 mb-2" />
-            <h3 className="font-medium text-amber-900 mb-1">Oppdater årstrinn først</h3>
+            <h3 className="font-medium text-amber-900 mb-1">
+              Oppdater årstrinn først
+            </h3>
             <p className="text-amber-800 text-sm mb-3">
-              Du må oppdatere årstrinn for dette semesteret før du kan melde deg på arrangementer.
+              Du må oppdatere årstrinn for dette semesteret før du kan melde deg
+              på arrangementer.
             </p>
             <Link href="/min-side">
               <Button variant="outline" className="bg-white">
