@@ -161,9 +161,10 @@ const ContactDisplay = ({ user }: ContactProps) => {
                   <p className="w-2/3">
                     Sjekk vår FAQ under så får du muligens svar med en gang.
                     Hvis ikke vennligst benytt skjema under, så svarer vi deg så
-                    fort som mulig. Vennligst logg inn for å bruke
-                    innsendingskjema Om du ikke klarer å logge inn, send mail
-                    til: post@teknologiporten.no.
+                    fort som mulig. Vennligst <a href="/sign-in" className="text-blue-400 font-bold">logg inn</a> for å bruke
+                    innsendingskjema.
+                    <p className="pt-8">Om du ikke klarer å logge inn, send mail
+                    til: post@teknologiporten.no.</p>
                   </p>
                 </div>
               </div>
@@ -198,7 +199,7 @@ const ContactDisplay = ({ user }: ContactProps) => {
                 collapsible
                 className="mt-6 space-y-6 w-3/4"
               >
-                <AccordionItem className="bg-white rounded-2xl" value="item-1">
+                <AccordionItem className="bg-white rounded-2xl p-6" value="item-1">
                   <AccordionTrigger className="text-md font-semibold">
                     Folk på samme linje som meg er invitert, men ikke jeg.
                     Hvorfor?
@@ -210,7 +211,7 @@ const ContactDisplay = ({ user }: ContactProps) => {
                     oss.
                   </AccordionContent>
                 </AccordionItem>
-                <AccordionItem className="bg-white rounded-2xl" value="item-2">
+                <AccordionItem className="bg-white rounded-2xl p-6" value="item-2">
                   <AccordionTrigger className="text-md font-semibold">
                     Jeg har meldt meg på en bedpress som jeg ikke kan møte på.
                     Nå er fristen for avmelding gått ut. Hva gjør jeg da?
@@ -222,7 +223,7 @@ const ContactDisplay = ({ user }: ContactProps) => {
                     ingen svarer vil du få en prikk som vanlig.
                   </AccordionContent>
                 </AccordionItem>
-                <AccordionItem className="bg-white rounded-2xl" value="item-3">
+                <AccordionItem className="bg-white rounded-2xl p-6" value="item-3">
                   <AccordionTrigger className="text-md font-semibold">
                     Hvor ofte tilbakestilles prikker?
                   </AccordionTrigger>
@@ -230,7 +231,7 @@ const ContactDisplay = ({ user }: ContactProps) => {
                     Prikker blir nullstilt hvert semester.
                   </AccordionContent>
                 </AccordionItem>
-                <AccordionItem className="bg-white rounded-2xl" value="item-4">
+                <AccordionItem className="bg-white rounded-2xl p-6" value="item-4">
                   <AccordionTrigger className="text-md font-semibold">
                     Jeg er registrert med feil linje eller årstrinn. Hva gjør
                     jeg?
