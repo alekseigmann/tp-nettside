@@ -366,70 +366,73 @@ const ContactDisplay = ({ user }: ContactProps) => {
               <h1 className="text-3xl font-bold mb-6">Kontaktpersoner</h1>
 
               <div className="flex flex-col md:flex-row w-full md:space-x-2 md:pb-10">
+
                 <div className="flex flex-col w-full md:w-1/2 ">
-                  <h2 className="text-lg font-medium mb-4">
-                    Bedriftspresentasjoner
-                  </h2>
-                  <div className="flex flex-row w-full">
+                  <div className="flex flex-row items-center space-x-6 w-full">
                     <div className="flex flex-col w-1/2">
+                      <h2 className="text-lg font-medium mb-4">
+                      Bedriftspresentasjoner
+                      </h2>
                       <p>
                         For booking eller mer informasjon om
                         bedriftspresentasjoner, ta kontakt med:
                       </p>
-                      <p className="mt-2">Navn på vedkommende</p>
-                      <p>Stilling</p>
-                      <p>telefon (og mail)</p>
+                      <p className="mt-2">Amalie Slinde, Bedriftsjef</p>
+                      <p></p>
+                      <p>+47 400 34 411 amalie.slinde@teknologiporten.no</p>
                     </div>
-                    <div className="w-1/2 h-48 bg-slate-600 m-2 rounded-lg"></div>
+                    <img className="w-1/3 rounded-md" src="https://wbvqhlhkrjfsqradtgxa.supabase.co/storage/v1/object/public/images/tpmembers/amalisl.jpg" alt="" />
                   </div>
                 </div>
 
                 <div className="flex flex-col w-full md:w-1/2 ">
-                  <h2 className="text-lg font-medium mb-4">Faktura</h2>
-                  <div className="flex flex-row w-full">
+                  <div className="flex flex-row items-center space-x-6 w-full">
                     <div className="flex flex-col w-1/2">
+                      <h2 className="text-lg font-medium mb-4">Faktura</h2>
                       <p>
                         Gjelder din henvendelse faktura eller lignende, ta
                         kontakt med:
                       </p>
-                      <p className="mt-2">Navn på vedkommende</p>
-                      <p>Stilling</p>
-                      <p>telefon (og mail)</p>
+                      <p className="mt-2">Oscar Undseth, Økonomiansvarlig</p>
+                      <p>+47 479 49 094 oscar.undseth@teknologiporten.no</p>
                     </div>
-                    <div className="w-1/2 h-48 bg-slate-600 m-2 rounded-lg"></div>
+                    <img className="w-1/3 rounded-md" src="https://wbvqhlhkrjfsqradtgxa.supabase.co/storage/v1/object/public/images/tpmembers/oscaru.jpg" alt="" />
                   </div>
                 </div>
+                
               </div>
 
               <div className="flex flex-col md:flex-row w-full md:space-x-2">
+
                 <div className="flex flex-col w-full md:w-1/2 ">
-                  <h2 className="text-lg font-medium mb-4">Prospective</h2>
-                  <div className="flex flex-row w-full">
+                  <div className="flex flex-row items-center space-x-6 w-full">
                     <div className="flex flex-col w-1/2">
+                      <h2 className="text-lg font-medium mb-4">Prospective</h2>
                       <p>
                         For prospective eller for mer informasjon rundt dette,
                         ta kontakt med:
                       </p>
-                      <p className="mt-2">Navn på vedkommende</p>
-                      <p>Stilling</p>
-                      <p>telefon (og mail)</p>
+                      <p className="mt-2">Ingrid Løken-Hansen, Projektsjef</p>
+                      <p>+47 915 87 610 ingrid.hansen@teknologiporten.no</p>
                     </div>
-                    <div className="w-1/2 h-48 bg-slate-600 m-2 rounded-lg"></div>
+                    <img className="w-1/3 rounded-md" src="https://wbvqhlhkrjfsqradtgxa.supabase.co/storage/v1/object/public/images/tpmembers/ingloke.jpg" alt="" />
                   </div>
                 </div>
 
-                <div className="flex flex-col w-full md:w-1/2">
-                  <h2 className="text-lg font-medium mb-4">Ellers</h2>
-                  <div className="flex flex-row w-full">
+                <div className="flex flex-col w-full md:w-1/2 ">
+                  <div className="flex flex-row items-center space-x-6 w-full">
                     <div className="flex flex-col w-1/2">
-                      <p>For andre henvendelser, ta kontakt med:</p>
-                      <p className="mt-2">Navn på vedkommende</p>
-                      <p>Stilling</p>
-                      <p>telefon (og mail)</p>
+                      <h2 className="text-lg font-medium mb-4">Prospective</h2>
+                      <p>
+                        For andre henvendelser, ta kontakt med:
+                      </p>
+                      <p className="mt-2">Håvard Hanem-Holstad, Leder</p>
+                      <p>+47 902 57 804 havard.holstad@teknologiporten.no</p>
                     </div>
-                    <div className="w-1/2 h-48 bg-slate-600 m-2 rounded-lg"></div>
+                    <img className="w-1/3 rounded-md" src="https://wbvqhlhkrjfsqradtgxa.supabase.co/storage/v1/object/public/images/tpmembers/haavhan.jpg" alt="" />
                   </div>
                 </div>
+
               </div>
             </div>
           </div>
