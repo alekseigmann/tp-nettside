@@ -1,40 +1,36 @@
 "use client";
 
-import { useAuth } from "@/hooks/useAuth";
+// import { useAuth } from "@/hooks/useAuth";
 import useSupportcase from "@/hooks/useSupportcase";
 import { createClient } from "@/utils/supabase/client";
 import { User } from "@supabase/supabase-js";
-import { get, set } from "lodash";
 import { useRouter } from "next/navigation";
-import { ref } from "process";
-import { use, useEffect, useState } from "react";
-import { getUserData } from "@/utils/auth-helpers";
-import { is } from "date-fns/locale";
-import useEvents from "@/hooks/useEvents";
+import {useEffect, useState } from "react";
+
 
 export default function ContactFormPage() {
-  const supabase = createClient();
+  // const { user, isLoading, error: usererror } = useAuth(); Funker ikke.....
   const { sendInquiry, success, error } = useSupportcase();
   const router = useRouter();
-  const { user, isLoading, error: usererror } = useAuth();
-  // const  [currentUser, setUser] = useState<User | null>(null);
-
+  const  [currentUser, setUser] = useState<User | null>(null);
   const [casetype, setCasetype] = useState("");
   const [inquiry, setInquiry] = useState("");
-  const student = user?.id || "";
+  const student = currentUser?.id || "";
 
-  // useEffect(() => {
-  //   const getUser = async () => {
-  //     try{
-  //       const {data:user, error:usererror} = await supabase.auth.getUser();
-  //       console.log(user.user)
-  //       setUser(user.user);
-  //     } catch (error) {
-  //       console.error("Error getting user:", error);
-  //     }
-  //   }
-  //   getUser();
-  // }, []);
+  const supabase = createClient();
+
+  useEffect(() => {
+    const getUser = async () => {
+      try{
+        const {data:user, error:usererror} = await supabase.auth.getUser();
+        console.log(user.user)
+        setUser(user.user);
+      } catch (error) {
+        console.error("Error getting user:", error);
+      }
+    }
+    getUser();
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
