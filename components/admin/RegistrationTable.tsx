@@ -43,8 +43,9 @@ interface RegistrationTableProps {
 
 export function RegistrationTable({ eventId }: RegistrationTableProps) {
   const [promoteDialogOpen, setPromoteDialogOpen] = useState(false);
-  const [selectedRegistrationId, setSelectedRegistrationId] =
-    useState<number | null>(null);
+  const [selectedRegistrationId, setSelectedRegistrationId] = useState<
+    number | null
+  >(null);
 
   const { data: registrations, isLoading } =
     trpc.registrations.getByEvent.useQuery(eventId);
@@ -278,4 +279,4 @@ export function RegistrationTable({ eventId }: RegistrationTableProps) {
       )}
     </div>
   );
-} 
+}

@@ -7,6 +7,7 @@ When contributing, first pull main and perform a rebase locally:
 git checkout main && git pull
 git checkout feature && git rebase main
 ```
+
 Always run prettier to format code before pushing:
 
 ```

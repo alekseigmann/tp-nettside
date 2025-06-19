@@ -6,7 +6,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useRegistrationSubscription } from "@/hooks/useRegistrationSubscription";
 import { trpc } from "@/server/api/trpc/client";
 import { createClient } from "@/utils/supabase/client";
-import { User } from "@supabase/supabase-js";
+import type { User } from "@supabase/supabase-js";
 import { AlertCircle, CheckCircle2, LogIn, UserCog } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";

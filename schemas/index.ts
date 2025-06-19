@@ -97,14 +97,18 @@ export const EventFormSchema = z
     responsible: z.string().optional(),
     responsible_full_name: z.string().optional(),
     active: z.boolean().default(false),
-    pools: z.array(z.object({
-      id: z.string().optional(),
-      name: z.string(),
-      capacity: z.number().optional(),
-      activation_date: z.string().optional(),
-      permission_group: z.number(),
-      year_restriction: z.number().optional(),
-    })).default([]),
+    pools: z
+      .array(
+        z.object({
+          id: z.string().optional(),
+          name: z.string(),
+          capacity: z.number().optional(),
+          activation_date: z.string().optional(),
+          permission_group: z.number(),
+          year_restriction: z.number().optional(),
+        })
+      )
+      .default([]),
   })
   .refine(
     (data) => {
@@ -139,14 +143,18 @@ export const EventUpdateSchema = z.object({
     responsible: z.string().optional(),
     responsible_full_name: z.string().optional(),
     active: z.boolean().optional(),
-    pools: z.array(z.object({
-      id: z.string().optional(),
-      name: z.string(),
-      capacity: z.number().optional(),
-      activation_date: z.string().optional(),
-      permission_group: z.number(),
-      year_restriction: z.number().optional(),
-    })).optional(),
+    pools: z
+      .array(
+        z.object({
+          id: z.string().optional(),
+          name: z.string(),
+          capacity: z.number().optional(),
+          activation_date: z.string().optional(),
+          permission_group: z.number(),
+          year_restriction: z.number().optional(),
+        })
+      )
+      .optional(),
   }),
 });
 

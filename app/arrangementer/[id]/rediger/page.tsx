@@ -20,8 +20,9 @@ export default function EditEventPage({ params }: { params: { id: string } }) {
     trpc.admin.isAdmin.useQuery();
 
   // Fetch the event data
-  const { data: event, isLoading: eventLoading } =
-    trpc.events.getOne.useQuery(Number(eventId));
+  const { data: event, isLoading: eventLoading } = trpc.events.getOne.useQuery(
+    Number(eventId)
+  );
 
   // Fetch pools for the event
   const { data: pools, isLoading: poolsLoading } =
@@ -172,12 +173,15 @@ export default function EditEventPage({ params }: { params: { id: string } }) {
     company_full_name: event.Company?.company_name,
     responsible_full_name:
       event.Student?.firstname + " " + event.Student?.surname,
-    pools: pools?.map(pool => ({
-      name: pool.name,
-      capacity: pool.capacity,
-      activation_date: pool.activation_date ? new Date(pool.activation_date) : undefined,
-      permission_group: pool.permission_group,
-    })) || [],
+    pools:
+      pools?.map((pool) => ({
+        name: pool.name,
+        capacity: pool.capacity,
+        activation_date: pool.activation_date
+          ? new Date(pool.activation_date)
+          : undefined,
+        permission_group: pool.permission_group,
+      })) || [],
   };
 
   return (

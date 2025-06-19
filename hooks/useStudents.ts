@@ -1,8 +1,7 @@
 "use client";
 import { trpc } from "@/server/api/trpc/client";
 import { toast } from "sonner";
-import { type Student } from "@/app/global";
-
+import type { Student } from "@/app/global";
 
 export default function useStudents() {
   // Check if a student record exists for a user

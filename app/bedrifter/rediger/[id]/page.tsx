@@ -27,7 +27,7 @@ export default async function EditCompanyPage({
   }
 
   // Fetch company data
-  const companyId = parseInt(params.id);
+  const companyId = Number.parseInt(params.id);
   if (isNaN(companyId)) {
     return redirect("/bedrifter");
   }

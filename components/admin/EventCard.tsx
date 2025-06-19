@@ -1,6 +1,6 @@
 "use client";
 
-import { Event } from "@/app/global";
+import type { Event } from "@/app/global";
 import { useRouter } from "next/navigation";
 
 type EventCardProps = {

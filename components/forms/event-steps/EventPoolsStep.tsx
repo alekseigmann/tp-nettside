@@ -10,9 +10,9 @@ import {
   CardDescription,
 } from "@/components/ui/card";
 import { CalendarCheck, Info } from "lucide-react";
-import { type EventFormValues } from "@/schemas";
+import type { EventFormValues } from "@/schemas";
 import { useEffect, useMemo, useState } from "react";
-import { type Pool } from "@/app/global";
+import type { Pool } from "@/app/global";
 import { GroupSelectionTable } from "@/components/admin/GroupSelectionTable";
 
 interface StudyProgram {
@@ -60,7 +60,7 @@ export function EventPoolsStep({
       } else {
         const yearMatch = pool.name?.match(/(\d+)\. år$/);
         if (yearMatch) {
-          year = parseInt(yearMatch[1], 10) - 1;
+          year = Number.parseInt(yearMatch[1], 10) - 1;
         }
       }
 
@@ -69,8 +69,8 @@ export function EventPoolsStep({
       const key = specializationMap.has(pool.permission_group)
         ? `spec-${pool.permission_group}`
         : programMap.has(pool.permission_group)
-        ? `program-${pool.permission_group}`
-        : `group-${pool.permission_group}`;
+          ? `program-${pool.permission_group}`
+          : `group-${pool.permission_group}`;
 
       if (!selection[key]) {
         selection[key] = {
@@ -113,7 +113,7 @@ export function EventPoolsStep({
     const poolsToCreate = Object.entries(groupSelection)
       .flatMap(([key, value]: [string, any]) => {
         const [type, id] = key.split("-");
-        const groupId = parseInt(id, 10);
+        const groupId = Number.parseInt(id, 10);
 
         let name: string | undefined;
         if (type === "program") {

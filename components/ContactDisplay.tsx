@@ -10,7 +10,7 @@ import {
   AccordionContent,
 } from "./ui/accordion";
 import { useAuth } from "@/hooks/useAuth";
-import { User } from "@supabase/supabase-js";
+import type { User } from "@supabase/supabase-js";
 import Link from "next/link";
 
 type ContactProps = {

@@ -1,6 +1,6 @@
 import React from "react";
 import { redirect } from "next/navigation";
-import { InternalRole } from "@/components/admin/users/AdminsDataTable";
+import type { InternalRole } from "@/components/admin/users/AdminsDataTable";
 import { createClient } from "@/utils/supabase/server";
 import { isAdmin } from "@/utils/supabase/auth";
 import { UserAdministrationPanel } from "../../../components/admin/users/UserAdministrationPanel";

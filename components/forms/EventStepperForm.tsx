@@ -15,7 +15,7 @@ import {
 } from "@/components/ui/stepper";
 import {
   EventFormSchema,
-  EventFormValues,
+  type EventFormValues,
   EventUpdateSchema,
   EventUpdateValues,
 } from "@/schemas";
@@ -178,9 +178,11 @@ export function EventStepperForm({
 
       const desiredPools = methods.getValues("pools");
 
-      const formattedPools = desiredPools.map(pool => ({
+      const formattedPools = desiredPools.map((pool) => ({
         ...pool,
-        activation_date: pool.activation_date ? new Date(pool.activation_date) : null,
+        activation_date: pool.activation_date
+          ? new Date(pool.activation_date)
+          : null,
         capacity: pool.capacity || null,
         permission_group: pool.permission_group || null,
         year_restriction: pool.year_restriction || null,
@@ -264,7 +266,9 @@ export function EventStepperForm({
   };
 
   // Get fields to validate for each step
-  const getStepFields = (step: number): Array<keyof EventFormValues> | undefined => {
+  const getStepFields = (
+    step: number
+  ): Array<keyof EventFormValues> | undefined => {
     switch (step) {
       case 0: // Details
         return ["title", "description"];
@@ -330,7 +334,8 @@ export function EventStepperForm({
             isNextDisabled={
               (activeStep < 3 && methods.formState.isSubmitting) ||
               isSubmitting ||
-              (activeStep === 3 && (methods.getValues("pools") || []).length === 0)
+              (activeStep === 3 &&
+                (methods.getValues("pools") || []).length === 0)
             }
             isPreviousDisabled={false}
             isLoading={

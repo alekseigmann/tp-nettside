@@ -127,7 +127,13 @@ export function GroupSelectionTable({
   // Calculate total reserved capacity
   useEffect(() => {
     const total = Object.entries(selection).reduce((sum, [_, settings]) => {
-      return sum + settings.yearCapacities.reduce((yearSum, capacity) => yearSum + capacity, 0);
+      return (
+        sum +
+        settings.yearCapacities.reduce(
+          (yearSum, capacity) => yearSum + capacity,
+          0
+        )
+      );
     }, 0);
     setTotalCapacity(total);
   }, [selection]);
@@ -187,7 +193,7 @@ export function GroupSelectionTable({
                               yearIndex,
                               e.target.value === ""
                                 ? 0
-                                : parseInt(e.target.value)
+                                : Number.parseInt(e.target.value)
                             )
                           }
                           min={0}
@@ -270,10 +276,7 @@ export function GroupSelectionTable({
                         <TableRow key={spec.id} className="bg-muted/50">
                           <TableCell className="pl-10">{spec.name}</TableCell>
                           {[0, 1, 2, 3, 4].map((yearIndex) => (
-                            <TableCell
-                              key={yearIndex}
-                              className="text-center"
-                            >
+                            <TableCell key={yearIndex} className="text-center">
                               <Input
                                 type="number"
                                 placeholder="0"
@@ -289,7 +292,7 @@ export function GroupSelectionTable({
                                     yearIndex,
                                     e.target.value === ""
                                       ? 0
-                                      : parseInt(e.target.value)
+                                      : Number.parseInt(e.target.value)
                                   )
                                 }
                                 min={0}
@@ -389,4 +392,4 @@ export function GroupSelectionTable({
       </div>
     </div>
   );
-} 
+}

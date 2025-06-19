@@ -42,7 +42,8 @@ export function PromoteWaitlistDialog({
   const { data: pools } = trpc.pools.getByEvent.useQuery(eventId);
 
   // Get registrations to check capacity
-  const { data: registrations } = trpc.registrations.getByEvent.useQuery(eventId);
+  const { data: registrations } =
+    trpc.registrations.getByEvent.useQuery(eventId);
 
   // Promote mutation
   const promoteMutation = trpc.registrations.promoteFromWaitlist.useMutation({
@@ -61,9 +62,10 @@ export function PromoteWaitlistDialog({
   // Calculate available pools with capacity
   const availablePools = pools?.filter((pool) => {
     if (!pool.capacity) return true; // No capacity limit
-    const registeredCount = registrations?.filter(
-      (r) => r.pool === pool.id && r.status === "registered"
-    ).length || 0;
+    const registeredCount =
+      registrations?.filter(
+        (r) => r.pool === pool.id && r.status === "registered"
+      ).length || 0;
     return registeredCount < pool.capacity;
   });
 
@@ -100,9 +102,12 @@ export function PromoteWaitlistDialog({
                 <SelectItem key={pool.id} value={pool.id}>
                   {pool.Group?.name || "Alle"} (
                   {pool.capacity
-                    ? `${pool.capacity - (registrations?.filter(
-                        (r) => r.pool === pool.id && r.status === "registered"
-                      ).length || 0)} plasser igjen`
+                    ? `${
+                        pool.capacity -
+                        (registrations?.filter(
+                          (r) => r.pool === pool.id && r.status === "registered"
+                        ).length || 0)
+                      } plasser igjen`
                     : "Ingen kapasitetsbegrensning"}
                   )
                 </SelectItem>
@@ -132,4 +137,4 @@ export function PromoteWaitlistDialog({
       </DialogContent>
     </Dialog>
   );
-} 
+}

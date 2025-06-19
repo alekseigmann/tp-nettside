@@ -69,7 +69,7 @@ export default async function EventPage({
     const responsible = event.Student;
 
     // Get pools for this event to display eligibility information
-    const pools = await trpc.pools.getByEvent(parseInt(eventId));
+    const pools = await trpc.pools.getByEvent(Number.parseInt(eventId));
 
     // Get all groups to display group names
     const groups = await trpc.groups.getAll();
@@ -171,8 +171,10 @@ export default async function EventPage({
                 {/* Admin Registration Table */}
                 {isAdmin && (
                   <div className="mt-12">
-                    <h2 className="text-2xl font-bold mb-6 text-tpBlue">Påmeldinger</h2>
-                    <RegistrationTable eventId={parseInt(eventId)} />
+                    <h2 className="text-2xl font-bold mb-6 text-tpBlue">
+                      Påmeldinger
+                    </h2>
+                    <RegistrationTable eventId={Number.parseInt(eventId)} />
                   </div>
                 )}
               </div>
@@ -303,8 +305,8 @@ export default async function EventPage({
                                 </Table>
                                 {hasGroupPools && (
                                   <p className="text-sm text-gray-500 mt-2">
-                                    I tillegg er det spesifikke plasser for
-                                    noen grupper.
+                                    I tillegg er det spesifikke plasser for noen
+                                    grupper.
                                   </p>
                                 )}
                               </div>
@@ -340,7 +342,10 @@ export default async function EventPage({
                                           </TableCell>
                                           <TableCell>{yearText}</TableCell>
                                           <TableCell className="text-right">
-                                            {(data as { capacity: number }).capacity}
+                                            {
+                                              (data as { capacity: number })
+                                                .capacity
+                                            }
                                           </TableCell>
                                         </TableRow>
                                       );
@@ -410,7 +415,7 @@ export default async function EventPage({
                           )}
                         </div>
                         <EventRegistration
-                          eventId={parseInt(eventId)}
+                          eventId={Number.parseInt(eventId)}
                           user={user}
                         />
                       </div>

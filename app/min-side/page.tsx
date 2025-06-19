@@ -2,7 +2,7 @@ import { ProfileEditor } from "@/components/profile/ProfileEditor";
 import { UserPenalties } from "@/components/profile/UserPenalties";
 import { HydrateClient } from "@/server/api/trpc/server";
 import { createClient } from "@/utils/supabase/server";
-import { Metadata } from "next";
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
 export const metadata: Metadata = {

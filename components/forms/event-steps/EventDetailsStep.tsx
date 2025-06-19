@@ -10,7 +10,7 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import TiptapEditor from "@/components/TiptapEditor";
-import { type EventFormValues } from "@/schemas";
+import type { EventFormValues } from "@/schemas";
 
 export function EventDetailsStep() {
   const { control } = useFormContext<EventFormValues>();

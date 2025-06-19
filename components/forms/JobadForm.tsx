@@ -385,7 +385,9 @@ export function JobadForm({
               <FormItem>
                 <FormLabel>Bedrift</FormLabel>
                 <Select
-                  onValueChange={(value) => field.onChange(parseInt(value, 10))}
+                  onValueChange={(value) =>
+                    field.onChange(Number.parseInt(value, 10))
+                  }
                   defaultValue={field.value?.toString()}
                 >
                   <FormControl>

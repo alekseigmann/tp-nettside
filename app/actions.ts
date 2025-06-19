@@ -37,10 +37,10 @@ export const signUpAction = async (formData: FormData) => {
       password,
       firstname,
       surname,
-      year: yearStr ? parseInt(yearStr) : undefined,
-      programId: programIdStr ? parseInt(programIdStr) : undefined,
+      year: yearStr ? Number.parseInt(yearStr) : undefined,
+      programId: programIdStr ? Number.parseInt(programIdStr) : undefined,
       specializationId: specializationIdStr
-        ? parseInt(specializationIdStr)
+        ? Number.parseInt(specializationIdStr)
         : undefined,
     };
 
@@ -72,10 +72,10 @@ export const signUpAction = async (formData: FormData) => {
           firstname,
           surname,
           email, // Include email in metadata for easier access
-          year: parseInt(yearStr),
-          programId: parseInt(programIdStr),
+          year: Number.parseInt(yearStr),
+          programId: Number.parseInt(programIdStr),
           specializationId: specializationIdStr
-            ? parseInt(specializationIdStr)
+            ? Number.parseInt(specializationIdStr)
             : null,
           pendingStudentCreation: true, // Flag to indicate student record needs to be created
         },

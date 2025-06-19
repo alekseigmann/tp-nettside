@@ -18,7 +18,7 @@ export default async function CompanyDetailPage({
 }: CompanyDetailPageProps) {
   try {
     // Parse company ID
-    const companyId = parseInt(params.id);
+    const companyId = Number.parseInt(params.id);
     if (isNaN(companyId)) {
       return notFound();
     }

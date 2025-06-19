@@ -221,12 +221,11 @@ export const registrationsRouter = createTRPCRouter({
           pool = poolData;
 
           // Fetch student's year and memberships for validation
-          const { data: studentData, error: studentError } =
-            await ctx.supabase
-              .from("Student")
-              .select("year")
-              .eq("id", ctx.user.id)
-              .single();
+          const { data: studentData, error: studentError } = await ctx.supabase
+            .from("Student")
+            .select("year")
+            .eq("id", ctx.user.id)
+            .single();
 
           if (studentError || !studentData) {
             throw new TRPCError({
@@ -494,7 +493,10 @@ export const registrationsRouter = createTRPCRouter({
             handleSupabaseError(registrations.error);
           }
 
-          if (registrations.count !== null && registrations.count >= targetPool.data.capacity) {
+          if (
+            registrations.count !== null &&
+            registrations.count >= targetPool.data.capacity
+          ) {
             throw new TRPCError({
               code: "BAD_REQUEST",
               message: "Target pool is full",

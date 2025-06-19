@@ -267,12 +267,15 @@ export const poolsRouter = createTRPCRouter({
         for (const pool of poolsToUpdate) {
           const { id, ...updateData } = pool;
           operations.push(
-            ctx.supabase.from("Pool").update({
-              ...updateData,
-              // Capacity must be positive, so null or 0 are not valid.
-              // Setting it to undefined omits it from the update.
-              capacity: updateData.capacity ? updateData.capacity : undefined,
-            }).eq("id", id!)
+            ctx.supabase
+              .from("Pool")
+              .update({
+                ...updateData,
+                // Capacity must be positive, so null or 0 are not valid.
+                // Setting it to undefined omits it from the update.
+                capacity: updateData.capacity ? updateData.capacity : undefined,
+              })
+              .eq("id", id!)
           );
         }
 

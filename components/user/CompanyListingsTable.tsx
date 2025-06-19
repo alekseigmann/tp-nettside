@@ -6,7 +6,7 @@ import Image from "next/image";
 import type { Company } from "@/app/global";
 import { DataTable } from "@/components/ui/data-table";
 import { Badge } from "@/components/ui/badge";
-import { ColumnDef, Row, CellContext } from "@tanstack/react-table";
+import { type ColumnDef, Row, CellContext } from "@tanstack/react-table";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import {

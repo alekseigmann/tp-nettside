@@ -183,7 +183,9 @@ export default function SignUp() {
             <Select
               name="programId"
               required
-              onValueChange={(value) => setSelectedProgram(parseInt(value))}
+              onValueChange={(value) =>
+                setSelectedProgram(Number.parseInt(value))
+              }
               disabled={isLoading}
             >
               <SelectTrigger className="border-2 border-tpBlue/50 focus:border-tpBlue focus:ring-2 focus:ring-tpBlue/20">
@@ -212,7 +214,7 @@ export default function SignUp() {
               <Select
                 name="specializationId"
                 onValueChange={(value) =>
-                  setSelectedSpecialization(parseInt(value))
+                  setSelectedSpecialization(Number.parseInt(value))
                 }
                 disabled={isLoading}
               >
