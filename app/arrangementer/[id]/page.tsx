@@ -19,6 +19,14 @@ import {
 import Image from "next/image";
 import Link from "next/link";
 import { RegistrationTable } from "@/components/admin/RegistrationTable";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 
 export default async function EventPage({
   params,
@@ -64,6 +72,26 @@ export default async function EventPage({
 
     // Get all groups to display group names
     const groups = await trpc.groups.getAll();
+
+    const eligibilityByGroup = pools?.reduce(
+      (acc, pool) => {
+        if (pool.permission_group) {
+          const group = groups?.find((g) => g.id === pool.permission_group);
+          const groupName = group?.name ?? "Ukjent gruppe";
+
+          if (!acc[groupName]) {
+            acc[groupName] = { years: new Set(), capacity: 0 };
+          }
+
+          if (pool.year_restriction) {
+            acc[groupName].years.add(pool.year_restriction);
+          }
+          acc[groupName].capacity += pool.capacity;
+        }
+        return acc;
+      },
+      {} as Record<string, { years: Set<number>; capacity: number }>
+    );
 
     return (
       <div className="min-h-screen bg-white">
@@ -234,41 +262,91 @@ export default async function EventPage({
                         </div>
                       </div>
                       <div className="p-4">
-                        <div className="flex flex-wrap gap-1 mb-2">
-                          {pools.some((pool) => !pool.permission_group) ? (
-                            <Badge
-                              variant="outline"
-                              className="bg-green-50 text-green-700 border-green-200 text-xs"
-                            >
-                              Alle{" "}
-                              <span className="ml-1 text-xs">
-                                (
-                                {pools.find((p) => !p.permission_group)
-                                  ?.capacity || "20"}
-                                )
-                              </span>
-                            </Badge>
-                          ) : (
-                            pools.map((pool) => {
-                              const group = groups?.find(
-                                (g) => g.id === pool.permission_group
-                              );
-                              return (
-                                <Badge
-                                  key={pool.id}
-                                  className="bg-blue-50 text-blue-700 border-blue-200 text-xs"
-                                >
-                                  {group?.name || "Ukjent gruppe"}
-                                  {pool.capacity && (
-                                    <span className="ml-1">
-                                      ({pool.capacity})
-                                    </span>
+                        {(() => {
+                          const allePools = pools.filter(
+                            (p) => !p.permission_group
+                          );
+                          const totalAlleCapacity = allePools.reduce(
+                            (sum, p) => sum + p.capacity,
+                            0
+                          );
+
+                          const hasGroupPools =
+                            Object.keys(eligibilityByGroup).length > 0;
+
+                          if (totalAlleCapacity > 0) {
+                            return (
+                              <div className="space-y-4">
+                                <Table>
+                                  <TableBody>
+                                    <TableRow>
+                                      <TableCell className="font-medium">
+                                        Alle
+                                      </TableCell>
+                                      <TableCell>Alle</TableCell>
+                                      <TableCell className="text-right">
+                                        {totalAlleCapacity}
+                                      </TableCell>
+                                    </TableRow>
+                                  </TableBody>
+                                </Table>
+                                {hasGroupPools && (
+                                  <p className="text-sm text-gray-500 mt-2">
+                                    I tillegg er det spesifikke plasser for
+                                    noen grupper.
+                                  </p>
+                                )}
+                              </div>
+                            );
+                          }
+
+                          if (hasGroupPools) {
+                            return (
+                              <Table>
+                                <TableHeader>
+                                  <TableRow>
+                                    <TableHead>Studieretning</TableHead>
+                                    <TableHead>Årstrinn</TableHead>
+                                    <TableHead className="text-right">
+                                      Plasser
+                                    </TableHead>
+                                  </TableRow>
+                                </TableHeader>
+                                <TableBody>
+                                  {Object.entries(eligibilityByGroup).map(
+                                    ([groupName, data]) => {
+                                      const sortedYears = Array.from(
+                                        (data as { years: number[] }).years
+                                      ).sort();
+                                      const yearText =
+                                        sortedYears.length > 0
+                                          ? sortedYears.join(", ")
+                                          : "Alle";
+                                      return (
+                                        <TableRow key={groupName}>
+                                          <TableCell className="font-medium">
+                                            {groupName}
+                                          </TableCell>
+                                          <TableCell>{yearText}</TableCell>
+                                          <TableCell className="text-right">
+                                            {(data as { capacity: number }).capacity}
+                                          </TableCell>
+                                        </TableRow>
+                                      );
+                                    }
                                   )}
-                                </Badge>
-                              );
-                            })
-                          )}
-                        </div>
+                                </TableBody>
+                              </Table>
+                            );
+                          }
+
+                          return (
+                            <p className="text-gray-500">
+                              Ingen påmeldingsgrupper er definert for dette
+                              arrangementet.
+                            </p>
+                          );
+                        })()}
                       </div>
                     </div>
 

@@ -14,6 +14,7 @@ const createPoolSchema = z.object({
   capacity: z.number().int().positive().optional(),
   activation_date: z.string().optional(),
   permission_group: z.number().optional(),
+  year_restriction: z.number().int().min(1).max(5).optional(),
 });
 
 export const poolsRouter = createTRPCRouter({
@@ -114,6 +115,7 @@ export const poolsRouter = createTRPCRouter({
               capacity: input.capacity,
               activation_date: input.activation_date,
               permission_group: input.permission_group,
+              year_restriction: input.year_restriction,
             },
           ])
           .select();
@@ -183,6 +185,107 @@ export const poolsRouter = createTRPCRouter({
         throw new TRPCError({
           code: "INTERNAL_SERVER_ERROR",
           message: "Failed to delete pool",
+        });
+      }
+    }),
+
+  /**
+   * Updates all pools for a given event based on a provided list of pools.
+   * This procedure will create, update, or delete pools to match the provided state.
+   */
+  updateForEvent: protectedProcedure
+    .input(
+      z.object({
+        eventId: z.number(),
+        pools: z.array(
+          z.object({
+            id: z.string().optional(),
+            name: z.string(),
+            capacity: z.number().optional().nullable(),
+            activation_date: z.date().optional().nullable(),
+            permission_group: z.number().optional().nullable(),
+            year_restriction: z.number().optional().nullable(),
+          })
+        ),
+      })
+    )
+    .mutation(async ({ ctx, input }) => {
+      const { eventId, pools: desiredPools } = input;
+
+      // 1. Get the original pools from the database
+      const { data: originalPools, error: fetchError } = await ctx.supabase
+        .from("Pool")
+        .select("id")
+        .eq("event", eventId);
+
+      if (fetchError) {
+        handleSupabaseError(fetchError);
+        throw new TRPCError({
+          code: "INTERNAL_SERVER_ERROR",
+          message: "Could not fetch original pools.",
+        });
+      }
+
+      const originalPoolIds = new Set(originalPools.map((p) => p.id));
+      const desiredPoolIds = new Set(
+        desiredPools.map((p) => p.id).filter(Boolean) as string[]
+      );
+
+      // 2. Determine which pools to create, update, and delete
+      const poolsToCreate = desiredPools
+        .filter((p) => !p.id)
+        .map((p) => ({ ...p, event: eventId }));
+
+      const poolsToUpdate = desiredPools.filter(
+        (p) => p.id && originalPoolIds.has(p.id)
+      );
+
+      const poolsToDelete = originalPools
+        .filter((p) => !desiredPoolIds.has(p.id))
+        .map((p) => p.id);
+
+      try {
+        // 3. Execute database operations
+        const operations = [];
+
+        if (poolsToCreate.length > 0) {
+          operations.push(ctx.supabase.from("Pool").insert(poolsToCreate));
+        }
+
+        if (poolsToUpdate.length > 0) {
+          for (const pool of poolsToUpdate) {
+            const { id, ...data } = pool;
+            operations.push(
+              ctx.supabase.from("Pool").update(data).eq("id", id as string)
+            );
+          }
+        }
+
+        if (poolsToDelete.length > 0) {
+          operations.push(
+            ctx.supabase.from("Pool").delete().in("id", poolsToDelete)
+          );
+        }
+
+        const results = await Promise.all(operations);
+
+        // Check for errors in any of the operations
+        for (const result of results) {
+          if (result.error) {
+            handleSupabaseError(result.error);
+            throw new TRPCError({
+              code: "INTERNAL_SERVER_ERROR",
+              message: "An error occurred while updating pools.",
+            });
+          }
+        }
+
+        return { success: true };
+      } catch (error) {
+        console.error("Error updating pools for event:", error);
+        throw new TRPCError({
+          code: "INTERNAL_SERVER_ERROR",
+          message: "Failed to update pools for event",
         });
       }
     }),

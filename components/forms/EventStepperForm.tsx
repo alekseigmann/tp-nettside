@@ -152,67 +152,44 @@ export function EventStepperForm({
     },
   });
 
+  const updatePoolsForEvent = trpc.pools.updateForEvent.useMutation({
+    onSuccess: () => {
+      toast.success("Arrangement og påmeldingsgrupper er oppdatert!");
+      router.push(`/arrangementer/${defaultValues?.id}`);
+      router.refresh();
+    },
+    onError: (error) => {
+      toast.error(
+        `En feil oppstod ved oppdatering av påmeldingsgrupper: ${error.message}`
+      );
+    },
+    onSettled: () => {
+      setIsSubmitting(false);
+    },
+  });
+
   const updateEvent = trpc.events.updateEvent.useMutation({
     onSuccess: async (data) => {
-      if (data?.id) {
-        // Get pools from form state
-        const pools = methods.getValues("pools");
-        const existingPools = defaultValues?.pools || [];
-
-        if (pools.length > 0) {
-          try {
-            // Delete pools that are no longer in the form
-            const poolsToDelete = existingPools.filter(
-              (existingPool) =>
-                !pools.some((newPool) => newPool.id === existingPool.id)
-            );
-            for (const pool of poolsToDelete) {
-              if (pool.id) {
-                await deletePool.mutateAsync(pool.id);
-              }
-            }
-
-            // Update or create pools
-            for (const pool of pools) {
-              if (pool.id) {
-                // Update existing pool
-                await updatePool.mutateAsync({
-                  id: pool.id,
-                  data: {
-                    name: pool.name,
-                    capacity: pool.capacity,
-                    activation_date: pool.activation_date,
-                    permission_group: pool.permission_group,
-                  },
-                });
-              } else {
-                // Create new pool
-                await createPool.mutateAsync({
-                  ...pool,
-                  event: data.id,
-                });
-              }
-            }
-
-            setIsSubmitting(false);
-            toast.success("Arrangement og påmeldingsgrupper oppdatert!");
-            router.push("/arrangementer");
-            router.refresh();
-          } catch (error) {
-            console.error("Error updating pools:", error);
-            toast.error("Feil ved oppdatering av påmeldingsgrupper");
-            setIsSubmitting(false);
-          }
-        } else {
-          setIsSubmitting(false);
-          toast.success("Arrangement oppdatert!");
-          router.push("/arrangementer");
-          router.refresh();
-        }
-      } else {
+      if (!data?.id) {
         toast.error("Noe gikk galt ved oppdatering av arrangement");
         setIsSubmitting(false);
+        return;
       }
+
+      const desiredPools = methods.getValues("pools");
+
+      const formattedPools = desiredPools.map(pool => ({
+        ...pool,
+        activation_date: pool.activation_date ? new Date(pool.activation_date) : null,
+        capacity: pool.capacity || null,
+        permission_group: pool.permission_group || null,
+        year_restriction: pool.year_restriction || null,
+      }));
+
+      updatePoolsForEvent.mutate({
+        eventId: data.id,
+        pools: formattedPools,
+      });
     },
     onError: (error) => {
       toast.error(`Feil ved oppdatering av arrangement: ${error.message}`);
@@ -222,61 +199,23 @@ export function EventStepperForm({
 
   // Handle form submission
   const handleCreateEvent = async (data: EventFormValues) => {
+    setIsSubmitting(true);
     const formattedData = {
       ...data,
       start_time: data.start_time.toISOString(),
       end_time: data.end_time.toISOString(),
     };
 
-    if (defaultValues?.id) {
-      // For updates, we need to handle pools separately
+    if (isEditing && defaultValues?.id) {
+      // For updates, we just trigger the updateEvent mutation.
+      // The pool logic is handled in its onSuccess callback.
       const { pools, ...eventData } = formattedData;
-      
       updateEvent.mutate({
         id: defaultValues.id,
         data: eventData,
       });
-
-      // Handle pool updates
-      if (pools) {
-        // Get existing pools for this event
-        const existingPools = await trpc.pools.getByEvent.query(defaultValues.id);
-        
-        // Delete pools that are no longer in the form
-        const poolsToDelete = existingPools.filter(
-          (existingPool) => !pools.some((pool) => pool.id === existingPool.id)
-        );
-        
-        for (const pool of poolsToDelete) {
-          await deletePool.mutateAsync(pool.id);
-        }
-
-        // Update or create pools
-        for (const pool of pools) {
-          if (pool.id) {
-            // Update existing pool
-            await updatePool.mutateAsync({
-              id: pool.id,
-              data: {
-                name: pool.name,
-                capacity: pool.capacity,
-                activation_date: pool.activation_date,
-                permission_group: pool.permission_group,
-              },
-            });
-          } else {
-            // Create new pool
-            await createPool.mutateAsync({
-              event_id: defaultValues.id,
-              name: pool.name,
-              capacity: pool.capacity,
-              activation_date: pool.activation_date,
-              permission_group: pool.permission_group,
-            });
-          }
-        }
-      }
     } else {
+      // For creations, trigger the createEvent mutation.
       createEvent.mutate(formattedData);
     }
   };

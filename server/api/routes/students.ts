@@ -1,4 +1,10 @@
-import { baseProcedure, createTRPCRouter } from "../trpc/init";
+import { handleSupabaseError } from "@/server/errorHandlers";
+import {
+  baseProcedure,
+  createTRPCRouter,
+  protectedProcedure,
+} from "../trpc/init";
+import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 
 export const studentsRouter = createTRPCRouter({
@@ -336,5 +342,39 @@ export const studentsRouter = createTRPCRouter({
       console.error("[TRPC] Unexpected error in getTPMember:", error);
       return { data: null, error: "Failed to fetch TPMember data" };
     }
+  }),
+
+  getById: baseProcedure
+    .input(z.object({ id: z.string() }))
+    .query(async ({ ctx, input }) => {
+      const result = await ctx.supabase
+        .from("Student")
+        .select()
+        .eq("id", input.id)
+        .single();
+
+      if (result.error) {
+        handleSupabaseError(result.error);
+      }
+      return result.data;
+    }),
+
+  getMine: protectedProcedure.query(async ({ ctx }) => {
+    if (!ctx.user) {
+      throw new TRPCError({ code: "UNAUTHORIZED" });
+    }
+    const result = await ctx.supabase
+      .from("Student")
+      .select()
+      .eq("id", ctx.user.id)
+      .single();
+
+    if (result.error) {
+      if (result.error.code === "PGRST116") {
+        return null;
+      }
+      handleSupabaseError(result.error);
+    }
+    return result.data;
   }),
 });

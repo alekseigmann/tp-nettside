@@ -53,12 +53,18 @@ export function EventPoolsStep({
 
   const selectionFromPools = useMemo(() => {
     const selection: any = {};
-    pools.forEach((pool: EventFormValues["pools"][number]) => {
-      const yearMatch = pool.name?.match(/(\d+)\. år$/);
-      if (!yearMatch) return;
-      const year = parseInt(yearMatch[1], 10) - 1;
+    pools.forEach((pool) => {
+      let year: number | null = null;
+      if (pool.year_restriction) {
+        year = pool.year_restriction - 1;
+      } else {
+        const yearMatch = pool.name?.match(/(\d+)\. år$/);
+        if (yearMatch) {
+          year = parseInt(yearMatch[1], 10) - 1;
+        }
+      }
 
-      if (pool.permission_group === null) return;
+      if (year === null || !pool.permission_group) return;
 
       const key = specializationMap.has(pool.permission_group)
         ? `spec-${pool.permission_group}`
@@ -69,13 +75,16 @@ export function EventPoolsStep({
       if (!selection[key]) {
         selection[key] = {
           yearCapacities: [0, 0, 0, 0, 0],
+          poolIds: [undefined, undefined, undefined, undefined, undefined],
           activationTime: pool.activation_date
             ? new Date(pool.activation_date)
             : undefined,
         };
       }
+
       if (year >= 0 && year < 5) {
         selection[key].yearCapacities[year] = pool.capacity || 0;
+        selection[key].poolIds[year] = pool.id;
       }
     });
     return selection;
@@ -87,10 +96,14 @@ export function EventPoolsStep({
     setGroupSelection((currentSelection: any) => {
       const newSelection = { ...currentSelection };
       Object.keys(selectionFromPools).forEach((key) => {
-        newSelection[key] = {
-          ...(newSelection[key] || {}),
-          ...selectionFromPools[key],
-        };
+        if (!newSelection[key]) {
+          newSelection[key] = selectionFromPools[key];
+        } else {
+          newSelection[key] = {
+            ...selectionFromPools[key],
+            expanded: newSelection[key].expanded,
+          };
+        }
       });
       return newSelection;
     });
@@ -122,20 +135,17 @@ export function EventPoolsStep({
             if (capacity > 0) {
               const year = yearIndex + 1;
               const poolName = `${name || "Ukjent gruppe"} - ${year}. år`;
-              
-              // Find existing pool with this name and group
-              const existingPool = pools.find(
-                (p) => p.name === poolName && p.permission_group === groupId
-              );
+              const poolId = value.poolIds?.[yearIndex];
 
               return {
-                id: existingPool?.id, // Include the ID if it's an existing pool
+                id: poolId,
                 name: poolName,
                 capacity: capacity,
                 activation_date: value.activationTime
                   ? value.activationTime.toISOString()
                   : undefined,
                 permission_group: groupId,
+                year_restriction: year,
               };
             }
             return null;
@@ -150,7 +160,15 @@ export function EventPoolsStep({
         shouldDirty: true,
       });
     }
-  }, [groupSelection, pools, programMap, specializationMap, specializationToProgramMap, groups, setValue]);
+  }, [
+    groupSelection,
+    pools,
+    programMap,
+    specializationMap,
+    specializationToProgramMap,
+    groups,
+    setValue,
+  ]);
 
   return (
     <div className="space-y-6">

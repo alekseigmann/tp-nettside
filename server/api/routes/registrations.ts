@@ -185,7 +185,7 @@ export const registrationsRouter = createTRPCRouter({
         // Check if user is already registered
         const existingReg = await ctx.supabase
           .from("Registration")
-          .select("*")
+          .select("id")
           .eq("event", input.event)
           .eq("student", ctx.user.id)
           .single();
@@ -193,41 +193,93 @@ export const registrationsRouter = createTRPCRouter({
         if (existingReg.data) {
           throw new TRPCError({
             code: "BAD_REQUEST",
-            message: "You are already registered for this event",
+            message: "You are already registered for this event.",
           });
         }
 
-        // Check if pool has capacity
+        let pool: {
+          id: string;
+          capacity: number | null;
+          permission_group: number | null;
+          year_restriction: number | null;
+        } | null = null;
+
+        // Fetch pool details if a pool is specified
         if (input.pool) {
-          const pool = await ctx.supabase
+          const { data: poolData, error: poolError } = await ctx.supabase
             .from("Pool")
-            .select("*")
+            .select("id, capacity, permission_group, year_restriction")
             .eq("id", input.pool)
             .single();
 
-          if (pool.error) {
-            handleSupabaseError(pool.error);
+          if (poolError || !poolData) {
+            throw new TRPCError({
+              code: "BAD_REQUEST",
+              message: "The selected registration pool could not be found.",
+            });
+          }
+          pool = poolData;
+
+          // Fetch student's year and memberships for validation
+          const { data: studentData, error: studentError } =
+            await ctx.supabase
+              .from("Student")
+              .select("year")
+              .eq("id", ctx.user.id)
+              .single();
+
+          if (studentError || !studentData) {
+            throw new TRPCError({
+              code: "INTERNAL_SERVER_ERROR",
+              message: "Could not retrieve your student profile.",
+            });
           }
 
-          if (pool.data.capacity) {
-            // Count existing registrations for this pool
-            const registrations = await ctx.supabase
-              .from("Registration")
-              .select("*", { count: "exact" })
-              .eq("pool", input.pool)
-              .eq("status", "registered");
+          // Check year restriction
+          if (
+            pool.year_restriction &&
+            studentData.year !== pool.year_restriction
+          ) {
+            throw new TRPCError({
+              code: "BAD_REQUEST",
+              message: `This pool is only for ${pool.year_restriction}. year students.`,
+            });
+          }
 
-            if (registrations.error) {
-              handleSupabaseError(registrations.error);
-            }
+          // Check study program/group restriction
+          if (pool.permission_group) {
+            const { data: membership, error: membershipError } =
+              await ctx.supabase
+                .from("Membership")
+                .select("group")
+                .eq("student", ctx.user.id)
+                .eq("group", pool.permission_group)
+                .maybeSingle();
 
-            // If pool is full, set status to waitlist
-            if (
-              registrations.count !== null &&
-              registrations.count >= pool.data.capacity
-            ) {
-              input.status = "waitlist";
+            if (membershipError || !membership) {
+              throw new TRPCError({
+                code: "BAD_REQUEST",
+                message:
+                  "You do not belong to the required study program or group for this pool.",
+              });
             }
+          }
+        }
+
+        // Check if the pool has capacity
+        if (pool && pool.capacity) {
+          const { count, error: countError } = await ctx.supabase
+            .from("Registration")
+            .select("*", { count: "exact", head: true })
+            .eq("pool", input.pool)
+            .eq("status", "registered");
+
+          if (countError) {
+            handleSupabaseError(countError);
+          }
+
+          if (count !== null && count >= pool.capacity) {
+            input.status = "waitlist";
           }
         }
 
@@ -242,14 +294,15 @@ export const registrationsRouter = createTRPCRouter({
               registration_date: new Date().toISOString(),
             },
           ])
-          .select();
+          .select()
+          .single();
 
         if (error) {
           console.error("Error creating registration:", error);
           handleSupabaseError(error);
         }
 
-        return data?.[0] || null;
+        return data;
       } catch (error) {
         if (error instanceof TRPCError) {
           throw error;

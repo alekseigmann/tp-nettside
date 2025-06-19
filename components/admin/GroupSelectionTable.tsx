@@ -25,6 +25,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import React from "react";
 
 interface StudyProgram {
   id: number;
@@ -41,9 +42,10 @@ interface PoolSettings {
   yearCapacities: number[];
   expanded?: boolean;
   activationTime?: Date;
+  poolIds?: (string | undefined)[];
 }
 
-interface GroupSelection {
+export interface GroupSelection {
   [key: string]: PoolSettings;
 }
 
@@ -142,7 +144,7 @@ export function GroupSelectionTable({
                   {year}. år
                 </TableHead>
               ))}
-              <TableHead className="w-[200px] text-center">Åpner</TableHead>
+              {/* <TableHead className="w-[200px] text-center">Åpner</TableHead> */}
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -150,8 +152,8 @@ export function GroupSelectionTable({
               const programKey = `program-${program.id}`;
 
               return (
-                <>
-                  <TableRow key={program.id}>
+                <React.Fragment key={program.id}>
+                  <TableRow>
                     <TableCell className="font-medium">
                       <div className="flex items-center gap-2">
                         <Button
@@ -192,7 +194,7 @@ export function GroupSelectionTable({
                         />
                       </TableCell>
                     ))}
-                    <TableCell>
+                    {/* <TableCell>
                       <Popover>
                         <PopoverTrigger asChild>
                           <Button
@@ -258,7 +260,7 @@ export function GroupSelectionTable({
                           </div>
                         </PopoverContent>
                       </Popover>
-                    </TableCell>
+                    </TableCell> */}
                   </TableRow>
                   {selection[programKey]?.expanded &&
                     (program.specializations || []).map((spec) => {
@@ -294,7 +296,7 @@ export function GroupSelectionTable({
                               />
                             </TableCell>
                           ))}
-                          <TableCell>
+                          {/* <TableCell>
                             <Popover>
                               <PopoverTrigger asChild>
                                 <Button
@@ -368,11 +370,11 @@ export function GroupSelectionTable({
                                 </div>
                               </PopoverContent>
                             </Popover>
-                          </TableCell>
+                          </TableCell> */}
                         </TableRow>
                       );
                     })}
-                </>
+                </React.Fragment>
               );
             })}
           </TableBody>

@@ -99,6 +99,7 @@ export const EventFormSchema = z
       capacity: z.number().optional(),
       activation_date: z.string().optional(),
       permission_group: z.number(),
+      year_restriction: z.number().optional(),
     })).default([]),
   })
   .refine(
@@ -154,6 +155,7 @@ export const PoolFormSchema = z.object({
   capacity: z.number().int().positive().optional(),
   activation_date: z.date().optional(),
   permission_group: z.number().optional(),
+  year_restriction: z.number().int().min(1).max(5).optional(),
 });
 
 export type PoolFormValues = z.infer<typeof PoolFormSchema>;
