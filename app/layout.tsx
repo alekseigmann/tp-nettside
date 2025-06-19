@@ -41,10 +41,10 @@ export default async function RootLayout({
           content="NTNU, Bedriftspresentasjon, IT, studie, Trondheim, student, arrangement, bedrift"
         />
       </head>
-      <body>
+      <body className="bg-tpBg">
         <TRPCProvider>
           <Navbar student={student} user={user} isAdmin={isAdmin} />
-          <main className="min-h-screen pt-24">{children}</main>
+          <main className="min-h-screen pt-20">{children}</main>
           <Footer />
           <Toaster richColors />
         </TRPCProvider>

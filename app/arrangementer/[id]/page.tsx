@@ -13,6 +13,7 @@ import {
   Clock,
   GraduationCap,
   MapPin,
+  Utensils,
   PencilIcon,
   User,
 } from "lucide-react";
@@ -35,7 +36,7 @@ export default async function EventPage({
 }) {
   const eventId = params.id;
 
-  const { isAdmin } = await getUserData();
+  const { isAdmin, user } = await getUserData();
 
   try {
     const event = await trpc.events.getOne(Number(eventId));
@@ -222,6 +223,16 @@ export default async function EventPage({
                       </div>
                     )}
 
+                    {event.restaurant && (
+                      <div className="flex items-start gap-3">
+                        <Utensils className="h-5 w-5 text-tpBlue mt-0.5" />
+                        <div>
+                          <p className="font-medium">Restaurant</p>
+                          <p className="text-gray-600">{event.restaurant}</p>
+                        </div>
+                      </div>
+                    )}
+
                     {company && (
                       <div className="flex items-start gap-3">
                         <Building className="h-5 w-5 text-tpBlue mt-0.5" />
@@ -398,7 +409,10 @@ export default async function EventPage({
                               })
                           )}
                         </div>
-                        <EventRegistration eventId={parseInt(eventId)} />
+                        <EventRegistration
+                          eventId={parseInt(eventId)}
+                          user={user}
+                        />
                       </div>
                     </div>
                   </>

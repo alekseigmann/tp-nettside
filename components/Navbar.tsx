@@ -74,6 +74,10 @@ const Navbar = ({ student, user, isAdmin }: NavbarProps) => {
       title: "Kalender",
       href: "/kalender",
     },
+    {
+      title: "Kontakt oss",
+      href: "/contact",
+    },
   ];
 
   // Admin navigation items
@@ -104,12 +108,12 @@ const Navbar = ({ student, user, isAdmin }: NavbarProps) => {
 
   return (
     <header className="w-full z-[999] fixed top-0 left-0 bg-tpBlue text-white">
-      <div className="container relative mx-auto min-h-16 md:min-h-20 flex items-center justify-between px-4 py-2 md:py-0 lg:grid lg:grid-cols-3 lg:gap-4">
+      <div className="container relative mx-auto min-h-16 md:min-h-20 flex items-center justify-between px-4 py-2 md:py-0 ">
         {/* Logo - left on mobile, center on desktop */}
-        <div className="flex lg:justify-center lg:order-2 items-center">
+        <div className="flex items-center">
           <Link href="/">
             <img
-              className="h-8 md:h-10 lg:h-12"
+              className="h-8 md:h-10 lg:h-12 "
               src="/logo/teknologiporten.png"
               alt="Teknologiporten Logo"
             />

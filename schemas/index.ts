@@ -85,6 +85,10 @@ export const EventFormSchema = z
       .string()
       .min(1, "Sted er påkrevd")
       .max(100, "Sted kan ikke være lengre enn 100 tegn"),
+    restaurant: z
+      .string()
+      .min(1, "Restaurant er påkrevd")
+      .max(100, "Restaurantnavn kan ikke være lengre enn 100 tegn"),
     company: z.number({
       required_error: "Bedrift er påkrevd",
       invalid_type_error: "Velg en bedrift",

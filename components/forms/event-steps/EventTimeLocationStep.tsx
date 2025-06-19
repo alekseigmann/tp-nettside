@@ -156,6 +156,19 @@ export function EventTimeLocationStep() {
           </FormItem>
         )}
       />
+      <FormField
+        control={control}
+        name="restaurant"
+        render={({ field }) => (
+          <FormItem>
+            <FormLabel>Sted</FormLabel>
+            <FormControl>
+              <Input placeholder="Restaurant for arrangementet" {...field} />
+            </FormControl>
+            <FormMessage />
+          </FormItem>
+        )}
+      />
     </div>
   );
 }

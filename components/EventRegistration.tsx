@@ -6,7 +6,8 @@ import { useAuth } from "@/hooks/useAuth";
 import { useRegistrationSubscription } from "@/hooks/useRegistrationSubscription";
 import { trpc } from "@/server/api/trpc/client";
 import { createClient } from "@/utils/supabase/client";
-import { AlertCircle, CheckCircle2, LogIn } from "lucide-react";
+import { User } from "@supabase/supabase-js";
+import { AlertCircle, CheckCircle2, LogIn, UserCog } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { RegistrationForm } from "./forms/RegistrationForm";
@@ -16,11 +17,12 @@ import { RegistrationStats } from "./registration/RegistrationStats";
 
 interface EventRegistrationProps {
   eventId: number;
+  user: User | null;
 }
 
-export function EventRegistration({ eventId }: EventRegistrationProps) {
+export function EventRegistration({ eventId, user }: EventRegistrationProps) {
   const [showParticipantsDialog, setShowParticipantsDialog] = useState(false);
-  const { user, isLoading: authLoading, refreshAuth } = useAuth();
+  const { isLoading: authLoading, refreshAuth } = useAuth();
   const supabase = createClient();
   const [authVerified, setAuthVerified] = useState(false);
 
@@ -58,6 +60,37 @@ export function EventRegistration({ eventId }: EventRegistrationProps) {
     staleTime: 30000, // 30 seconds
     retry: 2,
   });
+
+  console.log(user);
+  // Get user profile data
+  const { data: profile } = trpc.students.getProfile.useQuery(
+    { userId: user?.id || "" },
+    { enabled: !!user?.id }
+  );
+
+  // Function to check if a date is within the current semester
+  const isWithinCurrentSemester = (dateStr?: string) => {
+    if (!dateStr) return false;
+    const changeDate = new Date(dateStr);
+    const now = new Date();
+    const currentYear = now.getFullYear();
+    const isFirstSemester = now.getMonth() < 6;
+    const currentSemesterStart = new Date(
+      currentYear,
+      isFirstSemester ? 0 : 6,
+      1
+    );
+    return changeDate >= currentSemesterStart;
+  };
+
+  console.log(profile);
+  console.log(isWithinCurrentSemester(profile?.last_year_change));
+
+  // Check if profile needs updating - only check last_year_change
+  const needsProfileUpdate =
+    user &&
+    (!profile?.last_year_change ||
+      !isWithinCurrentSemester(profile.last_year_change));
 
   // Verify auth state on mount and when user changes
   useEffect(() => {
@@ -119,6 +152,37 @@ export function EventRegistration({ eventId }: EventRegistrationProps) {
     registrations?.filter((r) => r.status === "waitlist").length || 0;
   const totalCapacity =
     pools?.reduce((sum, pool) => sum + (pool.capacity || 0), 0) || 0;
+
+  // If user needs to update their profile, show update prompt
+  if (needsProfileUpdate) {
+    return (
+      <div>
+        <RegistrationStats
+          registeredCount={registeredCount}
+          waitlistCount={waitlistCount}
+          totalCapacity={totalCapacity}
+        />
+        <div className="border rounded-lg p-4 bg-amber-50 mb-4">
+          <div className="flex flex-col items-center text-center">
+            <AlertCircle className="h-6 w-6 text-amber-600 mb-2" />
+            <h3 className="font-medium text-amber-900 mb-1">
+              Oppdater årstrinn først
+            </h3>
+            <p className="text-amber-800 text-sm mb-3">
+              Du må oppdatere årstrinn for dette semesteret før du kan melde deg
+              på arrangementer.
+            </p>
+            <Link href="/min-side">
+              <Button variant="outline" className="bg-white">
+                <UserCog className="mr-1.5 h-4 w-4" />
+                Gå til min side
+              </Button>
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   // If user is not authenticated, show sign-in prompt
   if (!user && authVerified) {

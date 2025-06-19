@@ -55,7 +55,7 @@ export function EventStepperForm({
 
   // Define the steps
   const steps = [
-    { id: "details", label: "Detaljer", description: "Tittel og beskrivelse" },
+    { id: "details", label: "Detaljer", descriptix: "Tittel og beskrivelse" },
     { id: "time-location", label: "Tid og sted", description: "Når og hvor" },
     {
       id: "company",
