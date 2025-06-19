@@ -248,19 +248,35 @@ export const poolsRouter = createTRPCRouter({
         // 3. Execute database operations
         const operations = [];
 
+        // Create new pools
         if (poolsToCreate.length > 0) {
-          operations.push(ctx.supabase.from("Pool").insert(poolsToCreate));
+          const newPoolsData = poolsToCreate.map((p) => {
+            // eslint-disable-next-line @typescript-eslint/no-unused-vars
+            const { id, ...data } = p;
+            return {
+              ...data,
+              // Capacity must be positive, so null or 0 are not valid.
+              // Setting it to undefined omits it from the insert, letting the DB use a default.
+              capacity: data.capacity ? data.capacity : undefined,
+            };
+          });
+          operations.push(ctx.supabase.from("Pool").insert(newPoolsData));
         }
 
-        if (poolsToUpdate.length > 0) {
-          for (const pool of poolsToUpdate) {
-            const { id, ...data } = pool;
-            operations.push(
-              ctx.supabase.from("Pool").update(data).eq("id", id as string)
-            );
-          }
+        // Update existing pools
+        for (const pool of poolsToUpdate) {
+          const { id, ...updateData } = pool;
+          operations.push(
+            ctx.supabase.from("Pool").update({
+              ...updateData,
+              // Capacity must be positive, so null or 0 are not valid.
+              // Setting it to undefined omits it from the update.
+              capacity: updateData.capacity ? updateData.capacity : undefined,
+            }).eq("id", id!)
+          );
         }
 
+        // Delete old pools
         if (poolsToDelete.length > 0) {
           operations.push(
             ctx.supabase.from("Pool").delete().in("id", poolsToDelete)

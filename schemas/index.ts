@@ -141,6 +141,7 @@ export const EventUpdateSchema = z.object({
       capacity: z.number().optional(),
       activation_date: z.string().optional(),
       permission_group: z.number(),
+      year_restriction: z.number().optional(),
     })).optional(),
   }),
 });
