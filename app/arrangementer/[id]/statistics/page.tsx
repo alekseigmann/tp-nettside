@@ -23,6 +23,7 @@ import {
 import { useRouter } from "next/navigation";
 import { EventRegistration } from "@/components/EventRegistration";
 import { Turtle } from "lucide-react";
+import { poolsRouter } from "@/server/api/routes/pools";
 
 const chartData = [
   {
@@ -112,13 +113,6 @@ const summedAttendees = chartData.reduce(
   (sum, item) => sum + item.attendees,
   0
 );
-const summedRegistered = chartData.reduce(
-  (sum, item) => sum + item.registered,
-  0
-);
-
-console.log("summedAttendees", summedAttendees);
-console.log("summedRegistered", summedRegistered);
 
 const summedYears = chartData[0].yearsRegistered.map((_, index) => ({
   year: `${index + 1}. klasse`,
@@ -132,8 +126,6 @@ const expandedSummedYears = chartData.flatMap((item) =>
     value: value,
   }))
 );
-
-const summedWaitinglist = 20;
 
 export default function EventStatistics({
   params,
@@ -176,6 +168,14 @@ export default function EventStatistics({
           (item) => item.linjeforening == selectedLinjeforening
         );
 
+  const summedPools =
+    pools?.reduce((sum, pool) => sum + (pool.capacity || 0), 0) || 0;
+  const summedWaitinglist =
+    registrations?.filter((r) => r.status === "waitlist").length || 0;
+
+  const summedRegistered =
+    registrations?.filter((r) => r.status === "registered").length || 0;
+
   return (
     <div className="flex flex-col items-center justify-center  p-10 w-full h-full">
       <h1 className="text-4xl font-bold items-left w-3/4 text-tpText">
@@ -191,6 +191,13 @@ export default function EventStatistics({
           Antall oppmøte og påmeldte
         </h1>
         <div className="flex flex-row items-left space-x-20 w-full">
+          <div>
+            <span className="text-[100px] text-tpBlue text-primary ">
+              {summedPools}
+            </span>
+            <h1 className="text-xl">Plasser</h1>
+          </div>
+
           <div>
             <span className="text-[100px] text-tpBlue text-primary ">
               {summedAttendees}
