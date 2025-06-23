@@ -30,7 +30,7 @@ function Aboutusdisplay({
     { label: "Generelt", content: <OmOss />, view: "OmOss" },
     {
       label: "Medarbeidere",
-      content: <CoworkerDisplay tpmembers={tpmembers}/>,
+      content: <CoworkerDisplay tpmembers={tpmembers} />,
       view: "Medarbeidere",
     },
     { label: "Partnere", content: <Partnere />, view: "Partnere" },

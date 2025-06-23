@@ -6,7 +6,7 @@ import { createClient } from "@/utils/supabase/client";
 import { TPMember } from "@/app/global";
 
 export default function About_us() {
-  //Denne siden trenger ikke å være en client-side komponent, kan endres i senere tid når 
+  //Denne siden trenger ikke å være en client-side komponent, kan endres i senere tid når
   const [tpmembers, setTpmembers] = useState<TPMember[]>([]);
   const [selectedView, setSelectedView] = useState("OmOss");
   const [loading, setLoading] = useState(true);
@@ -48,10 +48,7 @@ export default function About_us() {
       } else if (error) console.error(error.message);
     };
     fetchData();
-
   }, []);
-
-  
 
   return (
     <div className="w-full min-h-screen flex flex-col">

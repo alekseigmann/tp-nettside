@@ -99,12 +99,12 @@ const Navbar = ({ student, user, isAdmin }: NavbarProps) => {
               {navigationItems.map((item) => (
                 <NavigationMenuItem key={item.title}>
                   <Link href={item.href} legacyBehavior passHref>
-                      <NavigationMenuLink className="text-white font-medium hover:text-white/80 transition-colors">
-                        <Button variant="ghost" className="text-white">
-                          {item.title}
-                        </Button>
-                      </NavigationMenuLink>
-                    </Link>
+                    <NavigationMenuLink className="text-white font-medium hover:text-white/80 transition-colors">
+                      <Button variant="ghost" className="text-white">
+                        {item.title}
+                      </Button>
+                    </NavigationMenuLink>
+                  </Link>
                 </NavigationMenuItem>
               ))}
             </NavigationMenuList>
@@ -175,16 +175,14 @@ const Navbar = ({ student, user, isAdmin }: NavbarProps) => {
                     key={item.title}
                     className="border-b border-white/10 pb-4"
                   >
-                      <Link
-                        href={item.href}
-                        className="flex justify-between items-center text-white py-2"
-                        onClick={() => setOpen(false)}
-                      >
-                        <span className="text-xl font-medium">
-                          {item.title}
-                        </span>
-                        <MoveRight className="w-5 h-5 stroke-1 text-white/70" />
-                      </Link>
+                    <Link
+                      href={item.href}
+                      className="flex justify-between items-center text-white py-2"
+                      onClick={() => setOpen(false)}
+                    >
+                      <span className="text-xl font-medium">{item.title}</span>
+                      <MoveRight className="w-5 h-5 stroke-1 text-white/70" />
+                    </Link>
                   </div>
                 ))}
 

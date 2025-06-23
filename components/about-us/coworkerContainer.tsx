@@ -6,7 +6,10 @@ type coworkerDisplayProps = {
   type: string;
 };
 
-export default function CoworkerDisplay({ tpMemers, type }: coworkerDisplayProps) {
+export default function CoworkerDisplay({
+  tpMemers,
+  type,
+}: coworkerDisplayProps) {
   const imageUrl =
     "https://wbvqhlhkrjfsqradtgxa.supabase.co/storage/v1/object/public/images/subgroup/";
 

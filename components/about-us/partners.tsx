@@ -37,94 +37,132 @@ export default function Partnere() {
 
         {/* Aboveit */}
         <div>
-        <img
+          <img
             src="https://wbvqhlhkrjfsqradtgxa.supabase.co/storage/v1/object/public/images/company_logo/aboveit.png"
             alt="Aboveit"
             className="h-12 mb-8"
-        />
+          />
 
-        
           <p>
-            I <a href="https://www.aboveit.no" className="underline text-blue-600" target="_blank">Aboveit</a> rådgir, designer, tester og utvikler vi innovative digitale løsninger.
-            Vi hjelper våre kunder slik at de alltid er klare for morgendagens utfordringer.
+            I{" "}
+            <a
+              href="https://www.aboveit.no"
+              className="underline text-blue-600"
+              target="_blank"
+            >
+              Aboveit
+            </a>{" "}
+            rådgir, designer, tester og utvikler vi innovative digitale
+            løsninger. Vi hjelper våre kunder slik at de alltid er klare for
+            morgendagens utfordringer.
           </p>
           <p>
-            I tillegg til våre konsulenttjenester utvikler og designer vi egne digitale produkter og tjenester. Vi har lansert <a href="https://www.skyworker.no" className="underline text-blue-600" target="_blank">Skyworker</a> som er en digital assistent som revolusjonerer arbeidshverdagen for feltarbeidere, administrasjonen og prosjektledere.
+            I tillegg til våre konsulenttjenester utvikler og designer vi egne
+            digitale produkter og tjenester. Vi har lansert{" "}
+            <a
+              href="https://www.skyworker.no"
+              className="underline text-blue-600"
+              target="_blank"
+            >
+              Skyworker
+            </a>{" "}
+            som er en digital assistent som revolusjonerer arbeidshverdagen for
+            feltarbeidere, administrasjonen og prosjektledere.
           </p>
           <p>
-            I Aboveit legger vi til rette for kontinuerlig kompetanseheving og tilbyr et sterkt faglig og sosialt miljø.
-            Våre konsulenter er nysgjerrige, og ikke redde for å prøve noe nytt.
+            I Aboveit legger vi til rette for kontinuerlig kompetanseheving og
+            tilbyr et sterkt faglig og sosialt miljø. Våre konsulenter er
+            nysgjerrige, og ikke redde for å prøve noe nytt.
           </p>
           <p>
-            Aboveit skal være et steg foran på teknologi, skyløsninger, arbeidsprosesser, trender og kompetanse, og derfor bør du <a href="https://www.aboveit.no/jobb" className="underline text-blue-600" target="_blank">søke jobb</a> hos oss!
+            Aboveit skal være et steg foran på teknologi, skyløsninger,
+            arbeidsprosesser, trender og kompetanse, og derfor bør du{" "}
+            <a
+              href="https://www.aboveit.no/jobb"
+              className="underline text-blue-600"
+              target="_blank"
+            >
+              søke jobb
+            </a>{" "}
+            hos oss!
           </p>
         </div>
 
         {/* Bane NOR */}
         <div>
-        <img
+          <img
             src="https://wbvqhlhkrjfsqradtgxa.supabase.co/storage/v1/object/public/images/company_logo/bane_nor.png"
             alt="Bane Nor"
             className="h-12 mb-8"
-        />
-          
+          />
+
           <p>
-            Fra 1. januar 2017 overtok Bane NOR ansvaret fra Jernbaneverket for den nasjonale jernbaneinfrastrukturen.
-            De planlegger, drifter, vedlikeholder og bygger fremtidens jernbane.
+            Fra 1. januar 2017 overtok Bane NOR ansvaret fra Jernbaneverket for
+            den nasjonale jernbaneinfrastrukturen. De planlegger, drifter,
+            vedlikeholder og bygger fremtidens jernbane.
           </p>
           <p>
-            I tillegg styrer de togtrafikken, og sikkerhet er overordnet i alt de gjør.
-            Etter jernbanereformen i 2017 ble de landets ledende knutepunktutvikler, og en viktig aktør innen sted- og byutvikling.
+            I tillegg styrer de togtrafikken, og sikkerhet er overordnet i alt
+            de gjør. Etter jernbanereformen i 2017 ble de landets ledende
+            knutepunktutvikler, og en viktig aktør innen sted- og byutvikling.
           </p>
           <p>
-            Organisasjonen teller i dag 4 500 medarbeidere, og er spredt langs hele jernbanenettet i vårt langstrakte land.
-            Som du kanskje har skjønt driver de med veldig mye forskjellig, men det som går igjen er at vi skaper fremtidens jernbane.
+            Organisasjonen teller i dag 4 500 medarbeidere, og er spredt langs
+            hele jernbanenettet i vårt langstrakte land. Som du kanskje har
+            skjønt driver de med veldig mye forskjellig, men det som går igjen
+            er at vi skaper fremtidens jernbane.
           </p>
         </div>
 
         <div>
-        <img
+          <img
             src="https://wbvqhlhkrjfsqradtgxa.supabase.co/storage/v1/object/public/images/company_logo/equinor.png"
             alt="Equinor"
             className="h-20 mb-8"
-        />
-          
+          />
+
           <p>
-            Fra 1. januar 2017 overtok Bane NOR ansvaret fra Jernbaneverket for den nasjonale jernbaneinfrastrukturen.
-            De planlegger, drifter, vedlikeholder og bygger fremtidens jernbane.
+            Fra 1. januar 2017 overtok Bane NOR ansvaret fra Jernbaneverket for
+            den nasjonale jernbaneinfrastrukturen. De planlegger, drifter,
+            vedlikeholder og bygger fremtidens jernbane.
           </p>
           <p>
-            I tillegg styrer de togtrafikken, og sikkerhet er overordnet i alt de gjør.
-            Etter jernbanereformen i 2017 ble de landets ledende knutepunktutvikler, og en viktig aktør innen sted- og byutvikling.
+            I tillegg styrer de togtrafikken, og sikkerhet er overordnet i alt
+            de gjør. Etter jernbanereformen i 2017 ble de landets ledende
+            knutepunktutvikler, og en viktig aktør innen sted- og byutvikling.
           </p>
           <p>
-            Organisasjonen teller i dag 4 500 medarbeidere, og er spredt langs hele jernbanenettet i vårt langstrakte land.
-            Som du kanskje har skjønt driver de med veldig mye forskjellig, men det som går igjen er at vi skaper fremtidens jernbane.
+            Organisasjonen teller i dag 4 500 medarbeidere, og er spredt langs
+            hele jernbanenettet i vårt langstrakte land. Som du kanskje har
+            skjønt driver de med veldig mye forskjellig, men det som går igjen
+            er at vi skaper fremtidens jernbane.
           </p>
         </div>
 
         <div>
-        <img
+          <img
             src="https://wbvqhlhkrjfsqradtgxa.supabase.co/storage/v1/object/public/images/company_logo/EY.png"
             alt="EY"
             className="h-20 mb-8"
-        />
-          
+          />
+
           <p>
-            Fra 1. januar 2017 overtok Bane NOR ansvaret fra Jernbaneverket for den nasjonale jernbaneinfrastrukturen.
-            De planlegger, drifter, vedlikeholder og bygger fremtidens jernbane.
+            Fra 1. januar 2017 overtok Bane NOR ansvaret fra Jernbaneverket for
+            den nasjonale jernbaneinfrastrukturen. De planlegger, drifter,
+            vedlikeholder og bygger fremtidens jernbane.
           </p>
           <p>
-            I tillegg styrer de togtrafikken, og sikkerhet er overordnet i alt de gjør.
-            Etter jernbanereformen i 2017 ble de landets ledende knutepunktutvikler, og en viktig aktør innen sted- og byutvikling.
+            I tillegg styrer de togtrafikken, og sikkerhet er overordnet i alt
+            de gjør. Etter jernbanereformen i 2017 ble de landets ledende
+            knutepunktutvikler, og en viktig aktør innen sted- og byutvikling.
           </p>
           <p>
-            Organisasjonen teller i dag 4 500 medarbeidere, og er spredt langs hele jernbanenettet i vårt langstrakte land.
-            Som du kanskje har skjønt driver de med veldig mye forskjellig, men det som går igjen er at vi skaper fremtidens jernbane.
+            Organisasjonen teller i dag 4 500 medarbeidere, og er spredt langs
+            hele jernbanenettet i vårt langstrakte land. Som du kanskje har
+            skjønt driver de med veldig mye forskjellig, men det som går igjen
+            er at vi skaper fremtidens jernbane.
           </p>
         </div>
-
-
       </div>
     </div>
   );

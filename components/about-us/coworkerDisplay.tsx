@@ -8,21 +8,47 @@ type MedarbeideredisplayProps = {
   tpmembers: TPMember[];
 };
 
-const coworkerDisplay = ({ tpmembers}: MedarbeideredisplayProps) => {
+const coworkerDisplay = ({ tpmembers }: MedarbeideredisplayProps) => {
   const [content, setContent] = useState<ReactNode>(
     <CoworkerContainer tpMemers={tpmembers} type={"Medarbeidere"} />
   );
   const [activeIndex, setActiveIndex] = useState<number>(0);
 
   const buttons = [
-    { label: "Alle", content: <CoworkerContainer tpMemers={tpmembers} type={"Medarbeidere"}/> },
-    { label: "Styret", content: <CoworkerContainer tpMemers={tpmembers} type={"styret.jpg"}/> },
-    { label: "IT", content: <CoworkerContainer tpMemers={tpmembers} type={"it.jpg"}/> },
-    { label: "Næringsliv", content: <CoworkerContainer tpMemers={tpmembers} type={"salg.jpg"}/> },
-    { label: "Planlegging", content: <CoworkerContainer tpMemers={tpmembers} type={"planlegging.jpg"}/> },
-    { label: "Økonomi", content: <CoworkerContainer tpMemers={tpmembers} type={"okonomi.jpg"}/> },
-    { label: "Prosjekt", content: <CoworkerContainer tpMemers={tpmembers} type={"prosjekt.jpg"}/> },
-    { label: "Markedsføring", content: <CoworkerContainer tpMemers={tpmembers} type={"mf.jpg"}/> },
+    {
+      label: "Alle",
+      content: <CoworkerContainer tpMemers={tpmembers} type={"Medarbeidere"} />,
+    },
+    {
+      label: "Styret",
+      content: <CoworkerContainer tpMemers={tpmembers} type={"styret.jpg"} />,
+    },
+    {
+      label: "IT",
+      content: <CoworkerContainer tpMemers={tpmembers} type={"it.jpg"} />,
+    },
+    {
+      label: "Næringsliv",
+      content: <CoworkerContainer tpMemers={tpmembers} type={"salg.jpg"} />,
+    },
+    {
+      label: "Planlegging",
+      content: (
+        <CoworkerContainer tpMemers={tpmembers} type={"planlegging.jpg"} />
+      ),
+    },
+    {
+      label: "Økonomi",
+      content: <CoworkerContainer tpMemers={tpmembers} type={"okonomi.jpg"} />,
+    },
+    {
+      label: "Prosjekt",
+      content: <CoworkerContainer tpMemers={tpmembers} type={"prosjekt.jpg"} />,
+    },
+    {
+      label: "Markedsføring",
+      content: <CoworkerContainer tpMemers={tpmembers} type={"mf.jpg"} />,
+    },
   ];
 
   const buttonClass =

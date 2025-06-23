@@ -1,10 +1,10 @@
-'use client';
+"use client";
 
 import { Skeleton } from "@/components/ui/skeleton";
 
 export default function Loading() {
   return (
-        <div className="flex flex-col min-h-screen max-w-screen">
+    <div className="flex flex-col min-h-screen max-w-screen">
       {/* Skeleton for CareerStatsHeader */}
       <div className="bg-white p-6 sm:p-10">
         <div className="container mx-auto">
@@ -60,5 +60,5 @@ export default function Loading() {
         </div>
       </div>
     </div>
-  )
+  );
 }
