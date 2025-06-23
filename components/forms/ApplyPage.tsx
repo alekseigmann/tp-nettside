@@ -1,23 +1,22 @@
 "use client";
 
-import { useState } from 'react';
+import { useEffect } from 'react';
 
 const ApplyPage = () => {
-  const [name, setName] = useState('');
-  const [motivation, setMotivation] = useState('');
-  const [role, setRole] = useState('');
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    alert(`Søknad sendt!\nNavn: ${name}\nVerv: ${role}\nMotivasjon: ${motivation}`);
-  };
+  // Last inn Typeform embed-script
+  useEffect(() => {
+    const script = document.createElement("script");
+    script.src = "https://embed.typeform.com/embed.js";
+    script.async = true;
+    document.body.appendChild(script);
+  }, []);
 
   return (
-    <main style={{fontFamily: 'sans-serif' }}>
+    <main style={{ fontFamily: 'sans-serif' }}>
       {/* Overskrift + video */}
       <section style={{ textAlign: 'center' }}>
-        <h1 style={{ fontSize: '2.5rem', fontWeight: 300, margin: '2rem'  }}>Søk Teknologiporten!</h1>
-        <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '2rem'}}>
+        <h1 style={{ fontSize: '2.5rem', fontWeight: 300, margin: '2rem' }}>Søk Teknologiporten!</h1>
+        <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '2rem' }}>
           <iframe
             width="560"
             height="315"
@@ -49,47 +48,17 @@ const ApplyPage = () => {
         </p>
       </section>
 
-      {/* Søknadsskjema */}
-      <form onSubmit={handleSubmit} style={{ maxWidth: '600px', margin: '2rem auto' }}>
-        <label>
-          Fullt navn:
-          <input
-            type="text"
-            value={name}
-            onChange={e => setName(e.target.value)}
-            required
-            style={{ display: 'block', width: '100%', marginBottom: '1rem' }}
-          />
-        </label>
-
-        <label>
-          Hvilket verv søker du?
-          <select
-            value={role}
-            onChange={e => setRole(e.target.value)}
-            required
-            style={{ display: 'block', width: '100%', marginBottom: '1rem' }}
-          >
-            <option value="">Velg verv</option>
-            <option value="Bedriftskontakt">Bedriftskontakt</option>
-            <option value="IT">IT</option>
-            <option value="Økonomi">Økonomi</option>
-            <option value="Markedsføring">Markedsføring</option>
-          </select>
-        </label>
-
-        <label>
-          Motivasjon:
-          <textarea
-            value={motivation}
-            onChange={e => setMotivation(e.target.value)}
-            required
-            style={{ display: 'block', width: '100%', height: '100px', marginBottom: '1rem' }}
-          />
-        </label>
-
-        <button type="submit">Send søknad</button>
-      </form>
+      {/* Typeform-skjema */}
+      <div style={{ marginTop: '4rem'}}>
+        <div style={{ display: 'flex', justifyContent: 'center', marginTop: '4rem' }}>
+        <iframe
+          src="https://form.typeform.com/to/KF944QN7"
+          title="Søk Teknologiporten"
+          style={{ width: '100%', maxWidth: '700px', height: '600px', border: 'none' }}
+          allow="camera; microphone; autoplay; encrypted-media;"
+        ></iframe>
+</div>
+      </div>
     </main>
   );
 };
