@@ -1,11 +1,12 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import Aboutusdisplay from "@/components/aboutusdisplay";
+import Aboutusdisplay from "@/components/about-us/aboutusdDisplay";
 import { createClient } from "@/utils/supabase/client";
 import { TPMember } from "@/app/global";
 
 export default function About_us() {
+  //Denne siden trenger ikke å være en client-side komponent, kan endres i senere tid når 
   const [tpmembers, setTpmembers] = useState<TPMember[]>([]);
   const [selectedView, setSelectedView] = useState("OmOss");
   const [loading, setLoading] = useState(true);

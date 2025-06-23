@@ -4,11 +4,11 @@ import { useState, ReactNode } from "react";
 import { TPMember } from "@/app/global";
 
 // Importer undermenyer
-import OmOss from "@/app/om-oss/knapper/Om_oss/page";
-import Medarbeidere from "@/app/om-oss/knapper/Medarbeidere/page";
-import Partnere from "@/app/om-oss/knapper/Partnere/page";
-import Linjeforeninger from "@/app/om-oss/knapper/Linjeforeninger/page";
-import Prospective from "@/app/om-oss/knapper/Prospective/page";
+import Prospective from "./prospectiveContainer";
+import OmOss from "./generalTP";
+import Linjeforeninger from "./lineunion";
+import CoworkerDisplay from "./coworkerDisplay";
+import Partnere from "./partners";
 
 // Props-type
 type AboutusDisplayProps = {
@@ -30,7 +30,7 @@ function Aboutusdisplay({
     { label: "Generelt", content: <OmOss />, view: "OmOss" },
     {
       label: "Medarbeidere",
-      content: <Medarbeidere tpmembers={tpmembers} />,
+      content: <CoworkerDisplay tpmembers={tpmembers}/>,
       view: "Medarbeidere",
     },
     { label: "Partnere", content: <Partnere />, view: "Partnere" },
