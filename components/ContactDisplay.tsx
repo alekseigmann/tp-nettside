@@ -362,13 +362,13 @@ const ContactDisplay = ({ user }: ContactProps) => {
               </div>
             )}
 
-            <div className="flex flex-col w-2/3 space-y-8">
+            <div className="flex flex-col w-full p-6 lg:p-2 lg:w-3/4 space-y-8">
               <h1 className="text-3xl font-bold mb-6">Kontaktpersoner</h1>
 
               <div className="flex flex-col md:flex-row w-full md:space-x-2 md:pb-10">
 
                 <div className="flex flex-col w-full md:w-1/2 ">
-                  <div className="flex flex-row items-center space-x-6 w-full">
+                  <div className="flex flex-row items-center space-x-8 w-full">
                     <div className="flex flex-col w-1/2">
                       <h2 className="text-lg font-medium mb-4">
                       Bedriftspresentasjoner
@@ -386,7 +386,7 @@ const ContactDisplay = ({ user }: ContactProps) => {
                 </div>
 
                 <div className="flex flex-col w-full md:w-1/2 ">
-                  <div className="flex flex-row items-center space-x-6 w-full">
+                  <div className="flex flex-row items-center space-x-8 w-full">
                     <div className="flex flex-col w-1/2">
                       <h2 className="text-lg font-medium mb-4">Faktura</h2>
                       <p>
@@ -405,7 +405,7 @@ const ContactDisplay = ({ user }: ContactProps) => {
               <div className="flex flex-col md:flex-row w-full md:space-x-2">
 
                 <div className="flex flex-col w-full md:w-1/2 ">
-                  <div className="flex flex-row items-center space-x-6 w-full">
+                  <div className="flex flex-row items-center space-x-8 w-full">
                     <div className="flex flex-col w-1/2">
                       <h2 className="text-lg font-medium mb-4">Prospective</h2>
                       <p>
@@ -420,9 +420,9 @@ const ContactDisplay = ({ user }: ContactProps) => {
                 </div>
 
                 <div className="flex flex-col w-full md:w-1/2 ">
-                  <div className="flex flex-row items-center space-x-6 w-full">
+                  <div className="flex flex-row items-center space-x-8 w-full">
                     <div className="flex flex-col w-1/2">
-                      <h2 className="text-lg font-medium mb-4">Prospective</h2>
+                      <h2 className="text-lg font-medium mb-4">Generelt</h2>
                       <p>
                         For andre henvendelser, ta kontakt med:
                       </p>
