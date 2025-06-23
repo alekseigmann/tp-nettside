@@ -8,6 +8,7 @@ import { TPMember } from "@/app/global";
 export default function About_us() {
   const [tpmembers, setTpmembers] = useState<TPMember[]>([]);
   const [selectedView, setSelectedView] = useState("OmOss");
+  const [loading, setLoading] = useState(true);
 
   const imageMap: Record<string, string> = {
     OmOss:
@@ -40,12 +41,16 @@ export default function About_us() {
     const fetchData = async () => {
       const supabase = createClient();
       const { data, error } = await supabase.from("TPMember").select("*");
-      if (data) setTpmembers(data);
-      if (error) console.error(error.message);
+      if (data) {
+        setTpmembers(data);
+        setLoading(false);
+      } else if (error) console.error(error.message);
     };
-
     fetchData();
+
   }, []);
+
+  
 
   return (
     <div className="w-full min-h-screen flex flex-col">

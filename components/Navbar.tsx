@@ -23,6 +23,7 @@ type NavbarProps = {
 
 const Navbar = ({ student, user, isAdmin }: NavbarProps) => {
   const [isOpen, setOpen] = useState(false);
+  const [selected, setSelected] = useState("");
 
   const navigationItems = [
     {
@@ -39,36 +40,7 @@ const Navbar = ({ student, user, isAdmin }: NavbarProps) => {
     },
     {
       title: "Om oss",
-      description: "Lær mer om Teknologiporten og hva vi gjør.",
-      items: [
-        {
-          title: "Om oss",
-          href: "/om-oss",
-          description: "Lær mer om Teknologiporten, vår historie og verdier",
-        },
-        {
-          title: "Vårt team",
-          href: "/om-oss#team",
-          description: "Møt studentene som driver Teknologiporten",
-        },
-        {
-          title: "For bedrifter",
-          href: "/for-bedrifter",
-          description:
-            "Informasjon for bedrifter som ønsker å samarbeide med oss",
-        },
-        {
-          title: "Kontakt oss",
-          href: "/kontakt",
-          description: "Ta kontakt med Teknologiporten",
-        },
-        {
-          title: "Bli medlem",
-          href: "/om-oss#join-us",
-          description:
-            "Informasjon om hvordan du kan bli medlem i Teknologiporten",
-        },
-      ],
+      href: "/om-oss",
     },
     {
       title: "Kalender",
@@ -126,59 +98,13 @@ const Navbar = ({ student, user, isAdmin }: NavbarProps) => {
             <NavigationMenuList className="flex justify-start gap-4 flex-row">
               {navigationItems.map((item) => (
                 <NavigationMenuItem key={item.title}>
-                  {item.href && !item.items ? (
-                    <Link href={item.href} legacyBehavior passHref>
+                  <Link href={item.href} legacyBehavior passHref>
                       <NavigationMenuLink className="text-white font-medium hover:text-white/80 transition-colors">
                         <Button variant="ghost" className="text-white">
                           {item.title}
                         </Button>
                       </NavigationMenuLink>
                     </Link>
-                  ) : (
-                    <>
-                      <NavigationMenuTrigger className="font-medium text-sm text-white bg-transparent hover:bg-tpBlue/80">
-                        {item.title}
-                      </NavigationMenuTrigger>
-                      <NavigationMenuContent className="!w-[450px] p-4 bg-white text-black">
-                        <div className="flex flex-col lg:grid grid-cols-2 gap-4">
-                          <div className="flex flex-col h-full justify-between">
-                            <div className="flex flex-col">
-                              <p className="text-base font-medium">
-                                {item.title}
-                              </p>
-                              <p className="text-muted-foreground text-sm">
-                                {item.description}
-                              </p>
-                            </div>
-                          </div>
-                          <div className="flex flex-col text-sm h-full justify-end">
-                            {item.items?.map((subItem) => (
-                              <Link
-                                href={subItem.href}
-                                key={subItem.title}
-                                legacyBehavior
-                                passHref
-                              >
-                                <NavigationMenuLink className="flex flex-col hover:bg-muted py-2 px-4 rounded mb-1">
-                                  <div className="flex flex-row justify-between items-center">
-                                    <span className="font-medium">
-                                      {subItem.title}
-                                    </span>
-                                    <MoveRight className="w-4 h-4 text-muted-foreground" />
-                                  </div>
-                                  {subItem.description && (
-                                    <span className="text-xs text-muted-foreground mt-1">
-                                      {subItem.description}
-                                    </span>
-                                  )}
-                                </NavigationMenuLink>
-                              </Link>
-                            ))}
-                          </div>
-                        </div>
-                      </NavigationMenuContent>
-                    </>
-                  )}
                 </NavigationMenuItem>
               ))}
             </NavigationMenuList>
@@ -249,7 +175,6 @@ const Navbar = ({ student, user, isAdmin }: NavbarProps) => {
                     key={item.title}
                     className="border-b border-white/10 pb-4"
                   >
-                    {item.href && !item.items ? (
                       <Link
                         href={item.href}
                         className="flex justify-between items-center text-white py-2"
@@ -260,31 +185,6 @@ const Navbar = ({ student, user, isAdmin }: NavbarProps) => {
                         </span>
                         <MoveRight className="w-5 h-5 stroke-1 text-white/70" />
                       </Link>
-                    ) : (
-                      <>
-                        <p className="text-xl font-medium text-white py-2">
-                          {item.title}
-                        </p>
-                        {item.description && (
-                          <p className="text-white/70 text-sm mb-3">
-                            {item.description}
-                          </p>
-                        )}
-                        <div className="flex flex-col gap-2 pl-4">
-                          {item.items?.map((subItem) => (
-                            <Link
-                              href={subItem.href}
-                              key={subItem.title}
-                              className="flex justify-between items-center text-white/90 py-2"
-                              onClick={() => setOpen(false)}
-                            >
-                              <span>{subItem.title}</span>
-                              <MoveRight className="w-4 h-4 stroke-1 text-white/60" />
-                            </Link>
-                          ))}
-                        </div>
-                      </>
-                    )}
                   </div>
                 ))}
 
