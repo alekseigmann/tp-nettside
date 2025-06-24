@@ -161,9 +161,10 @@ const ContactDisplay = ({ user }: ContactProps) => {
                   <p className="w-2/3">
                     Sjekk vår FAQ under så får du muligens svar med en gang.
                     Hvis ikke vennligst benytt skjema under, så svarer vi deg så
-                    fort som mulig. Vennligst logg inn for å bruke
-                    innsendingskjema Om du ikke klarer å logge inn, send mail
-                    til: post@teknologiporten.no.
+                    fort som mulig. Vennligst <a href="/sign-in" className="text-blue-400 font-bold">logg inn</a> for å bruke
+                    innsendingskjema.
+                    <p className="pt-8">Om du ikke klarer å logge inn, send mail
+                    til: post@teknologiporten.no.</p>
                   </p>
                 </div>
               </div>
@@ -198,7 +199,7 @@ const ContactDisplay = ({ user }: ContactProps) => {
                 collapsible
                 className="mt-6 space-y-6 w-3/4"
               >
-                <AccordionItem className="bg-white rounded-2xl" value="item-1">
+                <AccordionItem className="bg-white rounded-2xl p-6" value="item-1">
                   <AccordionTrigger className="text-md font-semibold">
                     Folk på samme linje som meg er invitert, men ikke jeg.
                     Hvorfor?
@@ -210,7 +211,7 @@ const ContactDisplay = ({ user }: ContactProps) => {
                     oss.
                   </AccordionContent>
                 </AccordionItem>
-                <AccordionItem className="bg-white rounded-2xl" value="item-2">
+                <AccordionItem className="bg-white rounded-2xl p-6" value="item-2">
                   <AccordionTrigger className="text-md font-semibold">
                     Jeg har meldt meg på en bedpress som jeg ikke kan møte på.
                     Nå er fristen for avmelding gått ut. Hva gjør jeg da?
@@ -222,7 +223,7 @@ const ContactDisplay = ({ user }: ContactProps) => {
                     ingen svarer vil du få en prikk som vanlig.
                   </AccordionContent>
                 </AccordionItem>
-                <AccordionItem className="bg-white rounded-2xl" value="item-3">
+                <AccordionItem className="bg-white rounded-2xl p-6" value="item-3">
                   <AccordionTrigger className="text-md font-semibold">
                     Hvor ofte tilbakestilles prikker?
                   </AccordionTrigger>
@@ -230,7 +231,7 @@ const ContactDisplay = ({ user }: ContactProps) => {
                     Prikker blir nullstilt hvert semester.
                   </AccordionContent>
                 </AccordionItem>
-                <AccordionItem className="bg-white rounded-2xl" value="item-4">
+                <AccordionItem className="bg-white rounded-2xl p-6" value="item-4">
                   <AccordionTrigger className="text-md font-semibold">
                     Jeg er registrert med feil linje eller årstrinn. Hva gjør
                     jeg?
@@ -361,74 +362,77 @@ const ContactDisplay = ({ user }: ContactProps) => {
               </div>
             )}
 
-            <div className="flex flex-col w-2/3 space-y-8">
+            <div className="flex flex-col w-full p-6 lg:p-2 lg:w-3/4 space-y-8">
               <h1 className="text-3xl font-bold mb-6">Kontaktpersoner</h1>
 
               <div className="flex flex-col md:flex-row w-full md:space-x-2 md:pb-10">
+
                 <div className="flex flex-col w-full md:w-1/2 ">
-                  <h2 className="text-lg font-medium mb-4">
-                    Bedriftspresentasjoner
-                  </h2>
-                  <div className="flex flex-row w-full">
+                  <div className="flex flex-row items-center space-x-8 w-full">
                     <div className="flex flex-col w-1/2">
+                      <h2 className="text-lg font-medium mb-4">
+                      Bedriftspresentasjoner
+                      </h2>
                       <p>
                         For booking eller mer informasjon om
                         bedriftspresentasjoner, ta kontakt med:
                       </p>
-                      <p className="mt-2">Navn på vedkommende</p>
-                      <p>Stilling</p>
-                      <p>telefon (og mail)</p>
+                      <p className="mt-2">Amalie Slinde, Bedriftsjef</p>
+                      <p></p>
+                      <p>+47 400 34 411 amalie.slinde@teknologiporten.no</p>
                     </div>
-                    <div className="w-1/2 h-48 bg-slate-600 m-2 rounded-lg"></div>
+                    <img className="w-1/3 rounded-md" src="https://wbvqhlhkrjfsqradtgxa.supabase.co/storage/v1/object/public/images/tpmembers/amalisl.jpg" alt="" />
                   </div>
                 </div>
 
                 <div className="flex flex-col w-full md:w-1/2 ">
-                  <h2 className="text-lg font-medium mb-4">Faktura</h2>
-                  <div className="flex flex-row w-full">
+                  <div className="flex flex-row items-center space-x-8 w-full">
                     <div className="flex flex-col w-1/2">
+                      <h2 className="text-lg font-medium mb-4">Faktura</h2>
                       <p>
                         Gjelder din henvendelse faktura eller lignende, ta
                         kontakt med:
                       </p>
-                      <p className="mt-2">Navn på vedkommende</p>
-                      <p>Stilling</p>
-                      <p>telefon (og mail)</p>
+                      <p className="mt-2">Oscar Undseth, Økonomiansvarlig</p>
+                      <p>+47 479 49 094 oscar.undseth@teknologiporten.no</p>
                     </div>
-                    <div className="w-1/2 h-48 bg-slate-600 m-2 rounded-lg"></div>
+                    <img className="w-1/3 rounded-md" src="https://wbvqhlhkrjfsqradtgxa.supabase.co/storage/v1/object/public/images/tpmembers/oscaru.jpg" alt="" />
                   </div>
                 </div>
+                
               </div>
 
               <div className="flex flex-col md:flex-row w-full md:space-x-2">
+
                 <div className="flex flex-col w-full md:w-1/2 ">
-                  <h2 className="text-lg font-medium mb-4">Prospective</h2>
-                  <div className="flex flex-row w-full">
+                  <div className="flex flex-row items-center space-x-8 w-full">
                     <div className="flex flex-col w-1/2">
+                      <h2 className="text-lg font-medium mb-4">Prospective</h2>
                       <p>
                         For prospective eller for mer informasjon rundt dette,
                         ta kontakt med:
                       </p>
-                      <p className="mt-2">Navn på vedkommende</p>
-                      <p>Stilling</p>
-                      <p>telefon (og mail)</p>
+                      <p className="mt-2">Ingrid Løken-Hansen, Projektsjef</p>
+                      <p>+47 915 87 610 ingrid.hansen@teknologiporten.no</p>
                     </div>
-                    <div className="w-1/2 h-48 bg-slate-600 m-2 rounded-lg"></div>
+                    <img className="w-1/3 rounded-md" src="https://wbvqhlhkrjfsqradtgxa.supabase.co/storage/v1/object/public/images/tpmembers/ingloke.jpg" alt="" />
                   </div>
                 </div>
 
-                <div className="flex flex-col w-full md:w-1/2">
-                  <h2 className="text-lg font-medium mb-4">Ellers</h2>
-                  <div className="flex flex-row w-full">
+                <div className="flex flex-col w-full md:w-1/2 ">
+                  <div className="flex flex-row items-center space-x-8 w-full">
                     <div className="flex flex-col w-1/2">
-                      <p>For andre henvendelser, ta kontakt med:</p>
-                      <p className="mt-2">Navn på vedkommende</p>
-                      <p>Stilling</p>
-                      <p>telefon (og mail)</p>
+                      <h2 className="text-lg font-medium mb-4">Generelt</h2>
+                      <p>
+                        For andre henvendelser, ta kontakt med:
+                      </p>
+                      <p className="mt-2">Håvard Hanem-Holstad, Leder</p>
+                      <p>+47 902 57 804 havard.holstad@teknologiporten.no</p>
                     </div>
-                    <div className="w-1/2 h-48 bg-slate-600 m-2 rounded-lg"></div>
+                    <img className="w-1/3 rounded-md" src="https://wbvqhlhkrjfsqradtgxa.supabase.co/storage/v1/object/public/images/tpmembers/haavhan.jpg" alt="" />
                   </div>
                 </div>
+
               </div>
             </div>
           </div>
