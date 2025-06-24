@@ -18,7 +18,7 @@ import {
 } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Event } from "@/schemas";
+import type { Event } from "@/schemas";
 
 interface AddPenaltyDialogProps {
   isOpen: boolean;

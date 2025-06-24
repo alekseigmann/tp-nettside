@@ -42,7 +42,7 @@ export const eventsRouter = createTRPCRouter({
       });
     }
   }),
-  getOne: baseProcedure.input(String).query(async ({ ctx, input }) => {
+  getOne: baseProcedure.input(z.number()).query(async ({ ctx, input }) => {
     try {
       const eventResult = await ctx.supabase
         .from("Event")

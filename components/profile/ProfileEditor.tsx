@@ -16,7 +16,7 @@ import { Separator } from "@/components/ui/separator";
 import useGroups from "@/hooks/useGroups";
 import { cn } from "@/lib/utils";
 import { trpc } from "@/server/api/trpc/client";
-import { TRPCClientErrorLike } from "@trpc/client";
+import type { TRPCClientErrorLike } from "@trpc/client";
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 
@@ -210,7 +210,7 @@ export function ProfileEditor({ initialData }: ProfileEditorProps) {
   };
 
   const handleYearChange = (value: string) => {
-    const yearValue = parseInt(value, 10);
+    const yearValue = Number.parseInt(value, 10);
     setFormData((prev) => ({ ...prev, year: yearValue }));
     setDirtyFields((prev) => {
       const newDirty = new Set(prev);
@@ -224,13 +224,13 @@ export function ProfileEditor({ initialData }: ProfileEditorProps) {
   };
 
   const handleProgramChange = (value: string) => {
-    const programId = parseInt(value, 10);
+    const programId = Number.parseInt(value, 10);
     setSelectedProgram(programId);
     setSelectedSpecialization(null);
   };
 
   const handleSpecializationChange = (value: string) => {
-    setSelectedSpecialization(parseInt(value, 10));
+    setSelectedSpecialization(Number.parseInt(value, 10));
   };
 
   const handleSubmit = async (e: React.FormEvent) => {

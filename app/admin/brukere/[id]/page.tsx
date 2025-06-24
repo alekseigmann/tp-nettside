@@ -15,7 +15,7 @@ import PenaltyRules from "@/components/penalties/PenaltyRules";
 import AddPenaltyDialog from "@/components/penalties/AddPenaltyDialog";
 import EditPenaltyDialog from "@/components/penalties/EditPenaltyDialog";
 import DeletePenaltyDialog from "@/components/penalties/DeletePenaltyDialog";
-import { Event, Penalty } from "@/schemas";
+import type { Event, Penalty } from "@/schemas";
 
 export interface StudentUser {
   id: string;
@@ -99,9 +99,9 @@ export default function UserDetailPage() {
 
     addPenaltyMutation.mutate({
       user: userId,
-      source_event: parseInt(newPenalty.source_event),
+      source_event: Number.parseInt(newPenalty.source_event),
       reason: newPenalty.reason || "Ikke møtt opp",
-      weight: parseInt(newPenalty.weight) || 1,
+      weight: Number.parseInt(newPenalty.weight) || 1,
     });
   };
 
@@ -112,7 +112,7 @@ export default function UserDetailPage() {
       user: userId,
       source_event: selectedPenalty.source_event,
       reason: selectedPenalty.reason,
-      weight: parseInt(String(selectedPenalty.weight)) || 1,
+      weight: Number.parseInt(String(selectedPenalty.weight)) || 1,
     });
   };
 

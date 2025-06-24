@@ -22,7 +22,7 @@ import {
 import { TableSortHeader } from "@/components/ui/table-sort-header";
 import useGroups from "@/hooks/useGroups";
 import { trpc } from "@/server/api/trpc/client";
-import { CellContext, ColumnDef, Row } from "@tanstack/react-table";
+import type { CellContext, ColumnDef, Row } from "@tanstack/react-table";
 import { format } from "date-fns";
 import { nb } from "date-fns/locale";
 import {
@@ -228,8 +228,9 @@ export default function EventListingsTable({
 
       // Check if the event is associated with the selected study program
       const matchesStudyProgram = selectedLine
-        ? (eventToStudyProgramMap.get(event.id)?.has(parseInt(selectedLine)) ??
-          false)
+        ? (eventToStudyProgramMap
+            .get(event.id)
+            ?.has(Number.parseInt(selectedLine)) ?? false)
         : true;
 
       // Only include events that match all active filters

@@ -2,14 +2,14 @@
 
 import * as React from "react";
 import {
-  ColumnDef,
-  SortingState,
+  type ColumnDef,
+  type SortingState,
   flexRender,
   getCoreRowModel,
   getPaginationRowModel,
   getSortedRowModel,
   useReactTable,
-  Row,
+  type Row,
 } from "@tanstack/react-table";
 
 import {

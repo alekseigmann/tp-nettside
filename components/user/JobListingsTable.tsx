@@ -6,7 +6,7 @@ import Image from "next/image";
 import type { Company, JobListing } from "@/app/global";
 import { DataTable } from "@/components/ui/data-table";
 import { Badge } from "@/components/ui/badge";
-import { ColumnDef, Row, CellContext } from "@tanstack/react-table";
+import type { ColumnDef, Row, CellContext } from "@tanstack/react-table";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -154,7 +154,7 @@ export default function JobListingsTable({
       multiSelect: true,
       selectedValues: years.map((y) => y.toString()),
       onToggleOption: (value: string) => {
-        const yearNum = parseInt(value);
+        const yearNum = Number.parseInt(value);
         if (!isNaN(yearNum)) {
           handleyear(yearNum);
         }

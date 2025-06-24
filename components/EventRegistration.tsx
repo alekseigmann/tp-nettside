@@ -6,7 +6,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useRegistrationSubscription } from "@/hooks/useRegistrationSubscription";
 import { trpc } from "@/server/api/trpc/client";
 import { createClient } from "@/utils/supabase/client";
-import { User } from "@supabase/supabase-js";
+import type { User } from "@supabase/supabase-js";
 import { AlertCircle, CheckCircle2, LogIn, UserCog } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -30,9 +30,9 @@ export function EventRegistration({ eventId, user }: EventRegistrationProps) {
   const { data: pools, isLoading: loadingPools } =
     trpc.pools.getByEvent.useQuery(eventId, {
       refetchOnMount: true,
-      refetchOnWindowFocus: true,
+      refetchOnWindowFocus: false,
       refetchOnReconnect: true,
-      staleTime: 0,
+      staleTime: 30000, // 30 seconds
     });
 
   // Get registrations for this event
@@ -42,9 +42,9 @@ export function EventRegistration({ eventId, user }: EventRegistrationProps) {
     refetch: refetchRegistrations,
   } = trpc.registrations.getByEvent.useQuery(eventId, {
     refetchOnMount: true,
-    refetchOnWindowFocus: true,
+    refetchOnWindowFocus: false,
     refetchOnReconnect: true,
-    staleTime: 0,
+    staleTime: 30000, // 30 seconds
   });
 
   // Get the current user's registration status
@@ -55,10 +55,10 @@ export function EventRegistration({ eventId, user }: EventRegistrationProps) {
   } = trpc.registrations.checkUserRegistration.useQuery(eventId, {
     enabled: !!user,
     refetchOnMount: true,
-    refetchOnWindowFocus: true,
+    refetchOnWindowFocus: false,
     refetchOnReconnect: true,
-    staleTime: 0,
-    retry: 3,
+    staleTime: 30000, // 30 seconds
+    retry: 2,
   });
 
   console.log(user);
@@ -109,14 +109,6 @@ export function EventRegistration({ eventId, user }: EventRegistrationProps) {
 
     verifyAuth();
   }, [refreshAuth, supabase.auth]);
-
-  // Force refetch when component mounts
-  useEffect(() => {
-    if (user) {
-      refetchUserRegistration();
-    }
-    refetchRegistrations();
-  }, [user, eventId, refetchUserRegistration, refetchRegistrations]);
 
   // Set up real-time subscription using custom hook
   useRegistrationSubscription(

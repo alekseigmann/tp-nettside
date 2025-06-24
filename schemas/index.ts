@@ -81,7 +81,6 @@ export const EventFormSchema = z
       required_error: "Sluttidspunkt er påkrevd",
       invalid_type_error: "Ugyldig dato",
     }),
-
     location: z
       .string()
       .min(1, "Sted er påkrevd")
@@ -98,6 +97,18 @@ export const EventFormSchema = z
     responsible: z.string().optional(),
     responsible_full_name: z.string().optional(),
     active: z.boolean().default(false),
+    pools: z
+      .array(
+        z.object({
+          id: z.string().optional(),
+          name: z.string(),
+          capacity: z.number().optional(),
+          activation_date: z.string().optional(),
+          permission_group: z.number(),
+          year_restriction: z.number().optional(),
+        })
+      )
+      .default([]),
   })
   .refine(
     (data) => {
@@ -118,14 +129,46 @@ export const EventFormSchema = z
 
 export type EventFormValues = z.infer<typeof EventFormSchema>;
 
+// Create a schema for event updates with all fields optional
+export const EventUpdateSchema = z.object({
+  id: z.number(),
+  data: z.object({
+    title: z.string().optional(),
+    description: z.string().optional(),
+    start_time: z.date().optional(),
+    end_time: z.date().optional(),
+    location: z.string().optional(),
+    company: z.number().optional(),
+    company_full_name: z.string().optional(),
+    responsible: z.string().optional(),
+    responsible_full_name: z.string().optional(),
+    active: z.boolean().optional(),
+    pools: z
+      .array(
+        z.object({
+          id: z.string().optional(),
+          name: z.string(),
+          capacity: z.number().optional(),
+          activation_date: z.string().optional(),
+          permission_group: z.number(),
+          year_restriction: z.number().optional(),
+        })
+      )
+      .optional(),
+  }),
+});
+
+export type EventUpdateValues = z.infer<typeof EventUpdateSchema>;
+
 /**
  * Validation schema for pool forms
  */
 export const PoolFormSchema = z.object({
-  name: z.string().min(1, "Navn er påkrevd"),
+  name: z.string().optional(),
   capacity: z.number().int().positive().optional(),
   activation_date: z.date().optional(),
   permission_group: z.number().optional(),
+  year_restriction: z.number().int().min(1).max(5).optional(),
 });
 
 export type PoolFormValues = z.infer<typeof PoolFormSchema>;

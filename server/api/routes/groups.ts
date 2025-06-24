@@ -79,6 +79,17 @@ export const groupsRouter = createTRPCRouter({
       return result.data;
     }),
 
+  // Get all specializations (groups with a parent)
+  getAllSpecializations: baseProcedure.query(async ({ ctx }) => {
+    const result = await ctx.supabase
+      .from("Group")
+      .select()
+      .not("parent_group", "is", null);
+
+    if (result.error) handleSupabaseError(result.error);
+    return result.data;
+  }),
+
   create: protectedProcedure
     .input(CreateGroupSchema)
     .mutation(async ({ ctx, input }) => {

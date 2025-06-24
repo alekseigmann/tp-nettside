@@ -64,6 +64,15 @@ export function RegistrationForm({
       retry: 2,
     });
 
+  // Get the current user's student profile (for year)
+  const { data: studentProfile, isLoading: loadingStudentProfile } =
+    trpc.students.getMine.useQuery(undefined, {
+      enabled: !!userGroups, // Only run if user is logged in
+      refetchOnMount: true,
+      staleTime: 0,
+      retry: 2,
+    });
+
   // Get all groups to display group names
   const { data: allGroups, isLoading: loadingAllGroups } =
     trpc.groups.getAll.useQuery(undefined, {
@@ -88,6 +97,7 @@ export function RegistrationForm({
     loadingPools ||
     checkingRegistration ||
     loadingUserGroups ||
+    loadingStudentProfile ||
     loadingAllGroups;
 
   useEffect(() => {
@@ -239,7 +249,15 @@ export function RegistrationForm({
   // Check if user is eligible for any pools
   const userEligiblePools =
     pools?.filter((pool) => {
-      // If no permission groups, everyone can register
+      // Check year restriction first
+      if (
+        pool.year_restriction &&
+        studentProfile?.year !== pool.year_restriction
+      ) {
+        return false;
+      }
+
+      // If no permission groups, everyone can register (after year check)
       if (pool.permission_group === null || !pool.permission_group) {
         return true;
       }

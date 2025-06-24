@@ -2,12 +2,12 @@
 
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import useStudents from "@/hooks/useStudents";
 import { createClient } from "@/utils/supabase/client";
 import { Button } from "@/components/ui/button";
 import { AlertCircle } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { useRouter } from "next/navigation";
+import { trpc } from "@/server/api/trpc/client";
 
 export default function StudentCreationHandler() {
   const [userId, setUserId] = useState<string | null>(null);
@@ -16,7 +16,7 @@ export default function StudentCreationHandler() {
   const [showRetry, setShowRetry] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [hasAttemptedCreation, setHasAttemptedCreation] = useState(false);
-  const { createStudent, isCreatingStudent } = useStudents();
+  const createStudentMutation = trpc.students.createStudent.useMutation();
   const router = useRouter();
 
   // Fetch user data from Supabase on component mount
@@ -57,7 +57,7 @@ export default function StudentCreationHandler() {
       setHasAttemptedCreation(true);
 
       // Create student record using tRPC
-      const result = await createStudent({
+      const result = await createStudentMutation.mutateAsync({
         userId,
         firstname: userData.firstname,
         surname: userData.surname,
@@ -111,7 +111,7 @@ export default function StudentCreationHandler() {
         isLoading ||
         !userId ||
         !userData ||
-        isCreatingStudent ||
+        createStudentMutation.isPending ||
         hasAttemptedCreation
       ) {
         return;
@@ -125,7 +125,7 @@ export default function StudentCreationHandler() {
     };
 
     createStudentIfNeeded();
-  }, [userId, userData, isLoading, isCreatingStudent, hasAttemptedCreation]);
+  }, [userId, userData, isLoading, createStudentMutation.isPending, hasAttemptedCreation]);
 
   // If there's an error and we need to retry, show an alert with retry button
   if (showRetry && error) {
@@ -139,10 +139,10 @@ export default function StudentCreationHandler() {
             <div className="mt-4">
               <Button
                 onClick={handleCreateStudent}
-                disabled={isCreatingStudent}
+                disabled={createStudentMutation.isPending}
                 className="w-full"
               >
-                {isCreatingStudent ? "Oppretter..." : "Prøv igjen"}
+                {createStudentMutation.isPending ? "Oppretter..." : "Prøv igjen"}
               </Button>
             </div>
           </AlertDescription>

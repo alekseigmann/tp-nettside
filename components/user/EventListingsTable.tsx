@@ -38,7 +38,7 @@ import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import EventFilter from "./EventFilter";
-import { CellContext, ColumnDef, Row } from "@tanstack/react-table";
+import type { CellContext, ColumnDef, Row } from "@tanstack/react-table";
 import { TableSortHeader } from "../ui/table-sort-header";
 
 interface Event {

@@ -5,13 +5,13 @@ import { CalendarCheck, MapPin, Building, User, Check } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
-import { type EventFormValues } from "@/schemas";
+import type { EventFormValues } from "@/schemas";
 import { DATE_CONFIG } from "@/lib/config";
 import { convertToLocaleString, formatEventDateTime } from "@/lib/utils";
 
 interface EventSummaryStepProps {
   eventData: EventFormValues;
-  createdPools: any[];
+  createdPools: EventFormValues["pools"];
 }
 
 export function EventSummaryStep({
