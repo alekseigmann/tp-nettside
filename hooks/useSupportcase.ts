@@ -10,7 +10,13 @@ const useSupportcase = () => {
     inquiry: string;
     student: string;
   }) => {
-    return contactMutation.mutateAsync(data);
+    return contactMutation.mutateAsync({
+      inquiry: data.inquiry ?? null,
+      last_response: null,
+      status: null,
+      student: data.student ?? null,
+      type: data.casetype ?? null,
+    });
   };
 
   return {
