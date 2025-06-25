@@ -52,7 +52,7 @@ const ApplyPage = () => {
       <div style={{ marginTop: '4rem'}}>
         <div style={{ display: 'flex', justifyContent: 'center', marginTop: '4rem' }}>
         <iframe
-          src="https://form.typeform.com/to/KF944QN7"
+          src="https://form.typeform.com/to/n4vx1vqg"
           title="Søk Teknologiporten"
           style={{ width: '100%', maxWidth: '700px', height: '600px', border: 'none' }}
           allow="camera; microphone; autoplay; encrypted-media;"
