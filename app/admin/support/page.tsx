@@ -1,11 +1,20 @@
 "use server"
-
+import SupportTable from "@/components/SupportTable";
+import { Button } from "@/components/ui/button";
 import { trpc } from "@/server/api/trpc/server";
+import { isAdmin } from "@/utils/supabase/auth";
+import { redirect } from "next/navigation";
 
 
 
 
 export default async function SupportPage() {
+
+      // Check if user is admin on the server
+      const isUserAdmin = await isAdmin();
+      if (!isUserAdmin) {
+        redirect("/");
+      }
 
     const [supportcases] = await Promise.all([
         trpc.supportcase.getAll()
@@ -16,21 +25,15 @@ export default async function SupportPage() {
     }
 
     return (
-        <div>
-            {supportcases.map((caseItem) => (
-                <div key={caseItem.id} className="p-4 border-b">
-                    <h2 className="text-xl font-semibold">{caseItem.title}</h2>
-                    <p className="text-gray-600">{caseItem.description}</p>
-                    <p className="text-sm text-gray-500">Status: {caseItem.status
-                        ? "Open"
-                        : "Closed"}</p>
-                    <p className="text-sm text-gray-500">Created at: {new Date
-                        (caseItem.created_at).toLocaleDateString()}</p>
-                    <p className="text-sm text-gray-500">Last response: {caseItem.last_response
-                        ? new Date(caseItem.last_response).toLocaleDateString()
-                        : "No response yet"}</p>
-                </div>
-            ))}
+    <div className="container mx-auto py-10 px-4">
+        <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
+            <h1 className="text-3xl font-bold">Supportsaker</h1>
         </div>
+
+        <div className="mb-8">
+            <SupportTable cases={supportcases} />
+        </div>
+
+    </div>
     );
 }
