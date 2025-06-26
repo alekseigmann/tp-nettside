@@ -126,4 +126,18 @@ export const supportcaseRouter = createTRPCRouter({
       throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: "Failed to delete support case" });
     }
   }),
+
+  deleteAll: protectedProcedure.mutation(async ({ ctx }) => {
+  try {
+    const { error } = await ctx.supabase.from("SupportCase").delete().neq("id", null);
+    if (error) handleSupabaseError(error);
+    return { success: true };
+  } catch (error) {
+    console.error("Error deleting all support cases:", error);
+    throw new TRPCError({
+      code: "INTERNAL_SERVER_ERROR",
+      message: "Failed to delete all support cases",
+    });
+  }
+}),
 });
