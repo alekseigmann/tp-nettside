@@ -171,44 +171,95 @@ export const registrationsRouter = createTRPCRouter({
       }
     }),
 
+  getRegistrationCountByEvent: baseProcedure
+    .input(z.number())
+    .query(async ({ ctx, input: eventId }) => {
+      try {
+        const { count, error } = await ctx.supabase
+          .from("Registration")
+          .select("*", { count: "exact", head: true })
+          .eq("event", eventId)
+          .eq("status", "registered");
+
+        if (error) {
+          handleSupabaseError(error);
+        }
+
+        return count ?? 0;
+      } catch (error) {
+        console.error("Error fetching registration count:", error);
+        throw new TRPCError({
+          code: "INTERNAL_SERVER_ERROR",
+          message: "Failed to fetch registration count.",
+        });
+      }
+    }),
+
   createRegistration: protectedProcedure
     .input(createRegistrationSchema)
     .mutation(async ({ ctx, input }) => {
+      const { supabase, user } = ctx;
+
       try {
-        if (!ctx.user) {
+        if (!user) {
           throw new TRPCError({
             code: "UNAUTHORIZED",
             message: "You must be logged in to register for events",
           });
         }
 
-        // Check if user is already registered
-        const existingReg = await ctx.supabase
-          .from("Registration")
-          .select("id")
-          .eq("event", input.event)
-          .eq("student", ctx.user.id)
+        // 1. Fetch the event to determine registration mode (open vs. pool-based)
+        const { data: eventData, error: eventError } = await supabase
+          .from("Event")
+          .select("total_capacity")
+          .eq("id", input.event)
           .single();
 
-        if (existingReg.data) {
+        if (eventError || !eventData) {
           throw new TRPCError({
             code: "BAD_REQUEST",
-            message: "You are already registered for this event.",
+            message: "Event not found.",
           });
         }
 
-        let pool: {
-          id: string;
-          capacity: number | null;
-          permission_group: number | null;
-          year_restriction: number | null;
-        } | null = null;
+        const isOpenEvent =
+          eventData.total_capacity !== null && eventData.total_capacity > 0;
+        let isEligible = false;
+        let isWaitlisted = false;
+        let selectedPoolId: string | null = input.pool ?? null;
 
-        // Fetch pool details if a pool is specified
-        if (input.pool) {
-          const { data: poolData, error: poolError } = await ctx.supabase
+        if (isOpenEvent) {
+          // 2a. Handle "Open for All" events
+          const { count: registrationCount, error: countError } =
+            await supabase
+              .from("Registration")
+              .select("*", { count: "exact", head: true })
+              .eq("event", input.event)
+              .in("status", ["registered", "waitlist"]);
+
+          if (countError) {
+            handleSupabaseError(countError);
+          }
+
+          if ((registrationCount ?? 0) < eventData.total_capacity!) {
+            isEligible = true;
+          } else {
+            isEligible = true; // Still eligible, but will be waitlisted
+            isWaitlisted = true;
+          }
+        } else {
+          // 2b. Handle Pool-Based events
+          if (!input.pool) {
+            throw new TRPCError({
+              code: "BAD_REQUEST",
+              message: "A registration pool must be selected for this event.",
+            });
+          }
+
+          // Fetch pool details with its permissions
+          const { data: poolData, error: poolError } = await supabase
             .from("Pool")
-            .select("id, capacity, permission_group, year_restriction")
+            .select("id, capacity, PoolPermission(group_id, year_restriction)")
             .eq("id", input.pool)
             .single();
 
@@ -218,94 +269,89 @@ export const registrationsRouter = createTRPCRouter({
               message: "The selected registration pool could not be found.",
             });
           }
-          pool = poolData;
+
+          selectedPoolId = poolData.id;
 
           // Fetch student's year and memberships for validation
-          const { data: studentData, error: studentError } = await ctx.supabase
+          const { data: studentProfile, error: studentError } = await supabase
             .from("Student")
-            .select("year")
-            .eq("id", ctx.user.id)
+            .select("year, memberships:Membership(group)")
+            .eq("id", user.id)
             .single();
 
-          if (studentError || !studentData) {
+          if (studentError || !studentProfile) {
             throw new TRPCError({
               code: "INTERNAL_SERVER_ERROR",
               message: "Could not retrieve your student profile.",
             });
           }
 
-          // Check year restriction
-          if (
-            pool.year_restriction &&
-            studentData.year !== pool.year_restriction
-          ) {
-            throw new TRPCError({
-              code: "BAD_REQUEST",
-              message: `This pool is only for ${pool.year_restriction}. year students.`,
-            });
-          }
+          const studentYear = studentProfile.year;
+          const studentGroupIds = new Set(
+            studentProfile.memberships.map((m) => m.group)
+          );
 
-          // Check study program/group restriction
-          if (pool.permission_group) {
-            const { data: membership, error: membershipError } =
-              await ctx.supabase
-                .from("Membership")
-                .select("group")
-                .eq("student", ctx.user.id)
-                .eq("group", pool.permission_group)
-                .maybeSingle();
+          // Check if user meets ANY of the pool's permission criteria
+          const hasPermission = poolData.PoolPermission.some((perm) => {
+            const yearMatch = perm.year_restriction === studentYear;
+            const groupMatch = studentGroupIds.has(perm.group_id);
+            return yearMatch && groupMatch;
+          });
 
-            if (membershipError || !membership) {
-              throw new TRPCError({
-                code: "BAD_REQUEST",
-                message:
-                  "You do not belong to the required study program or group for this pool.",
-              });
+          if (hasPermission) {
+            isEligible = true;
+            // Check capacity for the specific pool
+            const { count: poolRegistrationCount, error: poolCountError } =
+              await supabase
+                .from("Registration")
+                .select("*", { count: "exact", head: true })
+                .eq("pool", poolData.id)
+                .in("status", ["registered", "waitlist"]);
+
+            if (poolCountError) handleSupabaseError(poolCountError);
+
+            if (
+              poolData.capacity &&
+              (poolRegistrationCount ?? 0) >= poolData.capacity
+            ) {
+              isWaitlisted = true;
             }
           }
         }
 
-        // Check if the pool has capacity
-        if (pool && pool.capacity) {
-          const { count, error: countError } = await ctx.supabase
-            .from("Registration")
-            .select("*", { count: "exact", head: true })
-            .eq("pool", input.pool)
-            .eq("status", "registered");
-
-          if (countError) {
-            handleSupabaseError(countError);
-          }
-
-          if (count !== null && count >= pool.capacity) {
-            input.status = "waitlist";
-          }
+        // 3. Final eligibility check and registration insertion
+        if (!isEligible) {
+          throw new TRPCError({
+            code: "FORBIDDEN",
+            message:
+              "You are not eligible to register for this event based on your study program and year.",
+          });
         }
 
-        const { data, error } = await ctx.supabase
+        // Determine final status
+        const finalStatus = isWaitlisted ? "waitlist" : "registered";
+
+        // Create the registration
+        const { data, error } = await supabase
           .from("Registration")
           .insert([
             {
               event: input.event,
-              pool: input.pool,
-              student: ctx.user.id,
-              status: input.status,
-              registration_date: new Date().toISOString(),
+              student: user.id,
+              pool: selectedPoolId,
+              status: finalStatus,
             },
           ])
           .select()
           .single();
 
         if (error) {
-          console.error("Error creating registration:", error);
           handleSupabaseError(error);
         }
 
         return data;
       } catch (error) {
-        if (error instanceof TRPCError) {
-          throw error;
-        }
+        if (error instanceof TRPCError) throw error;
         console.error("Error creating registration:", error);
         throw new TRPCError({
           code: "INTERNAL_SERVER_ERROR",
@@ -430,6 +476,108 @@ export const registrationsRouter = createTRPCRouter({
     }),
 
   promoteFromWaitlist: protectedProcedure
+    .input(
+      z.object({
+        registrationId: z.number(),
+        targetPoolId: z.string(),
+      })
+    )
+    .mutation(async ({ ctx, input }) => {
+      try {
+        if (!ctx.user) {
+          throw new TRPCError({
+            code: "UNAUTHORIZED",
+            message: "You must be logged in to promote participants",
+          });
+        }
+
+        // Get the registration
+        const registration = await ctx.supabase
+          .from("Registration")
+          .select("*")
+          .eq("id", input.registrationId)
+          .single();
+
+        if (registration.error) {
+          handleSupabaseError(registration.error);
+        }
+
+        if (!registration.data) {
+          throw new TRPCError({
+            code: "NOT_FOUND",
+            message: "Registration not found",
+          });
+        }
+
+        // Get the target pool
+        const targetPool = await ctx.supabase
+          .from("Pool")
+          .select("*")
+          .eq("id", input.targetPoolId)
+          .single();
+
+        if (targetPool.error) {
+          handleSupabaseError(targetPool.error);
+        }
+
+        if (!targetPool.data) {
+          throw new TRPCError({
+            code: "NOT_FOUND",
+            message: "Target pool not found",
+          });
+        }
+
+        // Check if pool has capacity
+        if (targetPool.data.capacity) {
+          const registrations = await ctx.supabase
+            .from("Registration")
+            .select("*", { count: "exact" })
+            .eq("pool", input.targetPoolId)
+            .eq("status", "registered");
+
+          if (registrations.error) {
+            handleSupabaseError(registrations.error);
+          }
+
+          if (
+            registrations.count !== null &&
+            registrations.count >= targetPool.data.capacity
+          ) {
+            throw new TRPCError({
+              code: "BAD_REQUEST",
+              message: "Target pool is full",
+            });
+          }
+        }
+
+        // Update the registration
+        const { data, error } = await ctx.supabase
+          .from("Registration")
+          .update({
+            pool: input.targetPoolId,
+            status: "registered",
+          })
+          .eq("id", input.registrationId)
+          .select();
+
+        if (error) {
+          handleSupabaseError(error);
+        }
+
+        return data?.[0] || null;
+      } catch (error) {
+        if (error instanceof TRPCError) {
+          throw error;
+        }
+        console.error("Error promoting from waitlist:", error);
+        throw new TRPCError({
+          code: "INTERNAL_SERVER_ERROR",
+          message: "Failed to promote from waitlist",
+        });
+      }
+    }),
+
+  promoteWaitlistedUser: protectedProcedure
     .input(
       z.object({
         registrationId: z.number(),

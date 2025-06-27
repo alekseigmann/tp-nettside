@@ -16,24 +16,16 @@ import { ParticipantsDialog } from "./registration/ParticipantsDialog";
 import { RegistrationStats } from "./registration/RegistrationStats";
 
 interface EventRegistrationProps {
-  eventId: number;
+  event: any; // Using any to avoid importing the full event type from a server component
   user: User | null;
 }
 
-export function EventRegistration({ eventId, user }: EventRegistrationProps) {
+export function EventRegistration({ event, user }: EventRegistrationProps) {
   const [showParticipantsDialog, setShowParticipantsDialog] = useState(false);
   const { isLoading: authLoading, refreshAuth } = useAuth();
   const supabase = createClient();
   const [authVerified, setAuthVerified] = useState(false);
-
-  // Get pools for this event
-  const { data: pools, isLoading: loadingPools } =
-    trpc.pools.getByEvent.useQuery(eventId, {
-      refetchOnMount: true,
-      refetchOnWindowFocus: false,
-      refetchOnReconnect: true,
-      staleTime: 30000, // 30 seconds
-    });
+  const eventId = event.id;
 
   // Get registrations for this event
   const {
@@ -61,7 +53,6 @@ export function EventRegistration({ eventId, user }: EventRegistrationProps) {
     retry: 2,
   });
 
-  console.log(user);
   // Get user profile data
   const { data: profile } = trpc.students.getProfile.useQuery(
     { userId: user?.id || "" },
@@ -82,9 +73,6 @@ export function EventRegistration({ eventId, user }: EventRegistrationProps) {
     );
     return changeDate >= currentSemesterStart;
   };
-
-  console.log(profile);
-  console.log(isWithinCurrentSemester(profile?.last_year_change));
 
   // Check if profile needs updating - only check last_year_change
   const needsProfileUpdate =
@@ -123,7 +111,6 @@ export function EventRegistration({ eventId, user }: EventRegistrationProps) {
 
   const isLoading =
     (authLoading && !authVerified) ||
-    loadingPools ||
     loadingRegistrations ||
     (user && checkingRegistration);
 
@@ -151,7 +138,13 @@ export function EventRegistration({ eventId, user }: EventRegistrationProps) {
   const waitlistCount =
     registrations?.filter((r) => r.status === "waitlist").length || 0;
   const totalCapacity =
-    pools?.reduce((sum, pool) => sum + (pool.capacity || 0), 0) || 0;
+    event.total_capacity ??
+    event.pools?.reduce(
+      (sum: number, pool: { capacity: number | null }) =>
+        sum + (pool.capacity || 0),
+      0
+    ) ??
+    0;
 
   // If user needs to update their profile, show update prompt
   if (needsProfileUpdate) {
@@ -262,15 +255,20 @@ export function EventRegistration({ eventId, user }: EventRegistrationProps) {
             )}
           </>
         ) : (
-          <p className="text-gray-500 mb-4">Ingen påmeldte deltakere ennå</p>
+          <p className="text-sm text-gray-500">
+            Det er ingen påmeldte til dette arrangementet ennå.
+          </p>
         )}
       </div>
 
-      <RegistrationForm
-        eventId={eventId}
-        onRegistrationSuccess={handleRegistrationSuccess}
-        onUnregistrationSuccess={handleUnregistrationSuccess}
-      />
+      <div>
+        <h2 className="text-xl font-bold mb-2">Meld deg på</h2>
+        <RegistrationForm
+          event={event}
+          onRegistrationSuccess={handleRegistrationSuccess}
+          onUnregistrationSuccess={handleUnregistrationSuccess}
+        />
+      </div>
     </div>
   );
 }

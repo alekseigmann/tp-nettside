@@ -67,32 +67,13 @@ export default async function EventPage({
     // Access the related data
     const company = event.Company;
     const responsible = event.Student;
+    const { pools } = event;
 
-    // Get pools for this event to display eligibility information
-    const pools = await trpc.pools.getByEvent(Number.parseInt(eventId));
-
-    // Get all groups to display group names
-    const groups = await trpc.groups.getAll();
-
-    const eligibilityByGroup = pools?.reduce(
-      (acc, pool) => {
-        if (pool.permission_group) {
-          const group = groups?.find((g) => g.id === pool.permission_group);
-          const groupName = group?.name ?? "Ukjent gruppe";
-
-          if (!acc[groupName]) {
-            acc[groupName] = { years: new Set(), capacity: 0 };
-          }
-
-          if (pool.year_restriction) {
-            acc[groupName].years.add(pool.year_restriction);
-          }
-          acc[groupName].capacity += pool.capacity;
-        }
-        return acc;
-      },
-      {} as Record<string, { years: Set<number>; capacity: number }>
-    );
+    const isOpenEvent =
+      event.total_capacity !== null && event.total_capacity > 0;
+    const registrationCount = isOpenEvent
+      ? await trpc.registrations.getRegistrationCountByEvent(Number(eventId))
+      : 0;
 
     return (
       <div className="min-h-screen bg-white">
@@ -262,165 +243,194 @@ export default async function EventPage({
                 </div>
 
                 {/* Registration Section */}
-                {pools && pools.length > 0 && (
-                  <>
+                {(isOpenEvent || (pools && pools.length > 0)) && (
+                  <div className="space-y-6">
                     {/* Eligibility information */}
-                    <div className="bg-white border rounded-lg shadow-sm mb-4">
-                      <div className="p-4 border-b">
-                        <div className="flex items-center gap-2">
-                          <GraduationCap className="h-4 w-4 text-tpBlue" />
-                          <h3 className="text-lg font-semibold">
-                            Hvem kan melde seg på?
-                          </h3>
+                    {isOpenEvent ? (
+                      <div className="bg-white border rounded-lg shadow-sm">
+                        <div className="p-4 border-b">
+                          <div className="flex items-center gap-2">
+                            <User className="h-4 w-4 text-tpBlue" />
+                            <h3 className="text-lg font-semibold">
+                              Åpent for alle
+                            </h3>
+                          </div>
+                        </div>
+                        <div className="p-4 space-y-2">
+                          <p className="font-medium">Kapasitet</p>
+                          <p className="text-gray-600">
+                            {registrationCount} / {event.total_capacity} plasser
+                          </p>
                         </div>
                       </div>
-                      <div className="p-4">
-                        {(() => {
-                          const allePools = pools.filter(
-                            (p) => !p.permission_group
-                          );
-                          const totalAlleCapacity = allePools.reduce(
-                            (sum, p) => sum + p.capacity,
-                            0
-                          );
+                    ) : (
+                      <div className="bg-white border rounded-lg shadow-sm">
+                        <div className="p-4 border-b">
+                          <div className="flex items-center gap-2">
+                            <GraduationCap className="h-4 w-4 text-tpBlue" />
+                            <h3 className="text-lg font-semibold">
+                              Hvem kan melde seg på?
+                            </h3>
+                          </div>
+                        </div>
+                        <div className="p-4">
+                          <Table>
+                            <TableHeader>
+                              <TableRow>
+                                <TableHead>Påmeldingsgruppe</TableHead>
+                                
+                                <TableHead>Kvalifiserte grupper</TableHead>
+                                <TableHead className="text-right">
+                                  Plasser
+                                </TableHead>
+                              </TableRow>
+                            </TableHeader>
+                            <TableBody>
+                              {pools.map(
+                                (pool: {
+                                  id: string;
+                                  name: string | null;
+                                  capacity: number | null;
+                                  PoolPermission: {
+                                    Group: { name: string } | null;
+                                    year_restriction: number;
+                                  }[];
+                                }) => {
+                                  const permissionsByGroup =
+                                    pool.PoolPermission.reduce(
+                                      (
+                                        acc: Record<string, number[]>,
+                                        p: {
+                                          Group: { name:string } | null;
+                                          year_restriction: number;
+                                        }
+                                      ) => {
+                                        if (!p.Group) return acc;
+                                        const groupName = p.Group.name;
+                                        if (!acc[groupName]) {
+                                          acc[groupName] = [];
+                                        }
+                                        acc[groupName].push(p.year_restriction);
+                                        return acc;
+                                      },
+                                      {} as Record<string, number[]>
+                                    );
 
-                          const hasGroupPools =
-                            Object.keys(eligibilityByGroup).length > 0;
+                                  const permissionsText = Object.entries(
+                                    permissionsByGroup
+                                  )
+                                    .map(([groupName, years]) => {
+                                      const yearText =
+                                        years.length > 0
+                                          ? `${years.sort().join(", ")}. år`
+                                          : "";
+                                      return `${groupName} (${yearText})`;
+                                    })
+                                    .join("; ") || "Alle";
 
-                          if (totalAlleCapacity > 0) {
-                            return (
-                              <div className="space-y-4">
-                                <Table>
-                                  <TableBody>
-                                    <TableRow>
+                                  return (
+                                    <TableRow key={pool.id}>
                                       <TableCell className="font-medium">
-                                        Alle
+                                        {pool.name || "Standard"}
                                       </TableCell>
-                                      <TableCell>Alle</TableCell>
+                                      <TableCell>{permissionsText}</TableCell>
                                       <TableCell className="text-right">
-                                        {totalAlleCapacity}
+                                        {pool.capacity}
                                       </TableCell>
                                     </TableRow>
-                                  </TableBody>
-                                </Table>
-                                {hasGroupPools && (
-                                  <p className="text-sm text-gray-500 mt-2">
-                                    I tillegg er det spesifikke plasser for noen
-                                    grupper.
-                                  </p>
-                                )}
-                              </div>
-                            );
-                          }
-
-                          if (hasGroupPools) {
-                            return (
-                              <Table>
-                                <TableHeader>
-                                  <TableRow>
-                                    <TableHead>Studieretning</TableHead>
-                                    <TableHead>Årstrinn</TableHead>
-                                    <TableHead className="text-right">
-                                      Plasser
-                                    </TableHead>
-                                  </TableRow>
-                                </TableHeader>
-                                <TableBody>
-                                  {Object.entries(eligibilityByGroup).map(
-                                    ([groupName, data]) => {
-                                      const sortedYears = Array.from(
-                                        (data as { years: number[] }).years
-                                      ).sort();
-                                      const yearText =
-                                        sortedYears.length > 0
-                                          ? sortedYears.join(", ")
-                                          : "Alle";
-                                      return (
-                                        <TableRow key={groupName}>
-                                          <TableCell className="font-medium">
-                                            {groupName}
-                                          </TableCell>
-                                          <TableCell>{yearText}</TableCell>
-                                          <TableCell className="text-right">
-                                            {
-                                              (data as { capacity: number })
-                                                .capacity
-                                            }
-                                          </TableCell>
-                                        </TableRow>
-                                      );
-                                    }
-                                  )}
-                                </TableBody>
-                              </Table>
-                            );
-                          }
-
-                          return (
-                            <p className="text-gray-500">
-                              Ingen påmeldingsgrupper er definert for dette
-                              arrangementet.
-                            </p>
-                          );
-                        })()}
+                                  );
+                                }
+                              )}
+                            </TableBody>
+                          </Table>
+                        </div>
                       </div>
-                    </div>
+                    )}
 
-                    {/* Registration status */}
+                    {/* Registration status and button */}
                     <div className="bg-white border rounded-lg shadow-sm">
                       <div className="p-4 border-b">
                         <h3 className="text-lg font-semibold">Påmelding</h3>
                       </div>
                       <div className="p-4">
                         <div className="flex flex-wrap gap-1 mb-4">
-                          {pools.some((pool) => !pool.activation_date) ? (
+                          {isOpenEvent ? (
                             <Badge
                               variant="outline"
                               className="bg-green-50 text-green-700 border-green-200 text-xs"
                             >
-                              Åpen: Påmelding er åpen
+                              Åpen for alle
+                            </Badge>
+                          ) : pools.some(
+                              (pool: { activation_date: string | null }) =>
+                                !pool.activation_date
+                            ) ? (
+                            <Badge
+                              variant="outline"
+                              className="bg-green-50 text-green-700 border-green-200 text-xs"
+                            >
+                              Påmelding er åpen
                             </Badge>
                           ) : (
                             pools
-                              .filter((pool) => pool.activation_date)
+                              .filter(
+                                (pool: { activation_date: string | null }) =>
+                                  pool.activation_date
+                              )
                               .sort(
-                                (a, b) =>
+                                (
+                                  a: { activation_date: string | null },
+                                  b: { activation_date: string | null }
+                                ) =>
                                   new Date(a.activation_date!).getTime() -
                                   new Date(b.activation_date!).getTime()
                               )
-                              .map((pool) => {
-                                const activationDate = new Date(
-                                  pool.activation_date!
-                                );
-                                const isActive = activationDate <= new Date();
-                                return (
-                                  <Badge
-                                    key={pool.id}
-                                    variant="outline"
-                                    className={
-                                      isActive
-                                        ? "bg-green-50 text-green-700 border-green-200 text-xs"
-                                        : "bg-amber-50 text-amber-700 border-amber-200 text-xs"
-                                    }
-                                  >
-                                    {isActive ? "Åpen for" : "Åpner snart for"}
-                                    {pool.name ? ` ${pool.name} ` : ": "}
-                                    {!isActive &&
-                                      format(activationDate, "d. MMM HH:mm", {
-                                        locale: nb,
-                                      })}
-                                  </Badge>
-                                );
-                              })
+                              .map(
+                                (pool: {
+                                  id: string;
+                                  activation_date: string | null;
+                                  name: string | null;
+                                }) => {
+                                  const activationDate = new Date(
+                                    pool.activation_date!
+                                  );
+                                  const isActive =
+                                    activationDate <= new Date();
+                                  return (
+                                    <Badge
+                                      key={pool.id}
+                                      variant="outline"
+                                      className={
+                                        isActive
+                                          ? "bg-green-50 text-green-700 border-green-200 text-xs"
+                                          : "bg-amber-50 text-amber-700 border-amber-200 text-xs"
+                                      }
+                                    >
+                                      {isActive
+                                        ? "Åpen for"
+                                        : "Åpner snart for"}{" "}
+                                      {pool.name || "påmelding"}
+                                      {!isActive &&
+                                        ` (${format(
+                                          activationDate,
+                                          "d. MMM HH:mm",
+                                          {
+                                            locale: nb,
+                                          }
+                                        )})`}
+                                    </Badge>
+                                  );
+                                }
+                              )
                           )}
                         </div>
                         <EventRegistration
-                          eventId={Number.parseInt(eventId)}
+                          event={event}
                           user={user}
                         />
                       </div>
                     </div>
-                  </>
+                  </div>
                 )}
               </div>
             </div>
