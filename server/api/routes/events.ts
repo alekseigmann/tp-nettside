@@ -7,17 +7,18 @@ import {
   protectedProcedure,
 } from "../trpc/init";
 
-// Define the schema for event creation
-const createEventSchema = z.object({
+// Define the schema for event creation and updates
+const eventMutationSchema = z.object({
   title: z.string().min(1, "Title is required"),
-  description: z.string().optional(),
-  start_time: z.string().optional(),
-  end_time: z.string().optional(),
-  location: z.string().optional(),
-  restaurant: z.string().optional(),
-  company: z.number().optional(),
-  responsible: z.string().optional(),
+  description: z.string().optional().nullable(),
+  start_time: z.string().optional().nullable(),
+  end_time: z.string().optional().nullable(),
+  location: z.string().optional().nullable(),
+  restaurant: z.string().optional().nullable(),
+  company: z.number().optional().nullable(),
+  responsible: z.string().optional().nullable(),
   active: z.boolean().optional(),
+  total_capacity: z.number().int().positive().optional().nullable(),
 });
 
 export const eventsRouter = createTRPCRouter({
@@ -129,7 +130,7 @@ export const eventsRouter = createTRPCRouter({
   }),
   // Add createEvent mutation
   createEvent: protectedProcedure
-    .input(createEventSchema)
+    .input(eventMutationSchema)
     .mutation(async ({ ctx, input }) => {
       try {
         const { data, error } = await ctx.supabase
@@ -145,17 +146,19 @@ export const eventsRouter = createTRPCRouter({
               company: input.company,
               responsible: input.responsible,
               active: input.active ?? false,
+              total_capacity: input.total_capacity,
               "date-posted": new Date().toISOString(),
             },
           ])
-          .select();
+          .select()
+          .single();
 
         if (error) {
           console.error("Error creating event:", error);
           handleSupabaseError(error);
         }
 
-        return data?.[0] || null;
+        return data;
       } catch (error) {
         console.error("Error creating event:", error);
         throw new TRPCError({
@@ -170,7 +173,7 @@ export const eventsRouter = createTRPCRouter({
     .input(
       z.object({
         id: z.number(),
-        data: createEventSchema.partial(),
+        data: eventMutationSchema.partial(),
       })
     )
     .mutation(async ({ ctx, input }) => {
@@ -179,14 +182,15 @@ export const eventsRouter = createTRPCRouter({
           .from("Event")
           .update(input.data)
           .eq("id", input.id)
-          .select();
+          .select()
+          .single();
 
         if (error) {
           console.error("Error updating event:", error);
           handleSupabaseError(error);
         }
 
-        return data?.[0] || null;
+        return data;
       } catch (error) {
         console.error("Error updating event:", error);
         throw new TRPCError({

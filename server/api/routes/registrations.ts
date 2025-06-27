@@ -228,10 +228,7 @@ export const registrationsRouter = createTRPCRouter({
         let isWaitlisted = false;
         let selectedPoolId: string | null = input.pool ?? null;
 
-        // Admins can bypass eligibility checks
-        if (ctx.user.isAdmin) {
-          isEligible = true;
-        } else if (isOpenEvent) {
+        if (isOpenEvent) {
           // 2a. Handle "Open for All" events
           const { count: registrationCount, error: countError } =
             await supabase

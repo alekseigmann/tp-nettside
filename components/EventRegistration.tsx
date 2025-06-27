@@ -53,7 +53,6 @@ export function EventRegistration({ event, user }: EventRegistrationProps) {
     retry: 2,
   });
 
-  console.log(user);
   // Get user profile data
   const { data: profile } = trpc.students.getProfile.useQuery(
     { userId: user?.id || "" },
@@ -74,9 +73,6 @@ export function EventRegistration({ event, user }: EventRegistrationProps) {
     );
     return changeDate >= currentSemesterStart;
   };
-
-  console.log(profile);
-  console.log(isWithinCurrentSemester(profile?.last_year_change));
 
   // Check if profile needs updating - only check last_year_change
   const needsProfileUpdate =

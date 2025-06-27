@@ -273,26 +273,19 @@ export function RegistrationForm({
   // Check if user is eligible for any pools
   const userEligiblePools =
     pools?.filter((pool) => {
-      // Check year restriction first
-      if (
-        pool.year_restriction &&
-        studentProfile?.year !== pool.year_restriction
-      ) {
-        return false;
-      }
-
-      // If no permission groups, everyone can register (after year check)
-      if (pool.permission_group === null || !pool.permission_group) {
+      // If a pool has no permissions, it's open to everyone
+      if (!pool.PoolPermission || pool.PoolPermission.length === 0) {
         return true;
       }
+      const studentYear = studentProfile?.year;
+      const studentGroupIds = new Set(userGroups?.map((g) => g.id));
 
-      // Special case: If the pool or related group is named "Alle", everyone can register
-      if (pool.name === "Alle" || pool.Group?.name === "Alle") {
-        return true;
-      }
-
-      // Check if user is in the required permission group
-      return userGroups?.some((group) => group.id === pool.permission_group);
+      // Check if user meets ANY of the pool's permission criteria
+      return pool.PoolPermission.some((perm: any) => {
+        const yearMatch = perm.year_restriction === studentYear;
+        const groupMatch = studentGroupIds.has(perm.group_id);
+        return yearMatch && groupMatch;
+      });
     }) || [];
 
   const noEligiblePools = userEligiblePools.length === 0 && !hasNoPools;
