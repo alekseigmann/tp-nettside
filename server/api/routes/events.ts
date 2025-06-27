@@ -46,7 +46,12 @@ export const eventsRouter = createTRPCRouter({
     try {
       const eventResult = await ctx.supabase
         .from("Event")
-        .select(`*`)
+        .select(
+          `
+          *,
+          pools:Pool(*, PoolPermission(*, Group(*)))
+        `
+        )
         .eq("id", input)
         .single();
 
@@ -58,34 +63,22 @@ export const eventsRouter = createTRPCRouter({
       }
 
       const event = eventResult.data;
+      if (!event) return null;
 
       let company = null;
-      if (event && event.company) {
-        // Try fetching by ID first
-        let companyResult = await ctx.supabase
+      if (event.company) {
+        const companyResult = await ctx.supabase
           .from("Company")
           .select(`*`)
           .eq("id", event.company)
           .single();
-
-        // If that fails, try fetching by org_number
-        if (companyResult.error) {
-          companyResult = await ctx.supabase
-            .from("Company")
-            .select(`*`)
-            .eq("org_number", event.company)
-            .single();
-        }
-
-        if (companyResult.error) {
-          console.error("Error fetching company:", companyResult.error);
-        } else {
+        if (!companyResult.error) {
           company = companyResult.data;
         }
       }
 
       let responsible = null;
-      if (event && event.responsible) {
+      if (event.responsible) {
         const responsibleResult = await ctx.supabase
           .from("Student")
           .select(`*`)
