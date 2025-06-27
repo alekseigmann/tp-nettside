@@ -11,10 +11,13 @@ import { z } from "zod";
 const createPoolSchema = z.object({
   name: z.string().min(1, "Name is required"),
   event: z.number(),
-  capacity: z.number().int().positive().optional(),
-  activation_date: z.string().optional(),
-  permission_group: z.number().optional(),
-  year_restriction: z.number().int().min(1).max(5).optional(),
+  capacity: z.number().int().positive().optional().nullable(),
+  activation_date: z.string().optional().nullable(),
+});
+
+const permissionSchema = z.object({
+  group_id: z.number(),
+  year_restriction: z.number(),
 });
 
 export const poolsRouter = createTRPCRouter({
@@ -23,7 +26,7 @@ export const poolsRouter = createTRPCRouter({
       const result = await ctx.supabase.from("Pool").select(`
         *,
         Event(*),
-        Group:permission_group(*)
+        PoolPermission(*, Group:group_id(*))
       `);
 
       if (result.error) {
@@ -48,7 +51,7 @@ export const poolsRouter = createTRPCRouter({
           `
           *,
           Event(*),
-          Group:permission_group(*)
+          PoolPermission(*, Group:group_id(*))
         `
         )
         .eq("event", input);
@@ -75,7 +78,7 @@ export const poolsRouter = createTRPCRouter({
           `
           *,
           Event(*),
-          Group:permission_group(*)
+          PoolPermission(*, Group:group_id(*))
         `
         )
         .eq("id", input)
@@ -98,24 +101,21 @@ export const poolsRouter = createTRPCRouter({
     }
   }),
 
+  /**
+   * @deprecated Use `updateForEvent` instead for more robust pool management.
+   */
   createPool: protectedProcedure
     .input(createPoolSchema)
     .mutation(async ({ ctx, input }) => {
       try {
-        // No need to manually generate an ID - Supabase will generate a UUID automatically
-        // when we don't provide an id field
-
         const { data, error } = await ctx.supabase
           .from("Pool")
           .insert([
             {
-              // Remove the id field to let Supabase generate a UUID
               name: input.name,
               event: input.event,
               capacity: input.capacity,
               activation_date: input.activation_date,
-              permission_group: input.permission_group,
-              year_restriction: input.year_restriction,
             },
           ])
           .select();
@@ -135,6 +135,9 @@ export const poolsRouter = createTRPCRouter({
       }
     }),
 
+  /**
+   * @deprecated Use `updateForEvent` instead for more robust pool management.
+   */
   updatePool: protectedProcedure
     .input(
       z.object({
@@ -165,10 +168,19 @@ export const poolsRouter = createTRPCRouter({
       }
     }),
 
+  /**
+   * @deprecated Use `updateForEvent` instead for more robust pool management.
+   */
   deletePool: protectedProcedure
     .input(z.string())
     .mutation(async ({ ctx, input }) => {
       try {
+        // First delete permissions, then the pool
+        await ctx.supabase
+          .from("PoolPermission")
+          .delete()
+          .eq("pool_id", input);
+
         const { error } = await ctx.supabase
           .from("Pool")
           .delete()
@@ -190,8 +202,9 @@ export const poolsRouter = createTRPCRouter({
     }),
 
   /**
-   * Updates all pools for a given event based on a provided list of pools.
-   * This procedure will create, update, or delete pools to match the provided state.
+   * Updates all pools and their permissions for a given event.
+   * This procedure synchronizes the pools and permissions for an event
+   * with the provided state, handling creations, updates, and deletions.
    */
   updateForEvent: protectedProcedure
     .input(
@@ -199,112 +212,137 @@ export const poolsRouter = createTRPCRouter({
         eventId: z.number(),
         pools: z.array(
           z.object({
-            id: z.string().optional(),
-            name: z.string(),
+            id: z.string().optional(), // May be a temporary ID from the frontend
+            name: z.string().nullable().optional(),
             capacity: z.number().optional().nullable(),
-            activation_date: z.date().optional().nullable(),
-            permission_group: z.number().optional().nullable(),
-            year_restriction: z.number().optional().nullable(),
+            activation_date: z.coerce.date().optional().nullable(),
+            permissions: z.array(permissionSchema),
           })
         ),
       })
     )
     .mutation(async ({ ctx, input }) => {
       const { eventId, pools: desiredPools } = input;
+      const { supabase } = ctx;
 
-      // 1. Get the original pools from the database
-      const { data: originalPools, error: fetchError } = await ctx.supabase
-        .from("Pool")
-        .select("id")
-        .eq("event", eventId);
-
-      if (fetchError) {
-        handleSupabaseError(fetchError);
-        throw new TRPCError({
-          code: "INTERNAL_SERVER_ERROR",
-          message: "Could not fetch original pools.",
-        });
-      }
-
-      const originalPoolIds = new Set(originalPools.map((p) => p.id));
-      const desiredPoolIds = new Set(
-        desiredPools.map((p) => p.id).filter(Boolean) as string[]
-      );
-
-      // 2. Determine which pools to create, update, and delete
-      const poolsToCreate = desiredPools
-        .filter((p) => !p.id)
-        .map((p) => ({ ...p, event: eventId }));
-
-      const poolsToUpdate = desiredPools.filter(
-        (p) => p.id && originalPoolIds.has(p.id)
-      );
-
-      const poolsToDelete = originalPools
-        .filter((p) => !desiredPoolIds.has(p.id))
-        .map((p) => p.id);
-
+      // Wrap operations in a try-catch block to handle errors consistently
       try {
-        // 3. Execute database operations
-        const operations = [];
+        // 1. Fetch existing pools for the event
+        const { data: existingPools, error: fetchError } = await supabase
+          .from("Pool")
+          .select("id")
+          .eq("event", eventId);
 
-        // Create new pools
-        if (poolsToCreate.length > 0) {
-          const newPoolsData = poolsToCreate.map((p) => {
-            // eslint-disable-next-line @typescript-eslint/no-unused-vars
-            const { id, ...data } = p;
-            return {
-              ...data,
-              // Capacity must be positive, so null or 0 are not valid.
-              // Setting it to undefined omits it from the insert, letting the DB use a default.
-              capacity: data.capacity ? data.capacity : undefined,
-            };
-          });
-          operations.push(ctx.supabase.from("Pool").insert(newPoolsData));
+        if (fetchError) {
+          handleSupabaseError(fetchError);
         }
 
-        // Update existing pools
-        for (const pool of poolsToUpdate) {
-          const { id, ...updateData } = pool;
-          operations.push(
-            ctx.supabase
+        const existingPoolIds = new Set((existingPools ?? []).map((p) => p.id));
+        const desiredPoolIds = new Set(
+          desiredPools.map((p) => p.id).filter(Boolean) as string[]
+        );
+
+        // 2. Determine which pools to delete
+        const poolsToDelete = Array.from(existingPoolIds).filter(
+          (id) => !desiredPoolIds.has(id)
+        );
+
+        if (poolsToDelete.length > 0) {
+          // Manually delete permissions first to be safe, then pools
+          const { error: deletePermsError } = await supabase
+            .from("PoolPermission")
+            .delete()
+            .in("pool_id", poolsToDelete);
+          if (deletePermsError) handleSupabaseError(deletePermsError);
+
+          const { error: deletePoolsError } = await supabase
+            .from("Pool")
+            .delete()
+            .in("id", poolsToDelete);
+          if (deletePoolsError) handleSupabaseError(deletePoolsError);
+        }
+
+        // 3. Upsert pools and their permissions
+        for (const desiredPool of desiredPools) {
+          const { permissions, ...poolData } = desiredPool;
+          let poolId = poolData.id;
+          const isNewPool = !poolId || !existingPoolIds.has(poolId);
+
+          if (isNewPool) {
+            // INSERT new pool
+            const { data: newPool, error: createError } = await supabase
+              .from("Pool")
+              .insert({
+                event: eventId,
+                name: poolData.name,
+                capacity: poolData.capacity,
+                activation_date: poolData.activation_date?.toISOString(),
+              })
+              .select("id")
+              .single();
+
+            if (createError) handleSupabaseError(createError);
+
+            if (!newPool) {
+              throw new TRPCError({
+                code: "INTERNAL_SERVER_ERROR",
+                message: "Failed to create new pool.",
+              });
+            }
+            poolId = newPool.id;
+          } else {
+            // UPDATE existing pool
+            const { error: updateError } = await supabase
               .from("Pool")
               .update({
-                ...updateData,
-                // Capacity must be positive, so null or 0 are not valid.
-                // Setting it to undefined omits it from the update.
-                capacity: updateData.capacity ? updateData.capacity : undefined,
+                name: poolData.name,
+                capacity: poolData.capacity,
+                activation_date: poolData.activation_date?.toISOString(),
               })
-              .eq("id", id!)
-          );
-        }
+              .eq("id", poolId as string);
 
-        // Delete old pools
-        if (poolsToDelete.length > 0) {
-          operations.push(
-            ctx.supabase.from("Pool").delete().in("id", poolsToDelete)
-          );
-        }
+            if (updateError) handleSupabaseError(updateError);
+          }
 
-        const results = await Promise.all(operations);
-
-        // Check for errors in any of the operations
-        for (const result of results) {
-          if (result.error) {
-            handleSupabaseError(result.error);
+          if (!poolId) {
             throw new TRPCError({
               code: "INTERNAL_SERVER_ERROR",
-              message: "An error occurred while updating pools.",
+              message: "Failed to obtain a pool ID during upsert.",
             });
+          }
+
+          // 4. Synchronize permissions for the upserted pool.
+          // Easiest approach: delete all, then re-insert.
+          const { error: deletePermsError } = await supabase
+            .from("PoolPermission")
+            .delete()
+            .eq("pool_id", poolId);
+
+          if (deletePermsError) handleSupabaseError(deletePermsError);
+
+          if (permissions.length > 0) {
+            const permissionsToInsert = permissions.map((p) => ({
+              pool_id: poolId as string,
+              group_id: p.group_id,
+              year_restriction: p.year_restriction,
+            }));
+            const { error: insertPermsError } = await supabase
+              .from("PoolPermission")
+              .insert(permissionsToInsert);
+
+            if (insertPermsError) handleSupabaseError(insertPermsError);
           }
         }
 
         return { success: true };
       } catch (error) {
+        // Handle both TRPCError and other unexpected errors
+        if (error instanceof TRPCError) throw error;
+
         console.error("Error updating pools for event:", error);
         throw new TRPCError({
           code: "INTERNAL_SERVER_ERROR",
-          message: "Failed to update pools for event",
+          message: "An unexpected error occurred while updating pools.",
         });
       }
     }),

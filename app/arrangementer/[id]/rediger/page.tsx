@@ -19,18 +19,9 @@ export default function EditEventPage({ params }: { params: { id: string } }) {
   const { data: isAdmin, isLoading: isAdminLoading } =
     trpc.admin.isAdmin.useQuery();
 
-  // Fetch the event data
-  const { data: event, isLoading: eventLoading } = trpc.events.getOne.useQuery(
-    Number(eventId)
-  );
-
-  // Fetch pools for the event
-  const { data: pools, isLoading: poolsLoading } =
-    trpc.pools.getByEvent.useQuery(Number(eventId));
-
-  // Fetch registrations for the event
-  const { data: registrations, isLoading: registrationsLoading } =
-    trpc.registrations.getByEvent.useQuery(Number(eventId));
+  // Fetch the event data, including its related pools and permissions
+  const { data: event, isLoading: eventLoading } =
+    trpc.events.getOne.useQuery(Number(eventId));
 
   // Fetch companies for the dropdown
   const { data: companies, isLoading: companiesLoading } =
@@ -59,9 +50,7 @@ export default function EditEventPage({ params }: { params: { id: string } }) {
     groupsLoading ||
     programsLoading ||
     specializationsLoading ||
-    eventLoading ||
-    poolsLoading ||
-    registrationsLoading;
+    eventLoading;
 
   // Transform data for the form
   const transformedPrograms = studyPrograms?.map((program) => ({
@@ -165,25 +154,6 @@ export default function EditEventPage({ params }: { params: { id: string } }) {
     );
   }
 
-  // Convert string dates to Date objects for the form
-  const formDefaultValues = {
-    ...event,
-    start_time: event.start_time ? new Date(event.start_time) : undefined,
-    end_time: event.end_time ? new Date(event.end_time) : undefined,
-    company_full_name: event.Company?.company_name,
-    responsible_full_name:
-      event.Student?.firstname + " " + event.Student?.surname,
-    pools:
-      pools?.map((pool) => ({
-        name: pool.name,
-        capacity: pool.capacity,
-        activation_date: pool.activation_date
-          ? new Date(pool.activation_date)
-          : undefined,
-        permission_group: pool.permission_group,
-      })) || [],
-  };
-
   return (
     <div className="container mx-auto py-8 px-4">
       <div className="mb-6">
@@ -208,7 +178,7 @@ export default function EditEventPage({ params }: { params: { id: string } }) {
           responsibles={students || []}
           groups={groups || []}
           studyPrograms={transformedPrograms || []}
-          defaultValues={formDefaultValues}
+          defaultValues={event}
           isEditing={true}
         />
       </div>

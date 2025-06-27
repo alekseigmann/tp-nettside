@@ -3,7 +3,7 @@
 import { trpc } from "@/server/api/trpc/client";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { FormProvider, useForm } from "react-hook-form";
 import { toast } from "sonner";
 
@@ -34,7 +34,7 @@ interface EventStepperFormProps {
     name: string;
     specializations: { id: number; name: string }[];
   }[];
-  defaultValues?: EventFormValues & { id?: number };
+  defaultValues?: any; // Loosen type to accept raw DB data
   isEditing?: boolean;
 }
 
@@ -74,15 +74,71 @@ export function EventStepperForm({
     },
   ];
 
+  const transformedDefaultValues = useMemo(() => {
+    if (!defaultValues) {
+      return {
+        title: "",
+        description: "",
+        active: false,
+        registration_type: "pools",
+        total_capacity: null,
+        pools: [],
+      };
+    }
+
+    const { pools, total_capacity, ...eventData } = defaultValues;
+    const isPoolBased = total_capacity === null || total_capacity === undefined;
+
+    return {
+      ...eventData,
+      start_time: eventData.start_time ? new Date(eventData.start_time) : null,
+      end_time: eventData.end_time ? new Date(eventData.end_time) : null,
+      registration_type: isPoolBased ? "pools" : "open",
+      total_capacity: total_capacity,
+      company_full_name:
+        eventData.Company?.company_name || "Ukjent bedriftnavn",
+      responsible_full_name:
+        `${eventData.Student?.firstname} ${eventData.Student?.surname}`.trim() ||
+        "Ukjent ansvarlig",
+      pools: (pools || []).map((pool: any) => {
+        // Find the study program this pool belongs to.
+        // We can infer this from the first permission's group ID.
+        let studyProgramId = null;
+        if (pool.PoolPermission && pool.PoolPermission.length > 0) {
+          const firstPermission = pool.PoolPermission[0];
+          const program = studyPrograms.find(
+            (p) =>
+              p.id === firstPermission.group_id ||
+              p.specializations.some((s) => s.id === firstPermission.group_id)
+          );
+          if (program) {
+            studyProgramId = program.id;
+          }
+        }
+
+        return {
+          id: pool.id,
+          name: pool.name || "",
+          capacity: pool.capacity,
+          activation_date: pool.activation_date
+            ? new Date(pool.activation_date)
+            : null,
+          // The raw data from Supabase nests permissions under the table name
+          permissions: (pool.PoolPermission || []).map((p: any) => ({
+            group_id: p.group_id,
+            year_restriction: p.year_restriction,
+          })),
+          // Add the temporary UI field
+          studyProgramId: studyProgramId,
+        };
+      }),
+    };
+  }, [defaultValues, studyPrograms]);
+
   // Initialize the form with default values
   const methods = useForm<EventFormValues>({
     resolver: zodResolver(EventFormSchema),
-    defaultValues: defaultValues || {
-      title: "",
-      description: "",
-      active: false,
-      pools: [],
-    },
+    defaultValues: transformedDefaultValues,
     mode: "onChange",
   });
 
@@ -91,30 +147,15 @@ export function EventStepperForm({
     onSuccess: (data) => {
       if (data?.id) {
         setCreatedEventId(data.id);
-        // Get pools from form state
-        const pools = methods.getValues("pools");
-        if (pools.length > 0) {
-          // Create pools sequentially
-          const createPoolsSequentially = async () => {
-            try {
-              for (const pool of pools) {
-                await createPool.mutateAsync({
-                  ...pool,
-                  event: data.id,
-                });
-              }
-              setIsSubmitting(false);
-              toast.success("Arrangement og påmeldingsgrupper opprettet!");
-              router.push("/arrangementer");
-              router.refresh();
-            } catch (error) {
-              console.error("Error creating pools:", error);
-              toast.error("Feil ved opprettelse av påmeldingsgrupper");
-              setIsSubmitting(false);
-            }
-          };
-          createPoolsSequentially();
+        const { pools, registration_type } = methods.getValues();
+
+        if (registration_type === "pools" && pools.length > 0) {
+          updatePoolsForEvent.mutate({
+            eventId: data.id,
+            pools: pools,
+          });
         } else {
+          // For "open" events or events with no pools
           setIsSubmitting(false);
           toast.success("Arrangement opprettet!");
           router.push("/arrangementer");
@@ -131,39 +172,20 @@ export function EventStepperForm({
     },
   });
 
-  const createPool = trpc.pools.createPool.useMutation({
-    onError: (error) => {
-      toast.error(`Feil ved opprettelse av påmeldingsgruppe: ${error.message}`);
-      setIsSubmitting(false);
-    },
-  });
-
-  const updatePool = trpc.pools.updatePool.useMutation({
-    onError: (error) => {
-      toast.error(`Feil ved oppdatering av påmeldingsgruppe: ${error.message}`);
-      setIsSubmitting(false);
-    },
-  });
-
-  const deletePool = trpc.pools.deletePool.useMutation({
-    onError: (error) => {
-      toast.error(`Feil ved sletting av påmeldingsgruppe: ${error.message}`);
-      setIsSubmitting(false);
-    },
-  });
-
   const updatePoolsForEvent = trpc.pools.updateForEvent.useMutation({
     onSuccess: () => {
       toast.success("Arrangement og påmeldingsgrupper er oppdatert!");
-      router.push(`/arrangementer/${defaultValues?.id}`);
+      if (isEditing) {
+        router.push(`/arrangementer/${defaultValues?.id}`);
+      } else {
+        router.push(`/arrangementer`);
+      }
       router.refresh();
     },
     onError: (error) => {
       toast.error(
         `En feil oppstod ved oppdatering av påmeldingsgrupper: ${error.message}`
       );
-    },
-    onSettled: () => {
       setIsSubmitting(false);
     },
   });
@@ -176,22 +198,20 @@ export function EventStepperForm({
         return;
       }
 
-      const desiredPools = methods.getValues("pools");
+      const { pools, registration_type } = methods.getValues();
 
-      const formattedPools = desiredPools.map((pool) => ({
-        ...pool,
-        activation_date: pool.activation_date
-          ? new Date(pool.activation_date)
-          : null,
-        capacity: pool.capacity || null,
-        permission_group: pool.permission_group || null,
-        year_restriction: pool.year_restriction || null,
-      }));
-
-      updatePoolsForEvent.mutate({
-        eventId: data.id,
-        pools: formattedPools,
-      });
+      if (registration_type === "pools") {
+        updatePoolsForEvent.mutate({
+          eventId: data.id,
+          pools: pools,
+        });
+      } else {
+        // For "open" events, we might need to delete existing pools
+        updatePoolsForEvent.mutate({
+          eventId: data.id,
+          pools: [], // This will clear any existing pools
+        });
+      }
     },
     onError: (error) => {
       toast.error(`Feil ved oppdatering av arrangement: ${error.message}`);
@@ -202,19 +222,33 @@ export function EventStepperForm({
   // Handle form submission
   const handleCreateEvent = async (data: EventFormValues) => {
     setIsSubmitting(true);
-    const formattedData = {
-      ...data,
-      start_time: data.start_time.toISOString(),
-      end_time: data.end_time.toISOString(),
+    const { pools, registration_type, ...eventData } = data;
+
+    const formattedData: Omit<
+      EventFormValues,
+      "pools" | "start_time" | "end_time"
+    > & {
+      start_time: string;
+      end_time: string;
+      total_capacity?: number | null;
+    } = {
+      ...eventData,
+      start_time: eventData.start_time.toISOString(),
+      end_time: eventData.end_time.toISOString(),
+      registration_type: registration_type,
     };
+
+    if (registration_type === "open") {
+      formattedData.total_capacity = data.total_capacity;
+    } else {
+      formattedData.total_capacity = null;
+    }
 
     if (isEditing && defaultValues?.id) {
       // For updates, we just trigger the updateEvent mutation.
-      // The pool logic is handled in its onSuccess callback.
-      const { pools, ...eventData } = formattedData;
       updateEvent.mutate({
         id: defaultValues.id,
-        data: eventData,
+        data: formattedData,
       });
     } else {
       // For creations, trigger the createEvent mutation.
@@ -277,7 +311,7 @@ export function EventStepperForm({
       case 2: // Company
         return ["company", "responsible"];
       case 3: // Pools
-        return ["pools"];
+        return ["pools", "registration_type", "total_capacity"];
       case 4: // Summary
         return [];
       default:
@@ -312,11 +346,7 @@ export function EventStepperForm({
           </StepperContent>
 
           <StepperContent step={3} activeStep={activeStep}>
-            <EventPoolsStep
-              eventId={createdEventId}
-              groups={groups}
-              studyPrograms={studyPrograms}
-            />
+            <EventPoolsStep studyPrograms={studyPrograms} />
           </StepperContent>
 
           <StepperContent step={4} activeStep={activeStep}>
@@ -332,10 +362,7 @@ export function EventStepperForm({
             onNext={handleNext}
             onPrevious={handlePrevious}
             isNextDisabled={
-              (activeStep < 3 && methods.formState.isSubmitting) ||
-              isSubmitting ||
-              (activeStep === 3 &&
-                (methods.getValues("pools") || []).length === 0)
+              (activeStep < 3 && methods.formState.isSubmitting) || isSubmitting
             }
             isPreviousDisabled={false}
             isLoading={
