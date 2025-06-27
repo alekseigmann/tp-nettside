@@ -32,10 +32,24 @@ export default function SupportTable({ cases }: SupportTableProps) {
       },
     });
 
+    const handleDeleteAll = async () => {
+    if (confirm("Er du sikker på at du vil slette alle saker? Dette kan ikke angres.")) {
+      try {
+          await deleteallcases.mutateAsync();
+        } catch (error) {
+          console.error("Error deleting all cases:", error);
+          toast.error("Noe gikk galt ved sletting av saker.");
+        }
+    }
+      
+    };
+
 
   return (
-    <div>
-      <Button>Slett alle</Button> 
+    <div className="container mx-auto py-10 px-4">
+      <div className="flex flex-row w-full justify-end mb-6">
+        <Button className="bg-red-500" onClick={handleDeleteAll}>Slett alle</Button> 
+      </div>
       <Table className="w-full border border-gray-300 shadow-md">             
         <TableHeader>
           <TableRow noHover={true}>
