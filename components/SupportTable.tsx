@@ -15,11 +15,14 @@ import { Button } from "./ui/button";
 import { trpc } from "@/server/api/trpc/client";
 import { toast } from "sonner";
 import { format } from 'date-fns';
+import Link from 'next/link';
+import { useRouter } from "next/navigation";
 
 type SupportTableProps = {
   cases: SupportCase[];
 };
 export default function SupportTable({ cases }: SupportTableProps) {
+  const router = useRouter();
 
   const deleteallcases = 
     trpc.supportcase.deleteAll.useMutation({
@@ -32,7 +35,7 @@ export default function SupportTable({ cases }: SupportTableProps) {
       },
     });
 
-    const handleDeleteAll = async () => {
+  const handleDeleteAll = async () => {
     if (confirm("Er du sikker på at du vil slette alle saker? Dette kan ikke angres.")) {
       try {
           await deleteallcases.mutateAsync();
@@ -44,6 +47,10 @@ export default function SupportTable({ cases }: SupportTableProps) {
       
     };
 
+  const handleRowClick = (id: number) => {
+    router.push(`/admin/support/${id}`);
+  };
+
 
   return (
     <div className="container mx-auto py-10 px-4">
@@ -51,8 +58,8 @@ export default function SupportTable({ cases }: SupportTableProps) {
         <Button className="bg-red-500" onClick={handleDeleteAll}>Slett alle</Button> 
       </div>
       <Table className="w-full border border-gray-300 shadow-md">             
-        <TableHeader>
-          <TableRow noHover={true}>
+        <TableHeader className="border border-tpBlue">
+          <TableRow className="border border-tpBlue" noHover={true}>
             <TableHead>Type</TableHead>
             <TableHead>Tidspunkt</TableHead>
             <TableHead>Innsender</TableHead>
@@ -60,9 +67,9 @@ export default function SupportTable({ cases }: SupportTableProps) {
             <TableHead>Siste respons</TableHead>
           </TableRow>
         </TableHeader>
-        <TableBody>
+        <TableBody className="border border-tpBlue">
           {cases.map((supportCase) => (
-            <TableRow className="cursor-pointer" key={supportCase.id}>
+            <TableRow onClick={() => handleRowClick(supportCase.id)} className="cursor-pointer hover:bg-slate-200 border border-tpBlue rounded-lg" key={supportCase.id}>
               <TableCell>{supportCase.type}</TableCell>
               <TableCell>
                 {format(new Date(supportCase.created_at), 'yyyy-MM-dd HH:mm:ss')}
