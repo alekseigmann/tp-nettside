@@ -4,6 +4,8 @@ import { useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { trpc } from "@/server/api/trpc/client";
+import { SupportCase } from "@/app/global";
+import { parse } from "path";
 
 
 
@@ -15,6 +17,9 @@ export default function SupportCasePage() {
   const [isAddCommentDialogOpen, setIsAddCommentDialogOpen] = useState(false);
   const [newComment, setNewComment] = useState("");
 
+  const { data: supportCase, error } = trpc.supportcase.getOne.useQuery(parseInt(caseId));
+
+  console.log("Support Case Data:", supportCase);
 //   tRPC queries and mutations - we trust middleware handles auth
 //   const { data: supportCase } = trpc.supportcase.getOne.useQuery(caseId);
 //   const { data: comments, refetch: refetchComments } = trpc.supportcase.getComments.useQuery(caseId);
@@ -36,9 +41,16 @@ export default function SupportCasePage() {
 //     addCommentMutation.mutate({ caseId, content: newComment });
 //   };
 
+
+ // Show loading UI if userDetails is still undefined
+  if (!supportCase) {
+    return null; // This will let the loading.tsx handle the loading state
+  }
+
   return (
     <div>
-        {caseId}
+        {supportCase.type}
+        halla
     </div>
   )
 };
