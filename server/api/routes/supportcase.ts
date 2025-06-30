@@ -47,10 +47,10 @@ export const supportcaseRouter = createTRPCRouter({
       }
     }),
 
-
+  // Fetches all support cases
   getAll: baseProcedure.query(async ({ ctx }) => {
     try {
-      const result = await ctx.supabase.from("SupportCase").select("*");
+      const result = await ctx.supabase.from("SupportCase").select("*, Student:student(*)");
       if (result.error) handleSupabaseError(result.error);
       return result.data;
     } catch (error) {
@@ -59,6 +59,7 @@ export const supportcaseRouter = createTRPCRouter({
     }
   }),
 
+  //Fetches a single support case by ID, including related messages
   getOne: baseProcedure.input(z.number()).query(async ({ ctx, input }) => {
     try {
       const result = await ctx.supabase
@@ -74,6 +75,25 @@ export const supportcaseRouter = createTRPCRouter({
     }
   }),
 
+  // Fetches a single support case by ID, including the related student information
+  getWithStudent: protectedProcedure
+  .input(z.number())
+  .query(async ({ ctx, input }) => {
+    const { data, error } = await ctx.supabase
+      .from("SupportCase")
+      .select("*, student:student(*)") // henter alle kolonner fra SupportCase + relasjonen
+      .eq("id", input)
+      .single();
+
+    if (error) {
+      console.error("Feil ved henting av supportcase med student:", error);
+      throw new Error("Klarte ikke hente supportcase med student");
+    }
+
+    return data;
+  }),
+
+  // Creates a new support case and sends a notification to Slack
   create: protectedProcedure.input(supportCaseSchema).mutation(async ({ ctx, input }) => {
     try {
       const { data, error } = await ctx.supabase
@@ -98,6 +118,7 @@ export const supportcaseRouter = createTRPCRouter({
     }
   }),
 
+  // Updates an existing support case
   update: protectedProcedure.input(z.object({
     id: z.number(),
     data: supportCaseSchema.partial(),
@@ -116,6 +137,7 @@ export const supportcaseRouter = createTRPCRouter({
     }
   }),
 
+  // Deletes a support case by ID
   delete: protectedProcedure.input(z.number()).mutation(async ({ ctx, input }) => {
     try {
       const { error } = await ctx.supabase.from("SupportCase").delete().eq("id", input);
@@ -127,6 +149,7 @@ export const supportcaseRouter = createTRPCRouter({
     }
   }),
 
+// Deletes all support cases
   deleteAll: protectedProcedure.mutation(async ({ ctx }) => {
   try {
     const { error } = await ctx.supabase.from("SupportCase").delete().neq("id", null);

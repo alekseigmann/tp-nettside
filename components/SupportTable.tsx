@@ -19,7 +19,7 @@ import Link from 'next/link';
 import { useRouter } from "next/navigation";
 
 type SupportTableProps = {
-  cases: SupportCase[];
+  cases: any[];
 };
 export default function SupportTable({ cases }: SupportTableProps) {
   const router = useRouter();
@@ -51,6 +51,8 @@ export default function SupportTable({ cases }: SupportTableProps) {
     router.push(`/admin/support/${id}`);
   };
 
+  console.log(cases);
+
 
   return (
     <div className="container mx-auto py-10 px-4">
@@ -74,7 +76,7 @@ export default function SupportTable({ cases }: SupportTableProps) {
               <TableCell>
                 {format(new Date(supportCase.created_at), 'yyyy-MM-dd HH:mm:ss')}
               </TableCell>
-              <TableCell>{supportCase.student}</TableCell>
+              <TableCell>{supportCase.Student?.firstname}</TableCell>
               <TableCell>
                 {supportCase.status ? (
                   <CheckIcon className="text-green-500" />

@@ -1,56 +1,139 @@
 "use client";
 
 import { useState } from "react";
-import { useParams, useRouter } from "next/navigation";
+import { useParams } from "next/navigation";
 import { toast } from "sonner";
 import { trpc } from "@/server/api/trpc/client";
-import { SupportCase } from "@/app/global";
-import { parse } from "path";
+import { Button } from "@/components/ui/button";
 
-
+const predefinedReplies = [
+  "Hei! Jeg har åpnet slik at du kan velge riktig linje fra 'min profil'. Om det skulle være noe mer du lurer på, ikke nøl med å ta kontakt :)",
+  "Hello, I have now opened so you can change your study line.",
+  `Hei, Det er bedriften selv som bestemmer hvilke linjer og årstrinn som skal inviteres.`
+];
 
 export default function SupportCasePage() {
   const params = useParams();
-  const router = useRouter();
   const caseId = params.id as string;
 
-  const [isAddCommentDialogOpen, setIsAddCommentDialogOpen] = useState(false);
   const [newComment, setNewComment] = useState("");
 
-  const { data: supportCase, error } = trpc.supportcase.getOne.useQuery(parseInt(caseId));
+  const { data: supportCase } = trpc.supportcase.getWithStudent.useQuery(parseInt(caseId));
+  const { data: comments, refetch: refetchComments } = trpc.supportmessage.getByCase.useQuery(parseInt(caseId));
 
-  console.log("Support Case Data:", supportCase);
-//   tRPC queries and mutations - we trust middleware handles auth
-//   const { data: supportCase } = trpc.supportcase.getOne.useQuery(caseId);
-//   const { data: comments, refetch: refetchComments } = trpc.supportcase.getComments.useQuery(caseId);
+  const addCommentMutation = trpc.supportmessage.create.useMutation({
+    onSuccess: () => {
+      refetchComments();
+      setNewComment("");
+      toast.success("Kommentar lagt til");
+    },
+    onError: (error) => {
+      toast.error(`Feil ved lagring av kommentar: ${error.message}`);
+    },
+  });
 
-//   const addCommentMutation = trpc.supportcase.addComment.useMutation({
-//     onSuccess: () => {
-//       refetchComments();
-//       setIsAddCommentDialogOpen(false);
-//       setNewComment("");
-//       toast.success("Kommentar lagt til");
-//     },
-//     onError: (error) => {
-//       toast.error(`Feil ved lagring av kommentar: ${error.message}`);
-//     },
-//   });
+  const markAsResolvedMutation = trpc.supportcase.update.useMutation({
+    onSuccess: () => {
+      toast.success("Saken er nå markert som løst");
+    },
+    onError: (error) => {
+      toast.error(`Feil ved oppdatering av saken: ${error.message}`);
+    },
+  })
 
-//   const handleAddComment = () => {
-//     if (newComment.trim() === "") return;
-//     addCommentMutation.mutate({ caseId, content: newComment });
-//   };
+  const handleAddComment = () => {
+    if (!newComment.trim()) return;
+    addCommentMutation.mutate({
+      support_case: parseInt(caseId),
+      is_admin: true,
+      text: newComment.trim(),
+    });
+  };
 
-
- // Show loading UI if userDetails is still undefined
-  if (!supportCase) {
-    return null; // This will let the loading.tsx handle the loading state
+  const handleResolveCase = () => {
+    if (!supportCase) return;
+    const supportcase = {
+      ...supportCase,
+      student: supportCase.student.id, 
+      status: true, // Assuming status true means resolved
+    }
+    markAsResolvedMutation.mutate({
+      id: supportCase.id,
+      data: supportcase,
+    });
   }
 
+  const insertPredefinedReply = (text: string) => {
+    setNewComment(text);
+  };
+
+  if (!supportCase) return null;
+
   return (
-    <div>
-        {supportCase.type}
-        halla
+    <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 p-8">
+      {/* Left: Case Details and Comments */}
+      <div className="lg:col-span-2 space-y-6">
+        <div>
+          <div className="flex items-center justify-between">
+            <h1 className="text-2xl font-bold">Supportsak #{supportCase.id}</h1>
+            <div className="flex gap-2">
+              <Button onClick={handleResolveCase} className="bg-tpGreen">Marker som løst</Button>
+              <Button className="bg-tpBlue">Åpne studievalg</Button>
+            </div>
+          </div>
+          <div className="mt-4 p-4 border bg-white rounded-xl shadow-sm space-y-1">
+            <p><strong>Type:</strong> {supportCase.type}</p>
+            <p><strong>Status:</strong> {supportCase.status ? "Løst" : "Åpen"}</p>
+            <p><strong>Opprettet:</strong> {new Date(supportCase.created_at).toLocaleString()}</p>
+            <p><strong>Henvendelse:</strong> {supportCase.inquiry}</p>
+            <p><strong>Student ID:</strong> {supportCase.student.firstname}</p>
+          </div>
+        </div>
+
+        <div>
+          <h2 className="text-xl font-semibold mb-2">Meldinger</h2>
+          <div className="space-y-3">
+            {comments?.map((msg) => (
+              <div key={msg.id} className="border p-3 rounded-md bg-gray-50">
+                <p className="text-sm text-gray-500">{new Date(msg.created_at).toLocaleString()}</p>
+                <p className="mt-1">{msg.text}</p>
+                <p className="text-xs text-gray-400">{msg.is_admin ? "Admin" : "Student"}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Right: Add Comment and Predefined Replies */}
+      <div className="space-y-6">
+        <div>
+          <h3 className="text-lg font-semibold mb-2">Legg til kommentar</h3>
+          <textarea
+            className="w-full p-2 border rounded-md"
+            rows={5}
+            value={newComment}
+            onChange={(e) => setNewComment(e.target.value)}
+          />
+          <Button onClick={handleAddComment} className="mt-2 w-full">
+            Send kommentar
+          </Button>
+        </div>
+
+        <div>
+          <h3 className="text-lg font-semibold mb-2">Lagrede svar</h3>
+          <div className="space-y-2">
+            {predefinedReplies.map((reply, idx) => (
+              <button
+                key={idx}
+                onClick={() => insertPredefinedReply(reply)}
+                className="text-left w-full border p-3 rounded-md bg-gray-100 hover:bg-gray-200 text-sm"
+              >
+                {reply}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
     </div>
-  )
-};
+  );
+}
