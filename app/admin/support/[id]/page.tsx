@@ -55,7 +55,7 @@ export default function SupportCasePage() {
     const supportcase = {
       ...supportCase,
       student: supportCase.student.id, 
-      status: true, // Assuming status true means resolved
+      resolved: true, // Assuming status true means resolved
     }
     markAsResolvedMutation.mutate({
       id: supportCase.id,

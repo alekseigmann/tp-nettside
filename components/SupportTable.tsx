@@ -28,7 +28,7 @@ export default function SupportTable({ cases }: SupportTableProps) {
     trpc.supportcase.deleteAll.useMutation({
       onSuccess: () => {
         toast.success("Alle saker slettet");
-        //Oppdatere siden
+        router.refresh();
       },
       onError: (error) => {
         toast.error(`Kunne ikke slette saker: ${error.message}`);
@@ -51,9 +51,6 @@ export default function SupportTable({ cases }: SupportTableProps) {
     router.push(`/admin/support/${id}`);
   };
 
-  console.log(cases);
-
-
   return (
     <div className="container mx-auto py-10 px-4">
       <div className="flex flex-row w-full justify-end mb-6">
@@ -70,7 +67,8 @@ export default function SupportTable({ cases }: SupportTableProps) {
           </TableRow>
         </TableHeader>
         <TableBody className="border border-tpBlue">
-          {cases.map((supportCase) => (
+          {[...cases].sort((a, b) => Number(a.resolved) - Number(b.resolved))
+          .map((supportCase) => (
             <TableRow onClick={() => handleRowClick(supportCase.id)} className="cursor-pointer hover:bg-slate-200 border border-tpBlue rounded-lg" key={supportCase.id}>
               <TableCell>{supportCase.type}</TableCell>
               <TableCell>
@@ -78,7 +76,7 @@ export default function SupportTable({ cases }: SupportTableProps) {
               </TableCell>
               <TableCell>{supportCase.Student?.firstname}</TableCell>
               <TableCell>
-                {supportCase.status ? (
+                {supportCase.resolved ? (
                   <CheckIcon className="text-green-500" />
                 ) : (
                   <CloseIcon className="text-red-500" />

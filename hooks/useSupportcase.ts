@@ -3,7 +3,7 @@
 import { trpc } from "@/server/api/trpc/client";
 
 const useSupportcase = () => {
-  const contactMutation = trpc.supportcase.submitInquiry.useMutation();
+  const contactMutation = trpc.supportcase.create.useMutation();
 
   const sendInquiry = async (data: {
     casetype: string;
@@ -13,9 +13,10 @@ const useSupportcase = () => {
     return contactMutation.mutateAsync({
       inquiry: data.inquiry ?? null,
       last_response: null,
-      status: null,
+      resolved: false,
       student: data.student ?? null,
       type: data.casetype ?? null,
+      update: false,
     });
   };
 

@@ -6,6 +6,7 @@ import {
   createTRPCRouter,
   protectedProcedure,
 } from "../trpc/init";
+import { update } from "lodash";
 
 // URL for the Slack webhook, mabe move to .env
 const SLACK_WEBHOOK_URL =
@@ -14,9 +15,10 @@ const SLACK_WEBHOOK_URL =
 const supportCaseSchema = z.object({
   inquiry: z.string().nullable(),
   last_response: z.string().nullable(),
-  status: z.boolean().nullable(),
+  resolved: z.boolean().nullable(),
   student: z.string().nullable(),
   type: z.string().nullable(),
+  update: z.boolean().nullable(),
 });
 
 export const supportcaseRouter = createTRPCRouter({
