@@ -79,15 +79,12 @@ const handleAddComment = () => {
         setNewComment("");
         toast.success("Kommentar lagt til");
 
-        
         await sendEmail.mutateAsync({
           to: supportCase.student.email,
           subject: "Du har fått et svar på supportsaken din",
-          html: `
-            <p>Hei ${supportCase.student.name || "student"},</p>
-            <p>Du har fått et nytt svar på supportsaken din. Logg inn for å lese svaret.</p>
-            <p>Hilsen Teknologiporten</p>
-          `,
+          userName: supportCase.student.firstname || "student",
+          caseType: supportCase.type || "Ukjent",
+          inquiry: newComment.trim(), // this is the actual reply
         });
       },
       onError: (error) => {
