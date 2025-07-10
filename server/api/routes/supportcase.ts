@@ -6,7 +6,8 @@ import {
   createTRPCRouter,
   protectedProcedure,
 } from "../trpc/init";
-import { update } from "lodash";
+import { Resend } from 'resend';
+const resend = new Resend(process.env.RESEND_API_KEY!);
 
 // URL for the Slack webhook, mabe move to .env
 const SLACK_WEBHOOK_URL =
@@ -165,4 +166,49 @@ export const supportcaseRouter = createTRPCRouter({
     });
   }
 }),
+
+solve: protectedProcedure.input(z.number()).mutation(async ({ ctx, input }) => {
+  try {
+    const { data, error } = await ctx.supabase
+      .from("SupportCase")
+      .update({ resolved: true })
+      .eq("id", input)
+      .select();
+
+    if (error) handleSupabaseError(error);
+
+    const caseData = data?.[0];
+
+    // 📨 Fetch user's email (assuming you have a relation to Student/User table)
+    const { data: userData, error: userError } = await ctx.supabase
+      .from("User") // or "Student", depends on your schema
+      .select("email, name")
+      .eq("id", caseData?.student_id)
+      .single();
+
+    if (userError || !userData?.email) {
+      console.warn("Could not fetch email for supportcase");
+      return caseData;
+    }
+
+    // 📨 Send the email
+    await resend.emails.send({
+      from: "support@teknologiporten.com",
+      to: [userData.email],
+      subject: "Din supportsak er løst",
+      html: `<p>Hei ${userData.name || "student"},</p>
+             <p>Vi har nå løst din supportsak. Gå til portalen for å se detaljer.</p>
+             <p>Hilsen Teknologiporten</p>`,
+    });
+
+    return caseData;
+  } catch (error) {
+    console.error("Error solving support case:", error);
+    throw new TRPCError({
+      code: "INTERNAL_SERVER_ERROR",
+      message: "Failed to solve support case",
+    });
+  }
+}),
+
 });

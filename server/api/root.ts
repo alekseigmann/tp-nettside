@@ -11,6 +11,7 @@ import { penaltiesRouter } from "./routes/penalties";
 import { supportcaseRouter } from "./routes/supportcase";
 import { createCallerFactory, createTRPCRouter } from "./trpc/init";
 import { supportMessagesRouter } from "./routes/supportmessage";
+import { emailRouter } from "./routes/email";
 
 export const appRouter = createTRPCRouter({
   students: studentsRouter,
@@ -25,6 +26,7 @@ export const appRouter = createTRPCRouter({
   penalties: penaltiesRouter,
   supportcase: supportcaseRouter,
   supportmessage: supportMessagesRouter,
+  email: emailRouter,
 });
 // export type definition of API
 export type AppRouter = typeof appRouter;

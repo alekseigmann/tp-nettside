@@ -1,10 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { toast } from "sonner";
 import { trpc } from "@/server/api/trpc/client";
 import { Button } from "@/components/ui/button";
+import { set } from "lodash";
+
 
 const predefinedReplies = [
   "Hei! Jeg har åpnet slik at du kan velge riktig linje fra 'min profil'. Om det skulle være noe mer du lurer på, ikke nøl med å ta kontakt :)",
@@ -15,11 +17,14 @@ const predefinedReplies = [
 export default function SupportCasePage() {
   const params = useParams();
   const caseId = params.id as string;
+  const sendEmail = trpc.email.send.useMutation();
+
 
   const [newComment, setNewComment] = useState("");
 
   const { data: supportCase } = trpc.supportcase.getWithStudent.useQuery(parseInt(caseId));
   const { data: comments, refetch: refetchComments } = trpc.supportmessage.getByCase.useQuery(parseInt(caseId));
+  
 
   const addCommentMutation = trpc.supportmessage.create.useMutation({
     onSuccess: () => {
@@ -59,14 +64,38 @@ export default function SupportCasePage() {
     },
   });
 
-  const handleAddComment = () => {
-    if (!newComment.trim()) return;
-    addCommentMutation.mutate({
+const handleAddComment = () => {
+  if (!newComment.trim() || !supportCase?.student?.email) return;
+
+  addCommentMutation.mutate(
+    {
       support_case: parseInt(caseId),
       is_admin: true,
       text: newComment.trim(),
-    });
-  };
+    },
+    {
+      onSuccess: async () => {
+        refetchComments();
+        setNewComment("");
+        toast.success("Kommentar lagt til");
+
+        
+        await sendEmail.mutateAsync({
+          to: supportCase.student.email,
+          subject: "Du har fått et svar på supportsaken din",
+          html: `
+            <p>Hei ${supportCase.student.name || "student"},</p>
+            <p>Du har fått et nytt svar på supportsaken din. Logg inn for å lese svaret.</p>
+            <p>Hilsen Teknologiporten</p>
+          `,
+        });
+      },
+      onError: (error) => {
+        toast.error(`Feil ved lagring av kommentar: ${error.message}`);
+      },
+    }
+  );
+};
 
   const handleResolveCase = () => {
     if (!supportCase) return;
