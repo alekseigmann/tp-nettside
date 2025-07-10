@@ -21,7 +21,17 @@ export default async function SupportPage() {
     ])
 
     if(!supportcases || supportcases.length === 0) {
-        return <p>No support cases found.</p>;
+            return (
+                <div className="container mx-auto py-10 px-4">
+                    <div className=" flex flex-col md:flex-row justify-between items-start md:items-center mb-2 gap-4">
+                        <h1 className="text-3xl font-bold">Supportsaker</h1>
+                    </div>
+
+                    <div className="mb-8 mt-14">
+                        <p className="text-xl">Ingen saker!</p>
+                    </div>
+                </div>
+                );
     }
 
     return (
@@ -33,7 +43,6 @@ export default async function SupportPage() {
         <div className="mb-8">
             <SupportTable cases={supportcases} />
         </div>
-
     </div>
     );
 }
