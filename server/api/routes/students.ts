@@ -414,4 +414,20 @@ export const studentsRouter = createTRPCRouter({
     }
     return result.data;
   }),
+
+  resetLastYearChange: baseProcedure
+  .input(z.object({ id: z.string() }))
+  .mutation(async ({ ctx, input }) => {
+    const { error } = await ctx.supabase
+      .from("Student")
+      .update({ last_year_change: null })
+      .eq("id", input.id);
+
+    if (error) {
+      console.error("[TRPC] Error resetting last_year_change:", error);
+      throw new Error(`Failed to reset last_year_change: ${error.message}`);
+    }
+
+    return { success: true };
+  }),
 });

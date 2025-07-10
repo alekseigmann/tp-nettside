@@ -41,6 +41,24 @@ export default function SupportCasePage() {
     },
   })
 
+  const openStudySelectionMutation = trpc.students.resetLastYearChange.useMutation({
+    onSuccess: () => {
+      toast.success("Studievalg åpnet for endring");
+    },
+    onError: (error) => {
+      toast.error(`Feil ved åpning av studievalg: ${error.message}`);
+    },
+  });
+
+  const openMembershitpMutation = trpc.memberships.resetLastChangedByStudentId.useMutation({
+    onSuccess: () => {
+      toast.success("Medlemskap åpnet for endring");
+    },
+    onError: (error) => {
+      toast.error(`Feil ved åpning av medlemskap: ${error.message}`);
+    },
+  });
+
   const handleAddComment = () => {
     if (!newComment.trim()) return;
     addCommentMutation.mutate({
@@ -63,6 +81,17 @@ export default function SupportCasePage() {
     });
   }
 
+  const handleOpenStudySelection = () => {
+    if (!supportCase) return;
+    openStudySelectionMutation.mutate({
+      id: supportCase.student.id,
+    });
+    openMembershitpMutation.mutate({
+      studentId: supportCase.student.id,
+    });
+    toast.success("Studievalg og medlemskap åpnet for endring");
+  };
+
   const insertPredefinedReply = (text: string) => {
     setNewComment(text);
   };
@@ -78,7 +107,7 @@ export default function SupportCasePage() {
             <h1 className="text-2xl font-bold">Supportsak #{supportCase.id}</h1>
             <div className="flex gap-2">
               <Button onClick={handleResolveCase} className="bg-tpGreen">Marker som løst</Button>
-              <Button className="bg-tpBlue">Åpne studievalg</Button>
+              <Button onClick={handleOpenStudySelection} className="bg-tpBlue">Åpne studievalg</Button>
             </div>
           </div>
           <div className="mt-4 p-4 border bg-white rounded-xl shadow-sm space-y-1">
