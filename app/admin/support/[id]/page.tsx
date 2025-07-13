@@ -75,17 +75,23 @@ const handleAddComment = () => {
     },
     {
       onSuccess: async () => {
+        try {
+          await sendEmail.mutateAsync({
+            to: supportCase.student.email,
+            subject: "Du har fått et svar på supportsaken din",
+            userName: supportCase.student.firstname || "student",
+            caseType: supportCase.type || "Ukjent",
+            inquiry: newComment.trim(),
+          });
+
+          toast.success("Kommentar og epost sendt");
+        } catch (emailError) {
+          console.error("Email sending failed:", emailError);
+          toast.error("Kommentar lagt til, men eposten ble ikke sendt");
+        }
+
         refetchComments();
         setNewComment("");
-        toast.success("Kommentar lagt til");
-
-        await sendEmail.mutateAsync({
-          to: supportCase.student.email,
-          subject: "Du har fått et svar på supportsaken din",
-          userName: supportCase.student.firstname || "student",
-          caseType: supportCase.type || "Ukjent",
-          inquiry: newComment.trim(), // this is the actual reply
-        });
       },
       onError: (error) => {
         toast.error(`Feil ved lagring av kommentar: ${error.message}`);
