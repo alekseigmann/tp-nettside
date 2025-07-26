@@ -154,7 +154,7 @@ const handleAddComment = () => {
         <div>
           <h2 className="text-xl font-semibold mb-2">Meldinger</h2>
           <div className="space-y-3">
-            {comments?.map((msg) => (
+            {comments?.sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()).map((msg) => (
               <div key={msg.id} className="border p-3 rounded-md bg-gray-50">
                 <p className="text-sm text-gray-500">{new Date(msg.created_at).toLocaleString()}</p>
                 <p className="mt-1">{msg.text}</p>
