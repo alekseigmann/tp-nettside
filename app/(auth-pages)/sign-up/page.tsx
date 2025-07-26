@@ -26,23 +26,22 @@ export default function SignUp() {
   const successParam = searchParams.get("success");
   const [isLoading, setIsLoading] = useState(false);
 
+  // hint state
+  const [email, setEmail] = useState("");
+  const [showSuggestion, setShowSuggestion] = useState(false);
+
   // State for the form
   const [selectedProgram, setSelectedProgram] = useState<number | null>(null);
-  const [selectedSpecialization, setSelectedSpecialization] = useState<
-    number | null
-  >(null);
+  const [selectedSpecialization, setSelectedSpecialization] = useState<number | null>(null);
   const [hasSpecializations, setHasSpecializations] = useState(false);
 
   // Fetch study programs
   const { getStudyPrograms, getSpecializations } = useGroups();
-  const { data: studyPrograms, isLoading: programsLoading } =
-    getStudyPrograms();
+  const { data: studyPrograms, isLoading: programsLoading } = getStudyPrograms();
 
   // Fetch specializations when program is selected
-  const { data: specializations, isLoading: specializationsLoading } =
-    getSpecializations(selectedProgram || 0);
+  const { data: specializations, isLoading: specializationsLoading } = getSpecializations(selectedProgram || 0);
 
-  // Update specialization options when a program is selected
   useEffect(() => {
     if (specializations && specializations.length > 0) {
       setHasSpecializations(true);
@@ -52,30 +51,38 @@ export default function SignUp() {
     }
   }, [specializations]);
 
-  // Show toast notifications if there are error or success messages in URL params
   useEffect(() => {
     if (errorParam) {
       toast.error(errorParam);
-      router.replace("/sign-up"); // Remove the query params
-      setIsLoading(false); // Reset loading state if there was an error
+      router.replace("/sign-up");
+      setIsLoading(false);
     }
     if (successParam) {
       toast.success(successParam, {
-        description:
-          "Din konto vil bli aktivert når du bekrefter e-posten din.",
-        duration: 6000, // Show for 6 seconds to ensure user sees it
+        description: "Din konto vil bli aktivert når du bekrefter e-posten din.",
+        duration: 6000,
       });
-      // Redirect to home page after showing the success toast
       router.replace("/");
-      setIsLoading(false); // Reset loading state on success
+      setIsLoading(false);
     }
   }, [errorParam, successParam, router]);
 
-  // Custom form submission handler
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    setIsLoading(true); // Set loading state when form is submitted
+    setIsLoading(true);
+
     const formData = new FormData(event.currentTarget);
+    const emailValue = formData.get("email") as string;
+
+    if (
+      !emailValue.endsWith("@stud.ntnu.no") &&
+      !emailValue.endsWith("@ntnu.no")
+    ) {
+      toast.error("Du må bruke en NTNU-e-post som slutter på @stud.ntnu.no eller @ntnu.no.");
+      setIsLoading(false);
+      return;
+    }
+
     await signUpAction(formData);
   };
 
@@ -134,7 +141,8 @@ export default function SignUp() {
             </div>
           </div>
 
-          <div className="space-y-2">
+          {/* Email with hint */}
+          <div className="space-y-2 relative">
             <Label htmlFor="email">E-post</Label>
             <Input
               id="email"
@@ -144,9 +152,28 @@ export default function SignUp() {
               className="border-2 border-tpBlue/50 focus:border-tpBlue focus:ring-2 focus:ring-tpBlue/20"
               required
               disabled={isLoading}
+              value={email}
+              onChange={(e) => {
+                setEmail(e.target.value);
+                setShowSuggestion(
+                  e.target.value.length > 0 && !e.target.value.includes("@")
+                );
+              }}
             />
+            {showSuggestion && (
+              <div
+                className="absolute top-full mt-1 bg-white border border-gray-300 rounded shadow p-2 text-sm cursor-pointer hover:bg-gray-100"
+                onClick={() => {
+                  setEmail(email + "@ntnu.no");
+                  setShowSuggestion(false);
+                }}
+              >
+                {email}@ntnu.no
+              </div>
+            )}
           </div>
 
+          {/* Password */}
           <div className="space-y-2">
             <Label htmlFor="password">Passord</Label>
             <Input
@@ -207,7 +234,7 @@ export default function SignUp() {
             </Select>
           </div>
 
-          {/* Specialization - only shown if the selected program has specializations */}
+          {/* Specialization */}
           {hasSpecializations && (
             <div className="space-y-2">
               <Label htmlFor="specializationId">Spesialisering</Label>
@@ -238,6 +265,7 @@ export default function SignUp() {
             </div>
           )}
 
+          {/* Submit */}
           <Button
             type="submit"
             className="w-full bg-tpBlue hover:bg-tpBlue/90 text-white"
