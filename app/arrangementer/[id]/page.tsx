@@ -278,7 +278,7 @@ export default async function EventPage({
                             <TableHeader>
                               <TableRow>
                                 <TableHead>Påmeldingsgruppe</TableHead>
-                                
+
                                 <TableHead>Kvalifiserte grupper</TableHead>
                                 <TableHead className="text-right">
                                   Plasser
@@ -301,7 +301,7 @@ export default async function EventPage({
                                       (
                                         acc: Record<string, number[]>,
                                         p: {
-                                          Group: { name:string } | null;
+                                          Group: { name: string } | null;
                                           year_restriction: number;
                                         }
                                       ) => {
@@ -316,17 +316,16 @@ export default async function EventPage({
                                       {} as Record<string, number[]>
                                     );
 
-                                  const permissionsText = Object.entries(
-                                    permissionsByGroup
-                                  )
-                                    .map(([groupName, years]) => {
-                                      const yearText =
-                                        years.length > 0
-                                          ? `${years.sort().join(", ")}. år`
-                                          : "";
-                                      return `${groupName} (${yearText})`;
-                                    })
-                                    .join("; ") || "Alle";
+                                  const permissionsText =
+                                    Object.entries(permissionsByGroup)
+                                      .map(([groupName, years]) => {
+                                        const yearText =
+                                          years.length > 0
+                                            ? `${years.sort().join(", ")}. år`
+                                            : "";
+                                        return `${groupName} (${yearText})`;
+                                      })
+                                      .join("; ") || "Alle";
 
                                   return (
                                     <TableRow key={pool.id}>
@@ -394,8 +393,7 @@ export default async function EventPage({
                                   const activationDate = new Date(
                                     pool.activation_date!
                                   );
-                                  const isActive =
-                                    activationDate <= new Date();
+                                  const isActive = activationDate <= new Date();
                                   return (
                                     <Badge
                                       key={pool.id}
@@ -424,10 +422,7 @@ export default async function EventPage({
                               )
                           )}
                         </div>
-                        <EventRegistration
-                          event={event}
-                          user={user}
-                        />
+                        <EventRegistration event={event} user={user} />
                       </div>
                     </div>
                   </div>

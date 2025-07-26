@@ -144,7 +144,8 @@ export const EventFormSchema = z
       if (data.pools.length > 0) {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
-          message: "Pools må være tomme for arrangementer som er åpne for alle.",
+          message:
+            "Pools må være tomme for arrangementer som er åpne for alle.",
           path: ["pools"],
         });
       }
@@ -227,7 +228,10 @@ export const EventUpdateSchema = z
             return;
           }
 
-          if (data.total_capacity !== undefined && data.total_capacity === null) {
+          if (
+            data.total_capacity !== undefined &&
+            data.total_capacity === null
+          ) {
             ctx.addIssue({
               code: z.ZodIssueCode.custom,
               message: "Total kapasitet kan ikke være null.",

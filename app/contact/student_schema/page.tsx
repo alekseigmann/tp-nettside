@@ -5,14 +5,13 @@ import useSupportcase from "@/hooks/useSupportcase";
 import { createClient } from "@/utils/supabase/client";
 import { User } from "@supabase/supabase-js";
 import { useRouter } from "next/navigation";
-import {useEffect, useState } from "react";
-
+import { useEffect, useState } from "react";
 
 export default function ContactFormPage() {
   // const { user, isLoading, error: usererror } = useAuth(); Funker ikke.....
   const { sendInquiry, success, error } = useSupportcase();
   const router = useRouter();
-  const  [currentUser, setUser] = useState<User | null>(null);
+  const [currentUser, setUser] = useState<User | null>(null);
   const [casetype, setCasetype] = useState("");
   const [inquiry, setInquiry] = useState("");
   const student = currentUser?.id || "";
@@ -21,14 +20,14 @@ export default function ContactFormPage() {
 
   useEffect(() => {
     const getUser = async () => {
-      try{
-        const {data:user, error:usererror} = await supabase.auth.getUser();
-        console.log(user.user)
+      try {
+        const { data: user, error: usererror } = await supabase.auth.getUser();
+        console.log(user.user);
         setUser(user.user);
       } catch (error) {
         console.error("Error getting user:", error);
       }
-    }
+    };
     getUser();
   }, []);
 

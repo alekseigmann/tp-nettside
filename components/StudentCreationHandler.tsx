@@ -125,7 +125,13 @@ export default function StudentCreationHandler() {
     };
 
     createStudentIfNeeded();
-  }, [userId, userData, isLoading, createStudentMutation.isPending, hasAttemptedCreation]);
+  }, [
+    userId,
+    userData,
+    isLoading,
+    createStudentMutation.isPending,
+    hasAttemptedCreation,
+  ]);
 
   // If there's an error and we need to retry, show an alert with retry button
   if (showRetry && error) {
@@ -142,7 +148,9 @@ export default function StudentCreationHandler() {
                 disabled={createStudentMutation.isPending}
                 className="w-full"
               >
-                {createStudentMutation.isPending ? "Oppretter..." : "Prøv igjen"}
+                {createStudentMutation.isPending
+                  ? "Oppretter..."
+                  : "Prøv igjen"}
               </Button>
             </div>
           </AlertDescription>
