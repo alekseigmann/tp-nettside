@@ -176,10 +176,7 @@ export const poolsRouter = createTRPCRouter({
     .mutation(async ({ ctx, input }) => {
       try {
         // First delete permissions, then the pool
-        await ctx.supabase
-          .from("PoolPermission")
-          .delete()
-          .eq("pool_id", input);
+        await ctx.supabase.from("PoolPermission").delete().eq("pool_id", input);
 
         const { error } = await ctx.supabase
           .from("Pool")

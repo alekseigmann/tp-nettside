@@ -20,8 +20,9 @@ export default function EditEventPage({ params }: { params: { id: string } }) {
     trpc.admin.isAdmin.useQuery();
 
   // Fetch the event data, including its related pools and permissions
-  const { data: event, isLoading: eventLoading } =
-    trpc.events.getOne.useQuery(Number(eventId));
+  const { data: event, isLoading: eventLoading } = trpc.events.getOne.useQuery(
+    Number(eventId)
+  );
 
   // Fetch companies for the dropdown
   const { data: companies, isLoading: companiesLoading } =

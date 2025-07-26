@@ -49,11 +49,7 @@ function PermissionCheckbox({
 }) {
   return (
     <div className="flex items-center space-x-2">
-      <Checkbox
-        id={id}
-        checked={isChecked}
-        onCheckedChange={onCheckedChange}
-      />
+      <Checkbox id={id} checked={isChecked} onCheckedChange={onCheckedChange} />
       <Label htmlFor={id}>{label}</Label>
     </div>
   );
@@ -273,7 +269,8 @@ export function EventPoolsStep({ studyPrograms }: EventPoolsStepProps) {
             <CardHeader>
               <CardTitle>Tilgjengelige Studieprogram</CardTitle>
               <CardDescription>
-                Velg studieprogram fra listen under for å opprette en påmeldingsgruppe.
+                Velg studieprogram fra listen under for å opprette en
+                påmeldingsgruppe.
               </CardDescription>
             </CardHeader>
             <CardContent className="flex flex-wrap gap-2">
@@ -309,7 +306,9 @@ export function EventPoolsStep({ studyPrograms }: EventPoolsStepProps) {
           <div className="space-y-4 pt-4">
             {fields.length === 0 && (
               <div className="text-center text-muted-foreground border-2 border-dashed rounded-lg p-12">
-                <h3 className="text-lg font-semibold">Ingen påmeldingsgrupper</h3>
+                <h3 className="text-lg font-semibold">
+                  Ingen påmeldingsgrupper
+                </h3>
                 <p className="mt-1 text-sm">
                   Velg et studieprogram fra listen over for å begynne.
                 </p>
@@ -345,7 +344,9 @@ export function EventPoolsStep({ studyPrograms }: EventPoolsStepProps) {
                   <CardContent className="p-6 space-y-6">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <div className="space-y-2">
-                        <Label htmlFor={`pools.${index}.capacity`}>Kapasitet</Label>
+                        <Label htmlFor={`pools.${index}.capacity`}>
+                          Kapasitet
+                        </Label>
                         <Input
                           id={`pools.${index}.capacity`}
                           type="number"
@@ -380,7 +381,8 @@ export function EventPoolsStep({ studyPrograms }: EventPoolsStepProps) {
                       </h4>
                       <div className="flex flex-wrap gap-4">
                         {[1, 2, 3, 4, 5].map((year) => {
-                          const permissions = watchPools[index]?.permissions || [];
+                          const permissions =
+                            watchPools[index]?.permissions || [];
                           const isChecked = permissions.some(
                             (p) =>
                               p.group_id === studyProgramForPool.id &&

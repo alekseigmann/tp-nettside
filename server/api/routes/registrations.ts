@@ -230,12 +230,11 @@ export const registrationsRouter = createTRPCRouter({
 
         if (isOpenEvent) {
           // 2a. Handle "Open for All" events
-          const { count: registrationCount, error: countError } =
-            await supabase
-              .from("Registration")
-              .select("*", { count: "exact", head: true })
-              .eq("event", input.event)
-              .in("status", ["registered", "waitlist"]);
+          const { count: registrationCount, error: countError } = await supabase
+            .from("Registration")
+            .select("*", { count: "exact", head: true })
+            .eq("event", input.event)
+            .in("status", ["registered", "waitlist"]);
 
           if (countError) {
             handleSupabaseError(countError);
