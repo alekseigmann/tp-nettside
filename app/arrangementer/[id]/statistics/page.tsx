@@ -170,6 +170,7 @@ export default function EventStatistics({
 
   const summedPools =
     pools?.reduce((sum, pool) => sum + (pool.capacity || 0), 0) || 0;
+
   const summedWaitinglist =
     registrations?.filter((r) => r.status === "waitlist").length || 0;
 
@@ -177,7 +178,7 @@ export default function EventStatistics({
     registrations?.filter((r) => r.status === "registered").length || 0;
 
   return (
-    <div className="flex flex-col items-center justify-center  p-10 w-full h-full">
+    <div className="flex flex-col items-center justify-center  p-10 w-full h-full ">
       <h1 className="text-4xl font-bold items-left w-3/4 text-tpText">
         Statistikk
       </h1>
@@ -186,8 +187,8 @@ export default function EventStatistics({
         <EventRegistration eventId={eventIdNumber} />
       </div>
 
-      <div className="flex flex-col items-left p-10 justify-center w-3/4 h-full">
-        <h1 className="text-xl font-bold text-tpText mb-4">
+      <div className="flex flex-col items-left p-10 justify-center md:w-full w-3/4 h-full">
+        <h1 className="text-xl md:font-semi font-bold text-tpText mb-4">
           Antall oppmøte og påmeldte
         </h1>
         <div className="flex flex-row items-left space-x-20 w-full">
@@ -196,13 +197,6 @@ export default function EventStatistics({
               {summedPools}
             </span>
             <h1 className="text-xl">Plasser</h1>
-          </div>
-
-          <div>
-            <span className="text-[100px] text-tpBlue text-primary ">
-              {summedAttendees}
-            </span>
-            <h1 className="text-xl">Møtt opp</h1>
           </div>
 
           <div>
@@ -218,40 +212,20 @@ export default function EventStatistics({
             </span>
             <h1 className="text-xl">Venteliste</h1>
           </div>
+
+          <div>
+            <span className="text-[100px] text-tpBlue text-primary ">
+              {summedAttendees}
+            </span>
+            <h1 className="text-xl">Møtt opp</h1>
+          </div>
         </div>
-      </div>
-
-      <div className="flex flex-col items-center p-10 justify-center w-3/4 h-full">
-        <h1 className="text-xl font-bold items-left w-full text-tpText mb-4">
-          Oppmøte fra hver linjeforening
-        </h1>
-        <ChartContainer config={chartConfig} className="min-h-[200px] w-full">
-          <BarChart accessibilityLayer data={chartData}>
-            <CartesianGrid vertical={false} />
-            <XAxis
-              dataKey="linjeforening"
-              tickLine={false}
-              tickMargin={10}
-              axisLine={false}
-            />
-            <YAxis tickLine={false} tickMargin={10} axisLine={false} />
-
-            <ChartTooltip content={<ChartTooltipContent />} />
-            <ChartLegend content={<ChartLegendContent />} />
-            <Bar dataKey="attendees" fill="var(--color-attendees)" radius={4} />
-            <Bar
-              dataKey="registered"
-              fill="var(--color-registered)"
-              radius={4}
-            />
-          </BarChart>
-        </ChartContainer>
       </div>
 
       {/* Number of attendies from each year and from each study direction */}
       <div className="flex flex-col items-center p-10 justify-center w-3/4 h-full">
         <h1 className="text-xl font-bold w-full items-left text-tpText mb-4">
-          Antall påmeldte fra hvert klassestrinn
+          Antall påmeldte og plasser for hver linjeforening
         </h1>
 
         <div className="flex flex-col p-10 items-left w-full">
@@ -283,6 +257,33 @@ export default function EventStatistics({
             <Bar
               dataKey="value"
               fill="var(--color-yearsRegistered)"
+              radius={4}
+            />
+          </BarChart>
+        </ChartContainer>
+      </div>
+
+      <div className="flex flex-col items-center p-10 justify-center w-3/4 h-full">
+        <h1 className="text-xl font-bold items-left w-full text-tpText mb-4">
+          Oppmøte fra hver linjeforening
+        </h1>
+        <ChartContainer config={chartConfig} className="min-h-[200px] w-full">
+          <BarChart accessibilityLayer data={chartData}>
+            <CartesianGrid vertical={false} />
+            <XAxis
+              dataKey="linjeforening"
+              tickLine={false}
+              tickMargin={10}
+              axisLine={false}
+            />
+            <YAxis tickLine={false} tickMargin={10} axisLine={false} />
+
+            <ChartTooltip content={<ChartTooltipContent />} />
+            <ChartLegend content={<ChartLegendContent />} />
+            <Bar dataKey="attendees" fill="var(--color-attendees)" radius={4} />
+            <Bar
+              dataKey="registered"
+              fill="var(--color-registered)"
               radius={4}
             />
           </BarChart>
