@@ -23,76 +23,78 @@ import {
 import { useRouter } from "next/navigation";
 import { EventRegistration } from "@/components/EventRegistration";
 import { Turtle } from "lucide-react";
+import { getUserData} from "@/utils/auth-helpers";
 import { poolsRouter } from "@/server/api/routes/pools";
 
-const chartData = [
-  {
-    linjeforening: "Emil",
-    attendees: 10,
-    registered: 11,
-    yearsRegistered: [4, 5, 3, 4, 5, 0],
-  },
-  {
-    linjeforening: "Marin",
-    attendees: 5,
-    registered: 11,
-    yearsRegistered: [6, 2, 3, 4, 5, 1],
-  },
-  {
-    linjeforening: "Bygg",
-    attendees: 3,
-    registered: 5,
-    yearsRegistered: [6, 2, 3, 7, 5, 0],
-  },
-  {
-    linjeforening: "Berg",
-    attendees: 4,
-    registered: 5,
-    yearsRegistered: [6, 2, 3, 4, 5, 3],
-  },
-  {
-    linjeforening: "Maskin",
-    attendees: 5,
-    registered: 6,
-    yearsRegistered: [5, 2, 3, 4, 1, 6],
-  },
-  {
-    linjeforening: "Data",
-    attendees: 4,
-    registered: 6,
-    yearsRegistered: [2, 2, 3, 4, 5, 2],
-  },
-  {
-    linjeforening: "Elkraft",
-    attendees: 4,
-    registered: 7,
-    yearsRegistered: [4, 2, 3, 4, 4, 6],
-  },
-  {
-    linjeforening: "Kjemi",
-    attendees: 7,
-    registered: 7,
-    yearsRegistered: [4, 2, 3, 4, 5, 0],
-  },
-  {
-    linjeforening: "Matte",
-    attendees: 4,
-    registered: 8,
-    yearsRegistered: [4, 2, 3, 4, 5, 0],
-  },
-  {
-    linjeforening: "Fysikk",
-    attendees: 4,
-    registered: 6,
-    yearsRegistered: [2, 2, 3, 4, 5, 0],
-  },
-  {
-    linjeforening: "Bio",
-    attendees: 4,
-    registered: 4,
-    yearsRegistered: [4, 2, 2, 4, 5, 0],
-  },
-];
+
+// const chartData = [
+//   {
+//     linjeforening: "Emil",
+//     attendees: 10,
+//     registered: 11,
+//     yearsRegistered: [4, 5, 3, 4, 5, 0],
+//   },
+//   {
+//     linjeforening: "Marin",
+//     attendees: 5,
+//     registered: 11,
+//     yearsRegistered: [6, 2, 3, 4, 5, 1],
+//   },
+//   {
+//     linjeforening: "Bygg",
+//     attendees: 3,
+//     registered: 5,
+//     yearsRegistered: [6, 2, 3, 7, 5, 0],
+//   },
+//   {
+//     linjeforening: "Berg",
+//     attendees: 4,
+//     registered: 5,
+//     yearsRegistered: [6, 2, 3, 4, 5, 3],
+//   },
+//   {
+//     linjeforening: "Maskin",
+//     attendees: 5,
+//     registered: 6,
+//     yearsRegistered: [5, 2, 3, 4, 1, 6],
+//   },
+//   {
+//     linjeforening: "Data",
+//     attendees: 4,
+//     registered: 6,
+//     yearsRegistered: [2, 2, 3, 4, 5, 2],
+//   },
+//   {
+//     linjeforening: "Elkraft",
+//     attendees: 4,
+//     registered: 7,
+//     yearsRegistered: [4, 2, 3, 4, 4, 6],
+//   },
+//   {
+//     linjeforening: "Kjemi",
+//     attendees: 7,
+//     registered: 7,
+//     yearsRegistered: [4, 2, 3, 4, 5, 0],
+//   },
+//   {
+//     linjeforening: "Matte",
+//     attendees: 4,
+//     registered: 8,
+//     yearsRegistered: [4, 2, 3, 4, 5, 0],
+//   },
+//   {
+//     linjeforening: "Fysikk",
+//     attendees: 4,
+//     registered: 6,
+//     yearsRegistered: [2, 2, 3, 4, 5, 0],
+//   },
+//   {
+//     linjeforening: "Bio",
+//     attendees: 4,
+//     registered: 4,
+//     yearsRegistered: [4, 2, 2, 4, 5, 0],
+//   },
+// ];
 // Attendees and registered should be a sum of the arrays yearsregistered and yearsattendees, however the setup now is only for testing purposes.
 const chartConfig = {
   attendees: {
@@ -109,23 +111,23 @@ const chartConfig = {
   },
 } satisfies ChartConfig;
 
-const summedAttendees = chartData.reduce(
-  (sum, item) => sum + item.attendees,
-  0
-);
+// const summedAttendees = chartData.reduce(
+//   (sum, item) => sum + item.attendees,
+//   0
+// );
 
-const summedYears = chartData[0].yearsRegistered.map((_, index) => ({
-  year: `${index + 1}. klasse`,
-  value: chartData.reduce((sum, item) => sum + item.yearsRegistered[index], 0),
-}));
+// const summedYears = chartData[0].yearsRegistered.map((_, index) => ({
+//   year: `${index + 1}. klasse`,
+//   value: chartData.reduce((sum, item) => sum + item.yearsRegistered[index], 0),
+// }));
 
-const expandedSummedYears = chartData.flatMap((item) =>
-  item.yearsRegistered.map((value, index) => ({
-    linjeforening: item.linjeforening,
-    year: `${index + 1}. klasse`,
-    value: value,
-  }))
-);
+// const expandedSummedYears = chartData.flatMap((item) =>
+//   item.yearsRegistered.map((value, index) => ({
+//     linjeforening: item.linjeforening,
+//     year: `${index + 1}. klasse`,
+//     value: value,
+//   }))
+// );
 
 export default function EventStatistics({
   params,
@@ -138,6 +140,8 @@ export default function EventStatistics({
   const eventIdNumber = parseInt(eventId, 10);
 
   //Check if user us admin
+
+  
   const { data: isAdmin, isLoading: isAdminLoading } =
     trpc.admin.isAdmin.useQuery();
 
@@ -150,6 +154,7 @@ export default function EventStatistics({
       staleTime: 0,
     });
 
+    
   // Get registrations for this event
   const { data: registrations, isLoading: loadingRegistrations } =
     trpc.registrations.getByEvent.useQuery(eventIdNumber, {
@@ -161,12 +166,12 @@ export default function EventStatistics({
 
   const [selectedLinjeforening, setSelectedLinjeforening] = useState("all");
 
-  const filteredData =
-    selectedLinjeforening === "all"
-      ? summedYears
-      : expandedSummedYears.filter(
-          (item) => item.linjeforening == selectedLinjeforening
-        );
+  // const filteredData =
+  //   selectedLinjeforening === "all"
+  //     ? summedYears
+  //     : expandedSummedYears.filter(
+  //         (item) => item.linjeforening == selectedLinjeforening
+  //       );
 
   const summedPools =
     pools?.reduce((sum, pool) => sum + (pool.capacity || 0), 0) || 0;
@@ -213,17 +218,17 @@ export default function EventStatistics({
             <h1 className="text-xl">Venteliste</h1>
           </div>
 
-          <div>
+          {/* <div>
             <span className="text-[100px] text-tpBlue text-primary ">
               {summedAttendees}
             </span>
             <h1 className="text-xl">Møtt opp</h1>
-          </div>
+          </div> */}
         </div>
       </div>
 
       {/* Number of attendies from each year and from each study direction */}
-      <div className="flex flex-col items-center p-10 justify-center w-3/4 h-full">
+      {/* <div className="flex flex-col items-center p-10 justify-center w-3/4 h-full">
         <h1 className="text-xl font-bold w-full items-left text-tpText mb-4">
           Antall påmeldte og plasser for hver linjeforening
         </h1>
@@ -261,9 +266,9 @@ export default function EventStatistics({
             />
           </BarChart>
         </ChartContainer>
-      </div>
+      </div> */}
 
-      <div className="flex flex-col items-center p-10 justify-center w-3/4 h-full">
+      {/* <div className="flex flex-col items-center p-10 justify-center w-3/4 h-full">
         <h1 className="text-xl font-bold items-left w-full text-tpText mb-4">
           Oppmøte fra hver linjeforening
         </h1>
@@ -288,7 +293,7 @@ export default function EventStatistics({
             />
           </BarChart>
         </ChartContainer>
-      </div>
+      </div> */}
     </div>
   );
 }
