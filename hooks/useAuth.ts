@@ -57,6 +57,6 @@ export function useAuth(): UseAuthReturn {
       subscription.unsubscribe();
     };
   }, [supabase]);
-  
+
   return { user, isLoading, error, refreshAuth: getSession };
 }

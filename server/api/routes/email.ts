@@ -48,7 +48,7 @@ export const emailRouter = createTRPCRouter({
       }
     }),
 
-    sendresponsereceived: protectedProcedure
+  sendresponsereceived: protectedProcedure
     .input(
       z.object({
         to: z.string().email(),

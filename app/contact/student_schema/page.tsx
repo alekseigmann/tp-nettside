@@ -10,7 +10,11 @@ import { useEffect, useState } from "react";
 import { trpc } from "@/server/api/trpc/client";
 
 export default function ContactFormPage() {
-  const { user: currentUser, isLoading: isAuthLoading, error: authError } = useAuth();
+  const {
+    user: currentUser,
+    isLoading: isAuthLoading,
+    error: authError,
+  } = useAuth();
   const sendEmail = trpc.email.sendresponsereceived.useMutation();
   const router = useRouter();
 
