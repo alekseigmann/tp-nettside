@@ -27,7 +27,7 @@ export default function SignUp() {
   const [isLoading, setIsLoading] = useState(false);
 
   const [emailUsername, setEmailUsername] = useState("");
-  const [emailSuffix, setEmailSuffix] = useState("@ntnu.no");
+  const [emailSuffix, setEmailSuffix] = useState("@stud.ntnu.no");
   const [showCustomEmail, setShowCustomEmail] = useState(false);
   const [customEmail, setCustomEmail] = useState("");
 
@@ -72,8 +72,9 @@ export default function SignUp() {
 
     const emailValue = showCustomEmail ? customEmail : `${emailUsername}${emailSuffix}`;
     formData.set("email", emailValue);
-
+    
     await signUpAction(formData);
+
   };
 
   return (
@@ -105,7 +106,7 @@ export default function SignUp() {
 
           <div className="space-y-2">
             <Label htmlFor="email">E-post</Label>
-            {!showCustomEmail ? (
+            
               <div className="flex">
                 <Input
                   id="email"
@@ -121,45 +122,13 @@ export default function SignUp() {
                 <select
                   className="border-2 border-l-0 border-tpBlue/50 rounded-l-none px-2 focus:outline-none"
                   value={emailSuffix}
-                  onChange={(e) => {
-                    if (e.target.value === "custom") {
-                      setShowCustomEmail(true);
-                      setCustomEmail("");
-                    } else {
-                      setEmailSuffix(e.target.value);
-                    }
-                  }}
+                  onChange={(e) => (setEmailSuffix(e.target.value))}
                   disabled={isLoading}
                 >
-                  <option value="@ntnu.no">@ntnu.no</option>
-                  <option value="custom">Annet</option>
+                  <option value="@stud.ntnu.no">@stud.ntnu.no</option>
+                  <option value="custom">@teknologiporten.no</option>
                 </select>
               </div>
-            ) : (
-              <div className="flex flex-col gap-2">
-                <Input
-                  id="email"
-                  name="email"
-                  type="email"
-                  placeholder="din@epost.no"
-                  className="border-2 border-tpBlue/50 focus:border-tpBlue focus:ring-2 focus:ring-tpBlue/20"
-                  required
-                  disabled={isLoading}
-                  value={customEmail}
-                  onChange={(e) => setCustomEmail(e.target.value)}
-                />
-                <button
-                  type="button"
-                  className="text-sm text-tpBlue underline hover:text-tpPink text-left"
-                  onClick={() => {
-                    setShowCustomEmail(false);
-                    setEmailSuffix("ntnu.no");
-                  }}
-                >
-                  Gå tilbake til NTNU-epost
-                </button>
-              </div>
-            )}
           </div>
 
           <div className="space-y-2">
