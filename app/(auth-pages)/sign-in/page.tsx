@@ -17,12 +17,12 @@ import {
   SelectContent,
   SelectItem,
 } from "@/components/ui/select";
+import { set } from "lodash";
 
 export default function SignIn() {
   const [isLoading, setIsLoading] = useState(false);
   const [emailPrefix, setEmailPrefix] = useState("");
-  const [selectedSuffix, setSelectedSuffix] = useState("@ntnu.no");
-  const [customDomain, setCustomDomain] = useState(false);
+  const [selectedSuffix, setSelectedSuffix] = useState("@stud.ntnu.no");
   const [customSuffix, setCustomSuffix] = useState("");
 
   const router = useRouter();
@@ -30,7 +30,7 @@ export default function SignIn() {
   const errorParam = searchParams.get("error");
   const successParam = searchParams.get("success");
 
-  const suffixOptions = ["@ntnu.no"];
+  const suffixOptions = ["@stud.ntnu.no", "@teknologiporten.no"];
 
   useEffect(() => {
     if (errorParam) {
@@ -49,9 +49,7 @@ export default function SignIn() {
     event.preventDefault();
     setIsLoading(true);
 
-    const fullEmail = `${emailPrefix}${
-      customDomain ? `@${customSuffix}` : selectedSuffix
-    }`;
+    const fullEmail = `${emailPrefix}${selectedSuffix}`;
 
     const formData = new FormData(event.currentTarget);
     formData.set("email", fullEmail);
@@ -96,42 +94,22 @@ export default function SignIn() {
               disabled={isLoading}
               required
             />
-            {customDomain ? (
-              <Input
-                type="text"
-                placeholder="dittdomene.no"
-                value={customSuffix}
-                onChange={(e) => setCustomSuffix(e.target.value)}
-                className="rounded-none border-0 focus-visible:ring-0"
-                disabled={isLoading}
-                required
-              />
-            ) : (
-              <Select
-                value={selectedSuffix}
-                onValueChange={(value) => {
-                  if (value === "custom") {
-                    setCustomDomain(true);
-                    setCustomSuffix("");
-                  } else {
-                    setSelectedSuffix(value);
-                  }
-                }}
-                disabled={isLoading}
+            <Select
+              value={selectedSuffix}
+              onValueChange={(e) => (setSelectedSuffix(e))}
+              disabled={isLoading}
               >
-                <SelectTrigger className="rounded-none bg-white border-0 w-[9rem] pl-2 pr-4 text-sm text-left focus:ring-0 focus:ring-offset-0">
-                  <SelectValue placeholder="@ntnu.no" />
-                </SelectTrigger>
-                <SelectContent>
-                  {suffixOptions.map((suffix) => (
-                    <SelectItem key={suffix} value={suffix}>
-                      {suffix}
-                    </SelectItem>
-                  ))}
-                  <SelectItem value="custom">Annet…</SelectItem>
-                </SelectContent>
-              </Select>
-            )}
+              <SelectTrigger className="rounded-none bg-white border-0 pl-2 pr-4 text-sm text-left focus:ring-0 focus:ring-offset-0">
+                <SelectValue placeholder="@stud.ntnu.no" />
+              </SelectTrigger>
+              <SelectContent>
+                {suffixOptions.map((suffix) => (
+                  <SelectItem key={suffix} value={suffix}>
+                    {suffix}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
         </div>
 
