@@ -31,15 +31,12 @@ import {
   Trash2,
   Utensils,
 } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import EventFilter from "./EventFilter";
-import type { CellContext, ColumnDef, Row } from "@tanstack/react-table";
-import { TableSortHeader } from "../ui/table-sort-header";
 
 interface Event {
   id: number;
@@ -96,7 +93,20 @@ const EventCard = ({
               <h3 className="text-lg font-medium mb-2">
                 Bedriftspresentasjon med
               </h3>
-              <h2 className="text-xl font-bold mb-4">{company.company_name}</h2>
+              <h2 className="text-xl font-bold mb-4 flex items-center gap-2">
+                {company.company_name}
+                {isAdmin && (
+                  <span
+                    className={`px-4 py-2 rounded-full text-xs font-medium ${
+                      event.active
+                        ? "bg-green-100 text-green-800"
+                        : "bg-red-100 text-red-800"
+                    }`}
+                  >
+                    {event.active ? "Aktiv" : "Inaktiv"}
+                  </span>
+                )}
+              </h2>
 
               <div className="space-y-2">
                 <div className="flex items-center gap-2">
@@ -121,6 +131,7 @@ const EventCard = ({
             </div>
           </div>
         </div>
+
         <div className="flex flex-col items-end gap-4">
           <div className="w-32">
             {company.logo_url ? (
@@ -139,6 +150,7 @@ const EventCard = ({
               </div>
             )}
           </div>
+
           {isAdmin && (
             <div onClick={(e) => e.stopPropagation()}>
               <DropdownMenu>
@@ -192,18 +204,6 @@ export default function EventListingsTable({
       (c) => c.id === companyId || c.org_number === companyId
     );
     return company?.logo_url || null;
-  }
-
-  function formatDate(dateString: string | null) {
-    if (!dateString) return "";
-    const date = new Date(dateString);
-    return format(date, "dd.MM.yyyy", { locale: nb });
-  }
-
-  function formatTime(dateString: string | null) {
-    if (!dateString) return "";
-    const date = new Date(dateString);
-    return format(date, "HH:mm", { locale: nb });
   }
 
   const deleteEventMutation = trpc.events.deleteEvent.useMutation({
@@ -282,155 +282,6 @@ export default function EventListingsTable({
     });
   }, [events, searchquery, selectedLine, selectedYear]);
 
-  // Define columns for the data table
-  const columns: ColumnDef<Event>[] = useMemo(
-    () => [
-      {
-        accessorKey: "company",
-        header: ({ column }) => (
-          <TableSortHeader column={column} title="Arrangør" />
-        ),
-        cell: ({ row }: CellContext<Event, unknown>) => {
-          const companyId = row.getValue("company") as number | null;
-          const logoUrl = getCompanyLogo(companyId);
-          return (
-            <div className="py-4 flex items-center">
-              {logoUrl ? (
-                <div className="w-10 h-10 relative">
-                  <Image
-                    src={logoUrl}
-                    alt={getCompanyName(companyId)}
-                    fill
-                    style={{ objectFit: "contain" }}
-                    className="rounded-md"
-                  />
-                </div>
-              ) : (
-                <div className="w-10 h-10 bg-gray-100 rounded-md flex items-center justify-center text-gray-500 text-xs">
-                  {getCompanyName(companyId).substring(0, 2).toUpperCase()}
-                </div>
-              )}
-            </div>
-          );
-        },
-      },
-      {
-        accessorKey: "title",
-        header: ({ column }) => (
-          <TableSortHeader column={column} title="Arrangement" />
-        ),
-        cell: ({ row }: { row: Row<Event> }) => {
-          return (
-            <div className="font-medium text-base py-4">
-              {row.getValue("title") as string}
-            </div>
-          );
-        },
-      },
-      {
-        accessorKey: "location",
-        header: ({ column }) => (
-          <TableSortHeader column={column} title="Sted" />
-        ),
-        cell: ({ row }: { row: Row<Event> }) => {
-          return (
-            <div className="py-4 flex items-center">
-              <MapPin className="h-4 w-4 mr-2 text-gray-500" />
-              <span>{row.getValue("location") as string}</span>
-            </div>
-          );
-        },
-      },
-      {
-        accessorKey: "start_time",
-        header: ({ column }) => (
-          <TableSortHeader column={column} title="Dato" />
-        ),
-        cell: ({ row }: { row: Row<Event> }) => {
-          const startTime = row.getValue("start_time") as string | null;
-          return (
-            <div className="py-4">
-              <div className="flex items-center">
-                <Calendar className="h-4 w-4 mr-2 text-gray-500" />
-                <span>{formatDate(startTime)}</span>
-              </div>
-              {startTime && (
-                <div className="text-sm text-muted-foreground flex items-center mt-1">
-                  <Clock className="h-3 w-3 mr-2 text-gray-500" />
-                  <span>{formatTime(startTime)}</span>
-                </div>
-              )}
-            </div>
-          );
-        },
-      },
-      {
-        accessorKey: "active",
-        header: ({ column }) => (
-          <TableSortHeader column={column} title="Status" />
-        ),
-        cell: ({ row }: { row: Row<Event> }) => {
-          const isActive = row.getValue("active") as boolean;
-          return (
-            <div className="py-4">
-              <Badge
-                variant={isActive ? "default" : "outline"}
-                className={`capitalize ${isActive ? "bg-green-100 text-green-800 hover:bg-green-100" : "border-gray-300 text-gray-500"}`}
-              >
-                {isActive ? "Aktiv" : "Inaktiv"}
-              </Badge>
-            </div>
-          );
-        },
-      },
-      // Add actions column for admin users
-      ...(isAdmin
-        ? [
-            {
-              id: "actions",
-              cell: ({ row }: { row: Row<Event> }) => {
-                const event = row.original as Event;
-                return (
-                  <div
-                    className="flex justify-end"
-                    onClick={(e) => e.stopPropagation()}
-                  >
-                    <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" className="h-8 w-8 p-0">
-                          <span className="sr-only">Åpne meny</span>
-                          <MoreVertical className="h-4 w-4" />
-                        </Button>
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end">
-                        <DropdownMenuItem
-                          className="cursor-pointer"
-                          onClick={(e) =>
-                            router.push(`/arrangementer/${event.id}/rediger`)
-                          }
-                        >
-                          <PencilIcon className="mr-2 h-4 w-4" />
-                          Rediger
-                        </DropdownMenuItem>
-
-                        <DropdownMenuItem
-                          className="text-red-600 cursor-pointer"
-                          onClick={(e) => handleDeleteClick(e, event)}
-                        >
-                          <Trash2 className="mr-2 h-4 w-4" />
-                          Slett
-                        </DropdownMenuItem>
-                      </DropdownMenuContent>
-                    </DropdownMenu>
-                  </div>
-                );
-              },
-            },
-          ]
-        : []),
-    ],
-    [isAdmin]
-  );
 
   const handleRowClick = (event: Event) => {
     router.push(`/arrangementer/${event.id}`);
@@ -468,20 +319,39 @@ export default function EventListingsTable({
             );
             if (!company) return null;
 
-            return (
-              <EventCard
-                key={event.id}
-                event={event}
-                company={company}
-                isAdmin={isAdmin}
-                onEventClick={() => handleRowClick(event)}
-                onDeleteClick={(e) => handleDeleteClick(e, event)}
-                onEditClick={(e) => {
-                  e.stopPropagation();
-                  router.push(`/arrangementer/${event.id}/rediger`);
-                }}
-              />
-            );
+            if(event.active) {
+              return (
+                <EventCard
+                  key={event.id}
+                  event={event}
+                  company={company}
+                  isAdmin={isAdmin}
+                  onEventClick={() => handleRowClick(event)}
+                  onDeleteClick={(e) => handleDeleteClick(e, event)}
+                  onEditClick={(e) => {
+                    e.stopPropagation();
+                    router.push(`/arrangementer/${event.id}/rediger`);
+                  }}
+                />
+              );
+            }
+
+            if(isAdmin && !event.active) {
+              return (
+                <EventCard
+                  key={event.id}
+                  event={event}
+                  company={company}
+                  isAdmin={isAdmin}
+                  onEventClick={() => handleRowClick(event)}
+                  onDeleteClick={(e) => handleDeleteClick(e, event)}
+                  onEditClick={(e) => {
+                    e.stopPropagation();
+                    router.push(`/arrangementer/${event.id}/rediger`);
+                  }}
+                />
+              );
+            }
           })}
         </div>
       </div>

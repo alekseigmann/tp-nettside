@@ -14,10 +14,7 @@ export default async function Arrangementer() {
       trpc.events.getEventsWithPools(),
     ]);
 
-    const { isAdmin } = await getUserData();
-
-    // Calculate stats for the header
-    const totalEvents = events?.length || 0;
+    const { isAdmin } = await getUserData();   
 
     // Calculate the number of unique companies with events
     const uniqueCompanyIds = new Set(
