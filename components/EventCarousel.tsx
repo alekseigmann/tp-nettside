@@ -50,10 +50,10 @@ export const EventCarousel = ({ events, companies }: EventCarouselProps) => {
   }
 
   return (
-    <section className="container w-full h-80 ">
+    <section className="w-full h-auto">
       <Carousel className="w-full">
         <CarouselContent
-          className={`flex justify-center ${
+          className={`flex flex-col gap-4 md:flex-row md:justify-center ${
             events && events.length < 3 ? "md:justify-center" : ""
           }`}
         >
@@ -61,11 +61,11 @@ export const EventCarousel = ({ events, companies }: EventCarouselProps) => {
             events.map((event: Event, index: number) => (
               <CarouselItem
                 key={index}
-                className="basis-full md:basis-1/2 lg:basis-1/3 flex justify-cente"
+                className="basis-full md:basis-1/2 lg:basis-1/3 flex justify-center"
               >
                 {/* Mobile view */}
 
-                <div className="md:hidden w-full bg-white shadow-sm rounded-3xl p-4 flex flex-col gap-3">
+                <div className="md:hidden w-full mx-2 bg-white shadow-sm rounded-3xl p-4 flex flex-col gap-3">
                   <h3 className="font-bold text-lg text-tpBlue text-center leading-tight break-words">
                     {event.title}
                   </h3>
