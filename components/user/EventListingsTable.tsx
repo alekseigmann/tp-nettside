@@ -282,7 +282,6 @@ export default function EventListingsTable({
     });
   }, [events, searchquery, selectedLine, selectedYear]);
 
-
   const handleRowClick = (event: Event) => {
     router.push(`/arrangementer/${event.id}`);
   };
@@ -319,7 +318,7 @@ export default function EventListingsTable({
             );
             if (!company) return null;
 
-            if(event.active) {
+            if (event.active) {
               return (
                 <EventCard
                   key={event.id}
@@ -336,7 +335,7 @@ export default function EventListingsTable({
               );
             }
 
-            if(isAdmin && !event.active) {
+            if (isAdmin && !event.active) {
               return (
                 <EventCard
                   key={event.id}

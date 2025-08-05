@@ -14,7 +14,7 @@ export default async function Arrangementer() {
       trpc.events.getEventsWithPools(),
     ]);
 
-    const { isAdmin } = await getUserData();   
+    const { isAdmin } = await getUserData();
 
     // Calculate the number of unique companies with events
     const uniqueCompanyIds = new Set(

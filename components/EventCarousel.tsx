@@ -23,8 +23,6 @@ interface EventCarouselProps {
 }
 
 export const EventCarousel = ({ events, companies }: EventCarouselProps) => {
-  
-
   const formatTime = (timeString: string | null) => {
     if (!timeString) return "16.00";
     try {
@@ -42,7 +40,6 @@ export const EventCarousel = ({ events, companies }: EventCarouselProps) => {
       return "02.02.2025";
     }
   };
-
 
   function getCompanyLogo(companyId: number | null) {
     if (!companyId) return null;
@@ -66,40 +63,43 @@ export const EventCarousel = ({ events, companies }: EventCarouselProps) => {
                 key={index}
                 className="basis-full md:basis-1/2 lg:basis-1/3 flex justify-cente"
               >
+                {/* Mobile view */}
 
-              {/* Mobile view */}
+                <div className="md:hidden w-full bg-white shadow-sm rounded-3xl p-4 flex flex-col gap-3">
+                  <h3 className="font-bold text-lg text-tpBlue text-center leading-tight break-words">
+                    {event.title}
+                  </h3>
 
-              <div className="md:hidden w-full bg-white shadow-sm rounded-3xl p-4 flex flex-col gap-3">
-                <h3 className="font-bold text-lg text-tpBlue text-center leading-tight break-words">
-                  {event.title}
-                </h3>
-
-                <div className="flex justify-center">
-                  <img
-                    src={getCompanyLogo(event.company) || ""}
-                    alt="Company Logo"
-                    className="h-16 w-auto object-contain"
-                  />
-                </div>
-
-                <div className="flex flex-col gap-2">
-                  <div className="flex items-center">
-                    <MapPin className="h-5 w-5 text-tpBlue mr-2" />
-                    <span className="text-gray-700 text-sm">{event.location}</span>
+                  <div className="flex justify-center">
+                    <img
+                      src={getCompanyLogo(event.company) || ""}
+                      alt="Company Logo"
+                      className="h-16 w-auto object-contain"
+                    />
                   </div>
-                  <div className="flex items-center">
-                    <Calendar className="h-5 w-5 text-tpBlue mr-2" />
-                    <span className="text-gray-700 text-sm">{formatDate(event.start_time)}</span>
-                  </div>
-                </div>
 
-                <Link
-                  href={`/arrangementer/${event.id}`}
-                  className="w-full py-2 bg-tpBlue text-white font-bold rounded-lg text-center hover:bg-tpBg hover:text-tpBlue transition-colors"
-                >
-                  Meld deg på
-                </Link>
-              </div>
+                  <div className="flex flex-col gap-2">
+                    <div className="flex items-center">
+                      <MapPin className="h-5 w-5 text-tpBlue mr-2" />
+                      <span className="text-gray-700 text-sm">
+                        {event.location}
+                      </span>
+                    </div>
+                    <div className="flex items-center">
+                      <Calendar className="h-5 w-5 text-tpBlue mr-2" />
+                      <span className="text-gray-700 text-sm">
+                        {formatDate(event.start_time)}
+                      </span>
+                    </div>
+                  </div>
+
+                  <Link
+                    href={`/arrangementer/${event.id}`}
+                    className="w-full py-2 bg-tpBlue text-white font-bold rounded-lg text-center hover:bg-tpBg hover:text-tpBlue transition-colors"
+                  >
+                    Meld deg på
+                  </Link>
+                </div>
 
                 {/* Desktop view */}
 
@@ -112,11 +112,11 @@ export const EventCarousel = ({ events, companies }: EventCarouselProps) => {
                     />
                   </div>
 
-                <div className="flex flex-row items-center justify-center h-auto mt-8 px-4 py-2 bg-transparent">
-                  <span className="font-bold text-tpBlue text-xl text-center leading-tight break-words line-clamp-2">
-                    {event.title}
-                  </span>
-                </div>                
+                  <div className="flex flex-row items-center justify-center h-auto mt-8 px-4 py-2 bg-transparent">
+                    <span className="font-bold text-tpBlue text-xl text-center leading-tight break-words line-clamp-2">
+                      {event.title}
+                    </span>
+                  </div>
 
                   <div className="flex flex-col bg-transparent h-3/5 justify-bottom ">
                     <div className="flex flex-row bg-transparent h-1/3 p-5 justify-around  ">
