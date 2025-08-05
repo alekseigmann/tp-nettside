@@ -18,7 +18,7 @@ type UserWithRole = {
 
 // Define the possible internal roles enum
 const InternalRoleEnum = z.enum([
- "Leder",
+  "Leder",
   "Nestleder",
   "IT sjef",
   "IT",

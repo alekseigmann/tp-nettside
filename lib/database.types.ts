@@ -542,35 +542,35 @@ export type Database = {
       };
       SupportCase: {
         Row: {
-          created_at: string
-          id: number
-          inquiry: string | null
-          last_response: string | null
-          resolved: boolean | null
-          student: string | null
-          type: string | null
-          update: boolean | null
-        }
+          created_at: string;
+          id: number;
+          inquiry: string | null;
+          last_response: string | null;
+          resolved: boolean | null;
+          student: string | null;
+          type: string | null;
+          update: boolean | null;
+        };
         Insert: {
-          created_at?: string
-          id?: number
-          inquiry?: string | null
-          last_response?: string | null
-          resolved?: boolean | null
-          student?: string | null
-          type?: string | null
-          update?: boolean | null
-        }
+          created_at?: string;
+          id?: number;
+          inquiry?: string | null;
+          last_response?: string | null;
+          resolved?: boolean | null;
+          student?: string | null;
+          type?: string | null;
+          update?: boolean | null;
+        };
         Update: {
-          created_at?: string
-          id?: number
-          inquiry?: string | null
-          last_response?: string | null
-          resolved?: boolean | null
-          student?: string | null
-          type?: string | null
-          update?: boolean | null
-        }
+          created_at?: string;
+          id?: number;
+          inquiry?: string | null;
+          last_response?: string | null;
+          resolved?: boolean | null;
+          student?: string | null;
+          type?: string | null;
+          update?: boolean | null;
+        };
         Relationships: [
           {
             foreignKeyName: "support_cases_student_fkey";

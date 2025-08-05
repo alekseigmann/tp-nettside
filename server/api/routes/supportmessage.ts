@@ -13,44 +13,47 @@ const supportMessageSchema = z.object({
 });
 
 export const supportMessagesRouter = createTRPCRouter({
-
   getByCase: baseProcedure.input(z.number()).query(async ({ ctx, input }) => {
     const result = await ctx.supabase
       .from("SupportMessage")
       .select("*")
       .eq("support_case", input)
       .order("created_at", { ascending: true });
-      
+
     if (result.error) handleSupabaseError(result.error);
     return result.data;
   }),
 
-  create: protectedProcedure.input(supportMessageSchema).mutation(async ({ ctx, input }) => {
-    const { data, error } = await ctx.supabase
-      .from("SupportMessage")
-      .insert([input])
-      .select();
+  create: protectedProcedure
+    .input(supportMessageSchema)
+    .mutation(async ({ ctx, input }) => {
+      const { data, error } = await ctx.supabase
+        .from("SupportMessage")
+        .insert([input])
+        .select();
 
-    if (error) handleSupabaseError(error);
+      if (error) handleSupabaseError(error);
 
-    // Optionally update last_response on related SupportCase
-    if (input.support_case) {
-      await ctx.supabase
-        .from("SupportCase")
-        .update({ last_response: new Date().toISOString() })
-        .eq("id", input.support_case);
-    }
+      // Optionally update last_response on related SupportCase
+      if (input.support_case) {
+        await ctx.supabase
+          .from("SupportCase")
+          .update({ last_response: new Date().toISOString() })
+          .eq("id", input.support_case);
+      }
 
-    return data?.[0] || null;
-  }),
+      return data?.[0] || null;
+    }),
 
-  delete: protectedProcedure.input(z.number()).mutation(async ({ ctx, input }) => {
-    const { error } = await ctx.supabase
+  delete: protectedProcedure
+    .input(z.number())
+    .mutation(async ({ ctx, input }) => {
+      const { error } = await ctx.supabase
         .from("SupportMessage")
         .delete()
         .eq("id", input);
 
-    if (error) handleSupabaseError(error);
-    return { success: true };
-  }),
+      if (error) handleSupabaseError(error);
+      return { success: true };
+    }),
 });

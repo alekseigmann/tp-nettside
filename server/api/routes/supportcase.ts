@@ -6,7 +6,7 @@ import {
   createTRPCRouter,
   protectedProcedure,
 } from "../trpc/init";
-import { Resend } from 'resend';
+import { Resend } from "resend";
 const resend = new Resend(process.env.RESEND_API_KEY!);
 
 // URL for the Slack webhook, mabe move to .env
@@ -23,7 +23,6 @@ const supportCaseSchema = z.object({
 });
 
 export const supportcaseRouter = createTRPCRouter({
-
   submitInquiry: baseProcedure
     .input(supportCaseSchema)
     .mutation(async ({ input }) => {
@@ -53,12 +52,17 @@ export const supportcaseRouter = createTRPCRouter({
   // Fetches all support cases
   getAll: baseProcedure.query(async ({ ctx }) => {
     try {
-      const result = await ctx.supabase.from("SupportCase").select("*, Student:student(*)");
+      const result = await ctx.supabase
+        .from("SupportCase")
+        .select("*, Student:student(*)");
       if (result.error) handleSupabaseError(result.error);
       return result.data;
     } catch (error) {
       console.error("Error fetching support cases:", error);
-      throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: "Failed to fetch support cases" });
+      throw new TRPCError({
+        code: "INTERNAL_SERVER_ERROR",
+        message: "Failed to fetch support cases",
+      });
     }
   }),
 
@@ -74,35 +78,40 @@ export const supportcaseRouter = createTRPCRouter({
       return result.data;
     } catch (error) {
       console.error("Error fetching support case:", error);
-      throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: "Failed to fetch support case" });
+      throw new TRPCError({
+        code: "INTERNAL_SERVER_ERROR",
+        message: "Failed to fetch support case",
+      });
     }
   }),
 
   // Fetches a single support case by ID, including the related student information
   getWithStudent: protectedProcedure
-  .input(z.number())
-  .query(async ({ ctx, input }) => {
-    const { data, error } = await ctx.supabase
-      .from("SupportCase")
-      .select("*, student:student(*)") // henter alle kolonner fra SupportCase + relasjonen
-      .eq("id", input)
-      .single();
-
-    if (error) {
-      console.error("Feil ved henting av supportcase med student:", error);
-      throw new Error("Klarte ikke hente supportcase med student");
-    }
-
-    return data;
-  }),
-
-  // Creates a new support case and sends a notification to Slack
-  create: protectedProcedure.input(supportCaseSchema).mutation(async ({ ctx, input }) => {
-    try {
+    .input(z.number())
+    .query(async ({ ctx, input }) => {
       const { data, error } = await ctx.supabase
         .from("SupportCase")
-        .insert([input])
-        .select();
+        .select("*, student:student(*)") // henter alle kolonner fra SupportCase + relasjonen
+        .eq("id", input)
+        .single();
+
+      if (error) {
+        console.error("Feil ved henting av supportcase med student:", error);
+        throw new Error("Klarte ikke hente supportcase med student");
+      }
+
+      return data;
+    }),
+
+  // Creates a new support case and sends a notification to Slack
+  create: protectedProcedure
+    .input(supportCaseSchema)
+    .mutation(async ({ ctx, input }) => {
+      try {
+        const { data, error } = await ctx.supabase
+          .from("SupportCase")
+          .insert([input])
+          .select();
 
         const slackMessage = {
           text: `*Nytt support-skjema levert inn av:* ${input.student}\n*Saken gjelder:* ${input.type}\n*Studentens kommentar:* ${input.inquiry}\n\n*Behandle saken:* https://teknologiporten.no/intern/support_case/`,
@@ -113,49 +122,70 @@ export const supportcaseRouter = createTRPCRouter({
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(slackMessage),
         });
-      if (error) handleSupabaseError(error);
-      return data?.[0] || null;
-    } catch (error) {
-      console.error("Error creating support case:", error);
-      throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: "Failed to create support case" });
-    }
-  }),
+        if (error) handleSupabaseError(error);
+        return data?.[0] || null;
+      } catch (error) {
+        console.error("Error creating support case:", error);
+        throw new TRPCError({
+          code: "INTERNAL_SERVER_ERROR",
+          message: "Failed to create support case",
+        });
+      }
+    }),
 
   // Updates an existing support case
-  update: protectedProcedure.input(z.object({
-    id: z.number(),
-    data: supportCaseSchema.partial(),
-  })).mutation(async ({ ctx, input }) => {
-    try {
-      const { data, error } = await ctx.supabase
-        .from("SupportCase")
-        .update(input.data)
-        .eq("id", input.id)
-        .select();
-      if (error) handleSupabaseError(error);
-      return data?.[0] || null;
-    } catch (error) {
-      console.error("Error updating support case:", error);
-      throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: "Failed to update support case" });
-    }
-  }),
+  update: protectedProcedure
+    .input(
+      z.object({
+        id: z.number(),
+        data: supportCaseSchema.partial(),
+      })
+    )
+    .mutation(async ({ ctx, input }) => {
+      try {
+        const { data, error } = await ctx.supabase
+          .from("SupportCase")
+          .update(input.data)
+          .eq("id", input.id)
+          .select();
+        if (error) handleSupabaseError(error);
+        return data?.[0] || null;
+      } catch (error) {
+        console.error("Error updating support case:", error);
+        throw new TRPCError({
+          code: "INTERNAL_SERVER_ERROR",
+          message: "Failed to update support case",
+        });
+      }
+    }),
 
   // Deletes a support case by ID
-  delete: protectedProcedure.input(z.number()).mutation(async ({ ctx, input }) => {
-    try {
-      const { error } = await ctx.supabase.from("SupportCase").delete().eq("id", input);
-      if (error) handleSupabaseError(error);
-      return { success: true };
-    } catch (error) {
-      console.error("Error deleting support case:", error);
-      throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: "Failed to delete support case" });
-    }
-  }),
+  delete: protectedProcedure
+    .input(z.number())
+    .mutation(async ({ ctx, input }) => {
+      try {
+        const { error } = await ctx.supabase
+          .from("SupportCase")
+          .delete()
+          .eq("id", input);
+        if (error) handleSupabaseError(error);
+        return { success: true };
+      } catch (error) {
+        console.error("Error deleting support case:", error);
+        throw new TRPCError({
+          code: "INTERNAL_SERVER_ERROR",
+          message: "Failed to delete support case",
+        });
+      }
+    }),
 
-// Deletes all support cases
+  // Deletes all support cases
   deleteAll: protectedProcedure.mutation(async ({ ctx }) => {
     try {
-      const { error } = await ctx.supabase.from("SupportCase").delete().gte("id", 0);
+      const { error } = await ctx.supabase
+        .from("SupportCase")
+        .delete()
+        .gte("id", 0);
       if (error) handleSupabaseError(error);
       return { success: true };
     } catch (error) {
@@ -167,48 +197,49 @@ export const supportcaseRouter = createTRPCRouter({
     }
   }),
 
-solve: protectedProcedure.input(z.number()).mutation(async ({ ctx, input }) => {
-  try {
-    const { data, error } = await ctx.supabase
-      .from("SupportCase")
-      .update({ resolved: true })
-      .eq("id", input)
-      .select();
+  solve: protectedProcedure
+    .input(z.number())
+    .mutation(async ({ ctx, input }) => {
+      try {
+        const { data, error } = await ctx.supabase
+          .from("SupportCase")
+          .update({ resolved: true })
+          .eq("id", input)
+          .select();
 
-    if (error) handleSupabaseError(error);
+        if (error) handleSupabaseError(error);
 
-    const caseData = data?.[0];
+        const caseData = data?.[0];
 
-    // 📨 Fetch user's email (assuming you have a relation to Student/User table)
-    const { data: userData, error: userError } = await ctx.supabase
-      .from("User") // or "Student", depends on your schema
-      .select("email, name")
-      .eq("id", caseData?.student_id)
-      .single();
+        // 📨 Fetch user's email (assuming you have a relation to Student/User table)
+        const { data: userData, error: userError } = await ctx.supabase
+          .from("User") // or "Student", depends on your schema
+          .select("email, name")
+          .eq("id", caseData?.student_id)
+          .single();
 
-    if (userError || !userData?.email) {
-      console.warn("Could not fetch email for supportcase");
-      return caseData;
-    }
+        if (userError || !userData?.email) {
+          console.warn("Could not fetch email for supportcase");
+          return caseData;
+        }
 
-    // 📨 Send the email
-    await resend.emails.send({
-      from: "support@teknologiporten.com",
-      to: [userData.email],
-      subject: "Din supportsak er løst",
-      html: `<p>Hei ${userData.name || "student"},</p>
+        // 📨 Send the email
+        await resend.emails.send({
+          from: "support@teknologiporten.com",
+          to: [userData.email],
+          subject: "Din supportsak er løst",
+          html: `<p>Hei ${userData.name || "student"},</p>
              <p>Vi har nå løst din supportsak. Gå til portalen for å se detaljer.</p>
              <p>Hilsen Teknologiporten</p>`,
-    });
+        });
 
-    return caseData;
-  } catch (error) {
-    console.error("Error solving support case:", error);
-    throw new TRPCError({
-      code: "INTERNAL_SERVER_ERROR",
-      message: "Failed to solve support case",
-    });
-  }
-}),
-
+        return caseData;
+      } catch (error) {
+        console.error("Error solving support case:", error);
+        throw new TRPCError({
+          code: "INTERNAL_SERVER_ERROR",
+          message: "Failed to solve support case",
+        });
+      }
+    }),
 });

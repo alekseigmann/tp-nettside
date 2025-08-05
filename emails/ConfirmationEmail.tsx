@@ -21,7 +21,13 @@ export default function ConfirmationEmail({
       <Head />
       <Preview>Bekreft din registrering hos Teknologiporten</Preview>
       <Body style={{ backgroundColor: "#f4f4f4", padding: "20px" }}>
-        <Container style={{ backgroundColor: "#fff", padding: "40px", borderRadius: "8px" }}>
+        <Container
+          style={{
+            backgroundColor: "#fff",
+            padding: "40px",
+            borderRadius: "8px",
+          }}
+        >
           <Img
             src="https://wbvqhlhkrjfsqradtgxa.supabase.co/storage/v1/object/public/images/company_logo/teknologiporten.jpg"
             width="120"
@@ -30,22 +36,27 @@ export default function ConfirmationEmail({
           <Text style={{ fontSize: "18px", margin: "20px 0" }}>
             Hei {userName},
           </Text>
+          <Text>Takk for at du registrerte deg hos Teknologiporten!</Text>
           <Text>
-            Takk for at du registrerte deg hos Teknologiporten!
+            Klikk på lenken under for å bekrefte e-postadressen din og aktivere
+            kontoen:
           </Text>
           <Text>
-            Klikk på lenken under for å bekrefte e-postadressen din og aktivere kontoen:
-          </Text>
-          <Text>
-            <Link href={confirmationUrl} target="_blank" style={{ color: "#003087" }}>
+            <Link
+              href={confirmationUrl}
+              target="_blank"
+              style={{ color: "#003087" }}
+            >
               Bekreft e-postadresse
             </Link>
           </Text>
           <Text style={{ fontSize: "12px", color: "#999", marginTop: "30px" }}>
-            Har du ikke bedt om å registrere deg? Da kan du se bort fra denne e-posten.
+            Har du ikke bedt om å registrere deg? Da kan du se bort fra denne
+            e-posten.
           </Text>
           <Text style={{ fontSize: "12px", color: "#999", marginTop: "30px" }}>
-            Med vennlig hilsen,<br />
+            Med vennlig hilsen,
+            <br />
             Teknologiporten
           </Text>
         </Container>

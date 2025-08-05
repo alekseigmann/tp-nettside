@@ -51,14 +51,13 @@ export default function Loading() {
   return (
     <div className="container mx-auto py-10 px-4">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
-        <h1 className="text-3xl font-bold">Shiiesh</h1>          
+        <h1 className="text-3xl font-bold">Shiiesh</h1>
         <Skeleton className="h-10 w-48" /> {/* Add admin button skeleton */}
       </div>
 
       <div className="mb-8">
-          <TableSkeleton />
+        <TableSkeleton />
       </div>
-
     </div>
   );
 }

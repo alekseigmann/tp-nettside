@@ -47,7 +47,10 @@ export default function ContactFormPage() {
 
         <form onSubmit={handleSubmit} className="space-y-6">
           <div>
-            <label htmlFor="type" className="block font-medium text-gray-700 mb-2">
+            <label
+              htmlFor="type"
+              className="block font-medium text-gray-700 mb-2"
+            >
               Type
             </label>
             <select
@@ -57,18 +60,29 @@ export default function ContactFormPage() {
               className="w-full border border-gray-300 rounded px-3 py-2"
               required
             >
-              <option value="" disabled>Velg type...</option>
-              <option value="Finner ikke linjen min">Finner ikke linjen min</option>
-              <option value="Problem med nettsiden">Problem med nettsiden</option>
+              <option value="" disabled>
+                Velg type...
+              </option>
+              <option value="Finner ikke linjen min">
+                Finner ikke linjen min
+              </option>
+              <option value="Problem med nettsiden">
+                Problem med nettsiden
+              </option>
               <option value="Prikk">Prikk</option>
-              <option value="Jeg er registrert med feil linje">Jeg er registrert med feil linje</option>
+              <option value="Jeg er registrert med feil linje">
+                Jeg er registrert med feil linje
+              </option>
               <option value="Åpne studievalg">Åpne studievalg</option>
               <option value="Annet">Annet</option>
             </select>
           </div>
 
           <div>
-            <label htmlFor="inquiry" className="block font-medium text-gray-700 mb-2">
+            <label
+              htmlFor="inquiry"
+              className="block font-medium text-gray-700 mb-2"
+            >
               Henvendelse
             </label>
             <textarea

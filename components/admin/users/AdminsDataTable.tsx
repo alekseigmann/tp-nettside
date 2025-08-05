@@ -22,7 +22,7 @@ import { MoreVertical, Trash2 } from "lucide-react";
 
 // Define the possible internal roles
 export const INTERNAL_ROLES = [
- "Leder",
+  "Leder",
   "Nestleder",
   "IT sjef",
   "IT",

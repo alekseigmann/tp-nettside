@@ -7,11 +7,10 @@ import { trpc } from "@/server/api/trpc/client";
 import { Button } from "@/components/ui/button";
 import { set } from "lodash";
 
-
 const predefinedReplies = [
   "Hei! Jeg har åpnet slik at du kan velge riktig linje fra 'min profil'. Om det skulle være noe mer du lurer på, ikke nøl med å ta kontakt :)",
   "Hello, I have now opened so you can change your study line.",
-  `Hei, Det er bedriften selv som bestemmer hvilke linjer og årstrinn som skal inviteres.`
+  `Hei, Det er bedriften selv som bestemmer hvilke linjer og årstrinn som skal inviteres.`,
 ];
 
 export default function SupportCasePage() {
@@ -19,12 +18,13 @@ export default function SupportCasePage() {
   const caseId = params.id as string;
   const sendEmail = trpc.email.send.useMutation();
 
-
   const [newComment, setNewComment] = useState("");
 
-  const { data: supportCase } = trpc.supportcase.getWithStudent.useQuery(parseInt(caseId));
-  const { data: comments, refetch: refetchComments } = trpc.supportmessage.getByCase.useQuery(parseInt(caseId));
-  
+  const { data: supportCase } = trpc.supportcase.getWithStudent.useQuery(
+    parseInt(caseId)
+  );
+  const { data: comments, refetch: refetchComments } =
+    trpc.supportmessage.getByCase.useQuery(parseInt(caseId));
 
   const addCommentMutation = trpc.supportmessage.create.useMutation({
     onSuccess: () => {
@@ -44,74 +44,76 @@ export default function SupportCasePage() {
     onError: (error) => {
       toast.error(`Feil ved oppdatering av saken: ${error.message}`);
     },
-  })
-
-  const openStudySelectionMutation = trpc.students.resetLastYearChange.useMutation({
-    onSuccess: () => {
-      toast.success("Studievalg åpnet for endring");
-    },
-    onError: (error) => {
-      toast.error(`Feil ved åpning av studievalg: ${error.message}`);
-    },
   });
 
-  const openMembershitpMutation = trpc.memberships.resetLastChangedByStudentId.useMutation({
-    onSuccess: () => {
-      toast.success("Medlemskap åpnet for endring");
-    },
-    onError: (error) => {
-      toast.error(`Feil ved åpning av medlemskap: ${error.message}`);
-    },
-  });
-
-const handleAddComment = () => {
-  if (!newComment.trim() || !supportCase?.student?.email) return;
-
-  addCommentMutation.mutate(
-    {
-      support_case: parseInt(caseId),
-      is_admin: true,
-      text: newComment.trim(),
-    },
-    {
-      onSuccess: async () => {
-        try {
-          await sendEmail.mutateAsync({
-            to: supportCase.student.email,
-            subject: "Du har fått et svar på supportsaken din",
-            userName: supportCase.student.firstname || "student",
-            caseType: supportCase.type || "Ukjent",
-            inquiry: newComment.trim(),
-          });
-
-          toast.success("Kommentar og epost sendt");
-        } catch (emailError) {
-          console.error("Email sending failed:", emailError);
-          toast.error("Kommentar lagt til, men eposten ble ikke sendt");
-        }
-
-        refetchComments();
-        setNewComment("");
+  const openStudySelectionMutation =
+    trpc.students.resetLastYearChange.useMutation({
+      onSuccess: () => {
+        toast.success("Studievalg åpnet for endring");
       },
       onError: (error) => {
-        toast.error(`Feil ved lagring av kommentar: ${error.message}`);
+        toast.error(`Feil ved åpning av studievalg: ${error.message}`);
       },
-    }
-  );
-};
+    });
+
+  const openMembershitpMutation =
+    trpc.memberships.resetLastChangedByStudentId.useMutation({
+      onSuccess: () => {
+        toast.success("Medlemskap åpnet for endring");
+      },
+      onError: (error) => {
+        toast.error(`Feil ved åpning av medlemskap: ${error.message}`);
+      },
+    });
+
+  const handleAddComment = () => {
+    if (!newComment.trim() || !supportCase?.student?.email) return;
+
+    addCommentMutation.mutate(
+      {
+        support_case: parseInt(caseId),
+        is_admin: true,
+        text: newComment.trim(),
+      },
+      {
+        onSuccess: async () => {
+          try {
+            await sendEmail.mutateAsync({
+              to: supportCase.student.email,
+              subject: "Du har fått et svar på supportsaken din",
+              userName: supportCase.student.firstname || "student",
+              caseType: supportCase.type || "Ukjent",
+              inquiry: newComment.trim(),
+            });
+
+            toast.success("Kommentar og epost sendt");
+          } catch (emailError) {
+            console.error("Email sending failed:", emailError);
+            toast.error("Kommentar lagt til, men eposten ble ikke sendt");
+          }
+
+          refetchComments();
+          setNewComment("");
+        },
+        onError: (error) => {
+          toast.error(`Feil ved lagring av kommentar: ${error.message}`);
+        },
+      }
+    );
+  };
 
   const handleResolveCase = () => {
     if (!supportCase) return;
     const supportcase = {
       ...supportCase,
-      student: supportCase.student.id, 
+      student: supportCase.student.id,
       resolved: true, // Assuming status true means resolved
-    }
+    };
     markAsResolvedMutation.mutate({
       id: supportCase.id,
       data: supportcase,
     });
-  }
+  };
 
   const handleOpenStudySelection = () => {
     if (!supportCase) return;
@@ -138,29 +140,54 @@ const handleAddComment = () => {
           <div className="flex items-center justify-between">
             <h1 className="text-2xl font-bold">Supportsak #{supportCase.id}</h1>
             <div className="flex gap-2">
-              <Button onClick={handleResolveCase} className="bg-tpGreen">Marker som løst</Button>
-              <Button onClick={handleOpenStudySelection} className="bg-tpBlue">Åpne studievalg</Button>
+              <Button onClick={handleResolveCase} className="bg-tpGreen">
+                Marker som løst
+              </Button>
+              <Button onClick={handleOpenStudySelection} className="bg-tpBlue">
+                Åpne studievalg
+              </Button>
             </div>
           </div>
           <div className="mt-4 p-4 border bg-white rounded-xl shadow-sm space-y-1">
-            <p><strong>Type:</strong> {supportCase.type}</p>
-            <p><strong>Status:</strong> {supportCase.status ? "Løst" : "Åpen"}</p>
-            <p><strong>Opprettet:</strong> {new Date(supportCase.created_at).toLocaleString()}</p>
-            <p><strong>Henvendelse:</strong> {supportCase.inquiry}</p>
-            <p><strong>Student ID:</strong> {supportCase.student.firstname}</p>
+            <p>
+              <strong>Type:</strong> {supportCase.type}
+            </p>
+            <p>
+              <strong>Status:</strong> {supportCase.status ? "Løst" : "Åpen"}
+            </p>
+            <p>
+              <strong>Opprettet:</strong>{" "}
+              {new Date(supportCase.created_at).toLocaleString()}
+            </p>
+            <p>
+              <strong>Henvendelse:</strong> {supportCase.inquiry}
+            </p>
+            <p>
+              <strong>Student ID:</strong> {supportCase.student.firstname}
+            </p>
           </div>
         </div>
 
         <div>
           <h2 className="text-xl font-semibold mb-2">Meldinger</h2>
           <div className="space-y-3">
-            {comments?.sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()).map((msg) => (
-              <div key={msg.id} className="border p-3 rounded-md bg-gray-50">
-                <p className="text-sm text-gray-500">{new Date(msg.created_at).toLocaleString()}</p>
-                <p className="mt-1">{msg.text}</p>
-                <p className="text-xs text-gray-400">{msg.is_admin ? "Admin" : "Student"}</p>
-              </div>
-            ))}
+            {comments
+              ?.sort(
+                (a, b) =>
+                  new Date(b.created_at).getTime() -
+                  new Date(a.created_at).getTime()
+              )
+              .map((msg) => (
+                <div key={msg.id} className="border p-3 rounded-md bg-gray-50">
+                  <p className="text-sm text-gray-500">
+                    {new Date(msg.created_at).toLocaleString()}
+                  </p>
+                  <p className="mt-1">{msg.text}</p>
+                  <p className="text-xs text-gray-400">
+                    {msg.is_admin ? "Admin" : "Student"}
+                  </p>
+                </div>
+              ))}
           </div>
         </div>
       </div>
