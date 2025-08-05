@@ -54,13 +54,17 @@ export const EventCarousel = ({ events, companies }: EventCarouselProps) => {
 
   return (
     <section className="container w-full h-80 ">
-      <Carousel>
-        <CarouselContent>
+      <Carousel className="w-full">
+        <CarouselContent
+          className={`flex justify-center ${
+            events && events.length < 3 ? "md:justify-center" : ""
+          }`}
+        >
           {events && events.length > 0 ? (
             events.map((event: Event, index: number) => (
               <CarouselItem
                 key={index}
-                className="basis-full md:basis-1/2 lg:basis-1/3"
+                className="basis-full md:basis-1/2 lg:basis-1/3 flex justify-cente"
               >
 
               {/* Mobile view */}
@@ -99,7 +103,7 @@ export const EventCarousel = ({ events, companies }: EventCarouselProps) => {
 
                 {/* Desktop view */}
 
-                <div className="hidden md:flex flex-col bg-white h-2/3 shadow-sm rounded-3xl pt-4">
+                <div className="hidden md:flex w-full flex-col bg-white h-2/3 shadow-sm rounded-3xl pt-4">
                   <div className="h-1/4 mt-8 flex flex-row items-center justify-center">
                     <img
                       src={getCompanyLogo(event.company) || " || "}
