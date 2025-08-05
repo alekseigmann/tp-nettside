@@ -150,6 +150,7 @@ export default function CompanyListingsTable({
           <div className="font-medium">{row.original.company_name}</div>
         ),
       },
+      
       // Only show org_number column to admins
       ...(isAdmin
         ? [
@@ -162,6 +163,15 @@ export default function CompanyListingsTable({
             } as ColumnDef<Company>,
           ]
         : []),
+        {
+        accessorKey: "responseble",
+        header: ({ column }) => (
+          <TableSortHeader column={column} title="Ansvarlig" />
+        ),
+        cell: ({ row }) => (
+          <div>{row.original.responsible}</div>
+  ),
+},
       {
         accessorKey: "description",
         header: "Beskrivelse",
