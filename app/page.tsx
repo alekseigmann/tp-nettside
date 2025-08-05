@@ -44,7 +44,7 @@ export default async function Home() {
   // Get upcoming events
   const upcomingEvents = events
     ?.filter((event) => {
-      if (!event.start_time) return false;
+      if (!event.start_time || !event.active) return false; // only active events
       const eventDate = new Date(event.start_time);
       const now = new Date();
       return eventDate > now;
@@ -137,7 +137,7 @@ export default async function Home() {
   ];
 
   return (
-    <div className="flex flex-col pb-20 bg-tpBg">
+    <div className="flex flex-col space-y-2 pb-20 bg-tpBg">
       {/*HeroSection */}
       <GlosSection heroImages={heroImages} />
 
