@@ -44,7 +44,7 @@ export default async function Home() {
   // Get upcoming events
   const upcomingEvents = events
     ?.filter((event) => {
-      if (!event.start_time) return false;
+      if (!event.start_time || !event.active) return false; // only active events
       const eventDate = new Date(event.start_time);
       const now = new Date();
       return eventDate > now;
