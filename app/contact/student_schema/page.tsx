@@ -6,18 +6,17 @@ import { createClient } from "@/utils/supabase/client";
 import { User } from "@supabase/supabase-js";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { useEffect, useState } from "react";
 
 export default function ContactFormPage() {
   const { sendInquiry, success, error } = useSupportcase();
   const router = useRouter();
-  const [currentUser, setUser] = useState<User | null>(null);
   const [currentUser, setUser] = useState<User | null>(null);
   const [casetype, setCasetype] = useState("");
   const [inquiry, setInquiry] = useState("");
   const student = currentUser?.id || "";
 
   const supabase = createClient();
+
 
   useEffect(() => {
     const getUser = async () => {
@@ -26,11 +25,10 @@ export default function ContactFormPage() {
         setUser(user.user);
       } catch (error) {
         console.error("Error getting user:", error);
-      }
-    };
-    };
-    getUser();
-  }, []);
+        }
+      };
+      getUser();
+    }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
