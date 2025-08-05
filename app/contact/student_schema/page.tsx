@@ -1,39 +1,34 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
+import { useAuth } from "@/hooks/useAuth";
 import useSupportcase from "@/hooks/useSupportcase";
 import { createClient } from "@/utils/supabase/client";
 import { User } from "@supabase/supabase-js";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { trpc } from "@/server/api/trpc/client";
 
 export default function ContactFormPage() {
-  const { sendInquiry, success, error } = useSupportcase();
+  const { user: currentUser, isLoading: isAuthLoading, error: authError } = useAuth();
+  const sendEmail = trpc.email.sendresponsereceived.useMutation();
   const router = useRouter();
-  const [currentUser, setUser] = useState<User | null>(null);
+
+  const { sendInquiry, success, error } = useSupportcase();
   const [casetype, setCasetype] = useState("");
   const [inquiry, setInquiry] = useState("");
-  const student = currentUser?.id || "";
-
-  const supabase = createClient();
-
-
-  useEffect(() => {
-    const getUser = async () => {
-      try {
-        const { data: user, error: usererror } = await supabase.auth.getUser();
-        setUser(user.user);
-      } catch (error) {
-        console.error("Error getting user:", error);
-        }
-      };
-      getUser();
-    }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      await sendInquiry({ casetype, inquiry, student });
+      await sendInquiry({ casetype, inquiry, student: currentUser?.id || "" });
+      await sendEmail.mutateAsync({
+        to: currentUser?.email || "",
+        subject: `Vi har mottatt din support sak: ${casetype}`,
+        userName: currentUser?.user_metadata.firstname || "Bruker",
+        caseType: casetype,
+        inquiry,
+      });
       router.push("/contact");
     } catch (err) {}
   };

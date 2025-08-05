@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { trpc } from "@/server/api/trpc/client";
 import { Button } from "@/components/ui/button";
@@ -16,7 +16,8 @@ const predefinedReplies = [
 export default function SupportCasePage() {
   const params = useParams();
   const caseId = params.id as string;
-  const sendEmail = trpc.email.send.useMutation();
+  const sendEmail = trpc.email.sendnewrespond.useMutation();
+  const router = useRouter();
 
   const [newComment, setNewComment] = useState("");
 
@@ -40,6 +41,7 @@ export default function SupportCasePage() {
   const markAsResolvedMutation = trpc.supportcase.update.useMutation({
     onSuccess: () => {
       toast.success("Saken er nå markert som løst");
+      router.push("/admin/support");
     },
     onError: (error) => {
       toast.error(`Feil ved oppdatering av saken: ${error.message}`);

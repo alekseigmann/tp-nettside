@@ -8,7 +8,7 @@ import {
   Text,
 } from "@react-email/components";
 
-export default function SupportConfirmationEmail({
+export default function SupportAnswer({
   userName,
   caseType,
   inquiry,
