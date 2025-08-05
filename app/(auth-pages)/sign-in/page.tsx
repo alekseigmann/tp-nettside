@@ -96,9 +96,9 @@ export default function SignIn() {
             />
             <Select
               value={selectedSuffix}
-              onValueChange={(e) => (setSelectedSuffix(e))}
+              onValueChange={(e) => setSelectedSuffix(e)}
               disabled={isLoading}
-              >
+            >
               <SelectTrigger className="rounded-none bg-white border-0 pl-2 pr-4 text-sm text-left focus:ring-0 focus:ring-offset-0">
                 <SelectValue placeholder="@stud.ntnu.no" />
               </SelectTrigger>
