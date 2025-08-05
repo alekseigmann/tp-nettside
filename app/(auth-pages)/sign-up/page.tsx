@@ -32,12 +32,16 @@ export default function SignUp() {
   const [customEmail, setCustomEmail] = useState("");
 
   const [selectedProgram, setSelectedProgram] = useState<number | null>(null);
-  const [selectedSpecialization, setSelectedSpecialization] = useState<number | null>(null);
+  const [selectedSpecialization, setSelectedSpecialization] = useState<
+    number | null
+  >(null);
   const [hasSpecializations, setHasSpecializations] = useState(false);
 
   const { getStudyPrograms, getSpecializations } = useGroups();
-  const { data: studyPrograms, isLoading: programsLoading } = getStudyPrograms();
-  const { data: specializations, isLoading: specializationsLoading } = getSpecializations(selectedProgram || 0);
+  const { data: studyPrograms, isLoading: programsLoading } =
+    getStudyPrograms();
+  const { data: specializations, isLoading: specializationsLoading } =
+    getSpecializations(selectedProgram || 0);
 
   useEffect(() => {
     if (specializations && specializations.length > 0) {
@@ -56,7 +60,8 @@ export default function SignUp() {
     }
     if (successParam) {
       toast.success(successParam, {
-        description: "Din konto vil bli aktivert når du bekrefter e-posten din.",
+        description:
+          "Din konto vil bli aktivert når du bekrefter e-posten din.",
         duration: 6000,
       });
       router.replace("/");
@@ -70,23 +75,35 @@ export default function SignUp() {
 
     const formData = new FormData(event.currentTarget);
 
-    const emailValue = showCustomEmail ? customEmail : `${emailUsername}${emailSuffix}`;
+    const emailValue = showCustomEmail
+      ? customEmail
+      : `${emailUsername}${emailSuffix}`;
     formData.set("email", emailValue);
-    
-    await signUpAction(formData);
 
+    await signUpAction(formData);
   };
 
   return (
     <div className="bg-white p-6 w-full max-w-md">
       <div className="flex justify-center mb-6">
-        <Image src="/logo/tp_helmork.png" alt="Teknologiporten" width={300} height={60} priority />
+        <Image
+          src="/logo/tp_helmork.png"
+          alt="Teknologiporten"
+          width={300}
+          height={60}
+          priority
+        />
       </div>
       <div className="space-y-1 mb-6">
-        <h1 className="text-2xl font-bold text-center text-tpBlue">Registrer deg</h1>
+        <h1 className="text-2xl font-bold text-center text-tpBlue">
+          Registrer deg
+        </h1>
         <p className="text-center text-muted-foreground">
           Har du allerede en konto?{" "}
-          <Link className="text-tpBlue font-medium underline hover:text-tpPink" href="/sign-in">
+          <Link
+            className="text-tpBlue font-medium underline hover:text-tpPink"
+            href="/sign-in"
+          >
             Logg inn
           </Link>
         </p>
@@ -96,44 +113,68 @@ export default function SignUp() {
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
               <Label htmlFor="firstname">Fornavn</Label>
-              <Input id="firstname" name="firstname" type="text" placeholder="Fornavn" className="border-2 border-tpBlue/50 focus:border-tpBlue focus:ring-2 focus:ring-tpBlue/20" required disabled={isLoading} />
+              <Input
+                id="firstname"
+                name="firstname"
+                type="text"
+                placeholder="Fornavn"
+                className="border-2 border-tpBlue/50 focus:border-tpBlue focus:ring-2 focus:ring-tpBlue/20"
+                required
+                disabled={isLoading}
+              />
             </div>
             <div className="space-y-2">
               <Label htmlFor="surname">Etternavn</Label>
-              <Input id="surname" name="surname" type="text" placeholder="Etternavn" className="border-2 border-tpBlue/50 focus:border-tpBlue focus:ring-2 focus:ring-tpBlue/20" required disabled={isLoading} />
+              <Input
+                id="surname"
+                name="surname"
+                type="text"
+                placeholder="Etternavn"
+                className="border-2 border-tpBlue/50 focus:border-tpBlue focus:ring-2 focus:ring-tpBlue/20"
+                required
+                disabled={isLoading}
+              />
             </div>
           </div>
 
           <div className="space-y-2">
             <Label htmlFor="email">E-post</Label>
-            
-              <div className="flex">
-                <Input
-                  id="email"
-                  name="email"
-                  type="text"
-                  placeholder="brukernavn"
-                  className="border-2 border-r-0 border-tpBlue/50 rounded-r-none focus:border-tpBlue focus:ring-2 focus:ring-tpBlue/20"
-                  required
-                  disabled={isLoading}
-                  value={emailUsername}
-                  onChange={(e) => setEmailUsername(e.target.value)}
-                />
-                <select
-                  className="border-2 border-l-0 border-tpBlue/50 rounded-l-none px-2 focus:outline-none"
-                  value={emailSuffix}
-                  onChange={(e) => (setEmailSuffix(e.target.value))}
-                  disabled={isLoading}
-                >
-                  <option value="@stud.ntnu.no">@stud.ntnu.no</option>
-                  <option value="custom">@teknologiporten.no</option>
-                </select>
-              </div>
+
+            <div className="flex">
+              <Input
+                id="email"
+                name="email"
+                type="text"
+                placeholder="brukernavn"
+                className="border-2 border-r-0 border-tpBlue/50 rounded-r-none focus:border-tpBlue focus:ring-2 focus:ring-tpBlue/20"
+                required
+                disabled={isLoading}
+                value={emailUsername}
+                onChange={(e) => setEmailUsername(e.target.value)}
+              />
+              <select
+                className="border-2 border-l-0 border-tpBlue/50 rounded-l-none px-2 focus:outline-none"
+                value={emailSuffix}
+                onChange={(e) => setEmailSuffix(e.target.value)}
+                disabled={isLoading}
+              >
+                <option value="@stud.ntnu.no">@stud.ntnu.no</option>
+                <option value="custom">@teknologiporten.no</option>
+              </select>
+            </div>
           </div>
 
           <div className="space-y-2">
             <Label htmlFor="password">Passord</Label>
-            <Input id="password" name="password" type="password" placeholder="Passord" className="border-2 border-tpBlue/50 focus:border-tpBlue focus:ring-2 focus:ring-tpBlue/20" required disabled={isLoading} />
+            <Input
+              id="password"
+              name="password"
+              type="password"
+              placeholder="Passord"
+              className="border-2 border-tpBlue/50 focus:border-tpBlue focus:ring-2 focus:ring-tpBlue/20"
+              required
+              disabled={isLoading}
+            />
           </div>
 
           <div className="space-y-2">
@@ -157,7 +198,9 @@ export default function SignUp() {
             <Select
               name="programId"
               required
-              onValueChange={(value) => setSelectedProgram(Number.parseInt(value))}
+              onValueChange={(value) =>
+                setSelectedProgram(Number.parseInt(value))
+              }
               disabled={isLoading}
             >
               <SelectTrigger className="border-2 border-tpBlue/50 focus:border-tpBlue focus:ring-2 focus:ring-tpBlue/20">
@@ -184,7 +227,9 @@ export default function SignUp() {
               <Label htmlFor="specializationId">Spesialisering</Label>
               <Select
                 name="specializationId"
-                onValueChange={(value) => setSelectedSpecialization(Number.parseInt(value))}
+                onValueChange={(value) =>
+                  setSelectedSpecialization(Number.parseInt(value))
+                }
                 disabled={isLoading}
               >
                 <SelectTrigger className="border-2 border-tpBlue/50 focus:border-tpBlue focus:ring-2 focus:ring-tpBlue/20">
@@ -207,7 +252,11 @@ export default function SignUp() {
             </div>
           )}
 
-          <Button type="submit" className="w-full bg-tpBlue hover:bg-tpBlue/90 text-white" disabled={isLoading}>
+          <Button
+            type="submit"
+            className="w-full bg-tpBlue hover:bg-tpBlue/90 text-white"
+            disabled={isLoading}
+          >
             {isLoading ? (
               <>
                 <ReloadIcon className="mr-2 h-4 w-4 animate-spin" />
