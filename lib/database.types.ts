@@ -68,6 +68,7 @@ export type Database = {
       };
       Company: {
         Row: {
+          contact: string;
           company_name: string;
           created_at: string;
           description: string | null;
