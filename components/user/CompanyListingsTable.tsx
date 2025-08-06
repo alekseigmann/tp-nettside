@@ -46,7 +46,9 @@ import Link from "next/link";
 type CompanyListingsTableProps = {
   companies: Company[];
   isAdmin?: boolean;
+ 
 };
+
 
 export default function CompanyListingsTable({
   companies,
@@ -115,6 +117,8 @@ export default function CompanyListingsTable({
     });
   }, [companies, searchQuery]);
 
+
+
   // Define table columns
   const columns = useMemo<ColumnDef<Company>[]>(
     () => [
@@ -154,24 +158,42 @@ export default function CompanyListingsTable({
       // Only show org_number column to admins
       ...(isAdmin
         ? [
-            {
-              accessorKey: "org_number",
-              header: ({ column }) => (
-                <TableSortHeader column={column} title="Org. nummer" />
-              ),
-              cell: ({ row }) => <div>{row.original.org_number}</div>,
-            } as ColumnDef<Company>,
-          ]
-        : []),
-        {
-        accessorKey: "responseble",
+                  {
+        accessorKey: "org_number",
+        header: ({ column }) => (
+          <TableSortHeader column={column} title="Org. nummer" />
+        ),
+        cell: ({ row }) => <div>{row.original.org_number}</div>,
+      } as ColumnDef<Company>,
+
+      {
+        accessorKey: "responsible",
         header: ({ column }) => (
           <TableSortHeader column={column} title="Ansvarlig" />
         ),
         cell: ({ row }) => (
           <div>{row.original.responsible}</div>
+        ),
+      } as ColumnDef<Company>,
+
+      {
+  accessorKey: "contact",
+  header: ({ column }) => (
+    <TableSortHeader column={column} title="Kontaktperson" />
   ),
-},
+  cell: ({ row }) => {
+    console.log("Kontaktperson i raden:", row.original.contact);
+    return <div>{row.original.contact || "Ingen kontakt"}</div>;
+  },
+} as ColumnDef<Company>,
+
+      
+    ]
+  : []),
+
+
+
+
       {
         accessorKey: "description",
         header: "Beskrivelse",
