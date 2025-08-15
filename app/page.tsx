@@ -14,7 +14,6 @@ import Link from "next/link";
 import { EventSection2 } from "@/components/home/EventSection2";
 import { GlosSection } from "@/components/home/GlosSection";
 import { StudiesSection } from "@/components/home/StudiesSection";
-import HallOfFame from "@/components/HallOfFame";
 
 export default async function Home() {
   // Get user and student data from the cached helper function
@@ -172,7 +171,7 @@ export default async function Home() {
           filteredCompanies={filteredCompanies}
         />
       )} */}
-      <HallOfFame />
+      
     </div>
   );
 }
