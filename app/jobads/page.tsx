@@ -27,16 +27,19 @@ export default async function JobAds() {
 
     return (
       <div className="flex flex-col min-h-screen max-w-screen">
-        <div className="relative">
-          <img
-            className="w-full h-[400px] object-cover"
-            src="https://wbvqhlhkrjfsqradtgxa.supabase.co/storage/v1/object/public/images/background/Jobad.JPG"
-            alt=""
-          />
-          <h1 className="absolute text-header top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 text-white font-bold">
-            Stillingsannonser
-          </h1>
-        </div>
+  <div className="relative overflow-hidden">
+    <img
+      className="w-full h-[400px] object-cover object-[50%_35%]"
+      src="https://wbvqhlhkrjfsqradtgxa.supabase.co/storage/v1/object/public/images/background/Jobad.JPG"
+      alt=""
+    />
+    <h1 className="absolute text-header top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 text-white font-bold">
+      Stillingsannonser
+    </h1>
+  </div>
+
+
+
 
         <JobadDisplay
           jobads={jobs || []}
