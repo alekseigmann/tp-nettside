@@ -28,8 +28,8 @@ export function GlosSection({ heroImages }: GlosSectionProps) {
             className="w-1/2"
           />
 
-          <h1 className="lg:text-4xl font-semi text-center text-tpBlue">
-            Vi er broen mellom næringslivet og morgendagens helter
+          <h1 className="lg:text-5xl font-semi text-center text-tpBlue">
+            Oppdag mulighetene!
           </h1>
         </div>
       </div>

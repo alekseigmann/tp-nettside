@@ -35,7 +35,7 @@ export function PartnersSection({ partners }: PartnersSectionProps) {
             rel="noopener noreferrer"
           >
             <img
-              src="../logoerKA/dnv_trans.png"
+              src="https://wbvqhlhkrjfsqradtgxa.supabase.co/storage/v1/object/public/images/company_logo/dnv.png"
               alt="DNV Logo"
               className="h-60 w-auto mx-auto"
             />
