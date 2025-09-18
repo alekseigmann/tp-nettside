@@ -61,7 +61,7 @@ export default async function Home() {
   const heroImages = [
     {
       name: "Hovedbygget",
-      picture: "https://wbvqhlhkrjfsqradtgxa.supabase.co/storage/v1/object/public/images/background/hovedbygget-cropped.JPG",
+      picture: "https://wbvqhlhkrjfsqradtgxa.supabase.co/storage/v1/object/public/images/background/Landingssidebilder/Hovedbygget-02-cropped2.jpg",
     },
     {
       name: "Teknologiporten",
