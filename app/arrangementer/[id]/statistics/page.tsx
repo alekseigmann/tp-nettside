@@ -23,78 +23,9 @@ import {
 import { useRouter } from "next/navigation";
 import { EventRegistration } from "@/components/EventRegistration";
 import { Turtle } from "lucide-react";
-import { getUserData} from "@/utils/auth-helpers";
+import { getUserData } from "@/utils/auth-helpers";
 import { poolsRouter } from "@/server/api/routes/pools";
 
-
-// const chartData = [
-//   {
-//     linjeforening: "Emil",
-//     attendees: 10,
-//     registered: 11,
-//     yearsRegistered: [4, 5, 3, 4, 5, 0],
-//   },
-//   {
-//     linjeforening: "Marin",
-//     attendees: 5,
-//     registered: 11,
-//     yearsRegistered: [6, 2, 3, 4, 5, 1],
-//   },
-//   {
-//     linjeforening: "Bygg",
-//     attendees: 3,
-//     registered: 5,
-//     yearsRegistered: [6, 2, 3, 7, 5, 0],
-//   },
-//   {
-//     linjeforening: "Berg",
-//     attendees: 4,
-//     registered: 5,
-//     yearsRegistered: [6, 2, 3, 4, 5, 3],
-//   },
-//   {
-//     linjeforening: "Maskin",
-//     attendees: 5,
-//     registered: 6,
-//     yearsRegistered: [5, 2, 3, 4, 1, 6],
-//   },
-//   {
-//     linjeforening: "Data",
-//     attendees: 4,
-//     registered: 6,
-//     yearsRegistered: [2, 2, 3, 4, 5, 2],
-//   },
-//   {
-//     linjeforening: "Elkraft",
-//     attendees: 4,
-//     registered: 7,
-//     yearsRegistered: [4, 2, 3, 4, 4, 6],
-//   },
-//   {
-//     linjeforening: "Kjemi",
-//     attendees: 7,
-//     registered: 7,
-//     yearsRegistered: [4, 2, 3, 4, 5, 0],
-//   },
-//   {
-//     linjeforening: "Matte",
-//     attendees: 4,
-//     registered: 8,
-//     yearsRegistered: [4, 2, 3, 4, 5, 0],
-//   },
-//   {
-//     linjeforening: "Fysikk",
-//     attendees: 4,
-//     registered: 6,
-//     yearsRegistered: [2, 2, 3, 4, 5, 0],
-//   },
-//   {
-//     linjeforening: "Bio",
-//     attendees: 4,
-//     registered: 4,
-//     yearsRegistered: [4, 2, 2, 4, 5, 0],
-//   },
-// ];
 // Attendees and registered should be a sum of the arrays yearsregistered and yearsattendees, however the setup now is only for testing purposes.
 const chartConfig = {
   attendees: {
@@ -141,7 +72,6 @@ export default function EventStatistics({
 
   //Check if user us admin
 
-  
   const { data: isAdmin, isLoading: isAdminLoading } =
     trpc.admin.isAdmin.useQuery();
 
@@ -154,7 +84,6 @@ export default function EventStatistics({
       staleTime: 0,
     });
 
-    
   // Get registrations for this event
   const { data: registrations, isLoading: loadingRegistrations } =
     trpc.registrations.getByEvent.useQuery(eventIdNumber, {
@@ -181,6 +110,9 @@ export default function EventStatistics({
 
   const summedRegistered =
     registrations?.filter((r) => r.status === "registered").length || 0;
+
+  const summedAttendees =
+    registrations?.filter((r) => r.presence === "present").length || 0;
 
   return (
     <div className="flex flex-col items-center justify-center  p-10 w-full h-full ">
@@ -218,12 +150,12 @@ export default function EventStatistics({
             <h1 className="text-xl">Venteliste</h1>
           </div>
 
-          {/* <div>
+          <div>
             <span className="text-[100px] text-tpBlue text-primary ">
               {summedAttendees}
             </span>
             <h1 className="text-xl">Møtt opp</h1>
-          </div> */}
+          </div>
         </div>
       </div>
 
