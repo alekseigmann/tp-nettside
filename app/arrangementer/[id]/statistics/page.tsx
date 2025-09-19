@@ -26,39 +26,22 @@ import { Turtle } from "lucide-react";
 import { getUserData } from "@/utils/auth-helpers";
 import { poolsRouter } from "@/server/api/routes/pools";
 
-// Attendees and registered should be a sum of the arrays yearsregistered and yearsattendees, however the setup now is only for testing purposes.
 const chartConfig = {
-  attendees: {
-    label: "Oppmøte",
-    color: "#0f2535",
-  },
   registered: {
-    label: "Påmeldte",
-    color: "#eb675d",
-  },
-  yearsRegistered: {
-    label: "Årstrinn",
+    label: "Registered",
     color: "#0f2535",
+  },
+  present: {
+    label: "Present",
+    color: "#eb675d",
   },
 } satisfies ChartConfig;
 
-// const summedAttendees = chartData.reduce(
-//   (sum, item) => sum + item.attendees,
-//   0
-// );
-
-// const summedYears = chartData[0].yearsRegistered.map((_, index) => ({
-//   year: `${index + 1}. klasse`,
-//   value: chartData.reduce((sum, item) => sum + item.yearsRegistered[index], 0),
-// }));
-
-// const expandedSummedYears = chartData.flatMap((item) =>
-//   item.yearsRegistered.map((value, index) => ({
-//     linjeforening: item.linjeforening,
-//     year: `${index + 1}. klasse`,
-//     value: value,
-//   }))
-// );
+type LinjeforeningData = {
+  name: string;
+  registered: number;
+  present: number;
+};
 
 export default function EventStatistics({
   params,
@@ -93,15 +76,6 @@ export default function EventStatistics({
       refetchOnReconnect: true,
     });
 
-  const [selectedLinjeforening, setSelectedLinjeforening] = useState("all");
-
-  // const filteredData =
-  //   selectedLinjeforening === "all"
-  //     ? summedYears
-  //     : expandedSummedYears.filter(
-  //         (item) => item.linjeforening == selectedLinjeforening
-  //       );
-
   const summedPools =
     pools?.reduce((sum, pool) => sum + (pool.capacity || 0), 0) || 0;
 
@@ -114,15 +88,49 @@ export default function EventStatistics({
   const summedAttendees =
     registrations?.filter((r) => r.presence === "present").length || 0;
 
+  if (loadingPools || loadingRegistrations) {
+    return <div>Laster data...</div>;
+  }
+
+  // Summer per linjeforening
+
+  console.log("Pools:", pools);
+  console.log("Registrations:", registrations);
+
+  const linjeForeningData =
+    pools?.reduce((acc: LinjeforeningData[], pool) => {
+      const poolRegistrations =
+        registrations?.filter(
+          (r) => r.pool?.id === pool.id && r.status === "registered"
+        ) || [];
+
+      const poolPresent = poolRegistrations.filter(
+        (r) => r.presence === "present"
+      ).length;
+
+      const name = pool.name || "Ukjent";
+      const existing = acc.find(
+        (item: LinjeforeningData) => item.name === name
+      );
+
+      if (existing) {
+        existing.registered += poolRegistrations.length;
+        existing.present += poolPresent;
+      } else {
+        acc.push({
+          name,
+          registered: poolRegistrations.length,
+          present: poolPresent,
+        });
+      }
+      return acc;
+    }, [] as LinjeforeningData[]) || [];
+
   return (
     <div className="flex flex-col items-center justify-center  p-10 w-full h-full ">
       <h1 className="text-4xl font-bold items-left w-3/4 text-tpText">
         Statistikk
       </h1>
-
-      <div>
-        <EventRegistration eventId={eventIdNumber} />
-      </div>
 
       <div className="flex flex-col items-left p-10 justify-center md:w-full w-3/4 h-full">
         <h1 className="text-xl md:font-semi font-bold text-tpText mb-4">
@@ -159,73 +167,17 @@ export default function EventStatistics({
         </div>
       </div>
 
-      {/* Number of attendies from each year and from each study direction */}
-      {/* <div className="flex flex-col items-center p-10 justify-center w-3/4 h-full">
-        <h1 className="text-xl font-bold w-full items-left text-tpText mb-4">
-          Antall påmeldte og plasser for hver linjeforening
-        </h1>
-
-        <div className="flex flex-col p-10 items-left w-full">
-          <Select onValueChange={(value) => setSelectedLinjeforening(value)}>
-            <SelectTrigger className="w-[180px]">
-              <SelectValue placeholder="Velg linjeforening" />
-            </SelectTrigger>
-            <SelectContent position="popper">
-              <SelectItem value="all">Alle</SelectItem>
-              {chartData.map((item) => (
-                <SelectItem key={item.linjeforening} value={item.linjeforening}>
-                  {item.linjeforening}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-
-        <ChartContainer config={chartConfig} className="min-h-[200px] w-full">
-          <BarChart accessibilityLayer data={filteredData}>
-            <CartesianGrid vertical={false} />
-            <XAxis
-              dataKey="year"
-              tickLine={false}
-              tickMargin={10}
-              axisLine={false}
-            />
-            <YAxis tickLine={false} tickMargin={10} axisLine={false} />
-            <Bar
-              dataKey="value"
-              fill="var(--color-yearsRegistered)"
-              radius={4}
-            />
-          </BarChart>
-        </ChartContainer>
-      </div> */}
-
-      {/* <div className="flex flex-col items-center p-10 justify-center w-3/4 h-full">
-        <h1 className="text-xl font-bold items-left w-full text-tpText mb-4">
-          Oppmøte fra hver linjeforening
-        </h1>
-        <ChartContainer config={chartConfig} className="min-h-[200px] w-full">
-          <BarChart accessibilityLayer data={chartData}>
-            <CartesianGrid vertical={false} />
-            <XAxis
-              dataKey="linjeforening"
-              tickLine={false}
-              tickMargin={10}
-              axisLine={false}
-            />
-            <YAxis tickLine={false} tickMargin={10} axisLine={false} />
-
-            <ChartTooltip content={<ChartTooltipContent />} />
-            <ChartLegend content={<ChartLegendContent />} />
-            <Bar dataKey="attendees" fill="var(--color-attendees)" radius={4} />
-            <Bar
-              dataKey="registered"
-              fill="var(--color-registered)"
-              radius={4}
-            />
-          </BarChart>
-        </ChartContainer>
-      </div> */}
+      <ChartContainer config={chartConfig} className="h-[400px] w-full">
+        <BarChart data={linjeForeningData}>
+          <CartesianGrid strokeDasharray="3 3" />
+          <XAxis dataKey="name" />
+          <YAxis />
+          <ChartTooltip content={<ChartTooltipContent />} />
+          <ChartLegend content={<ChartLegendContent />} />
+          <Bar dataKey="registered" fill={chartConfig.registered.color} />
+          <Bar dataKey="present" fill={chartConfig.present.color} />
+        </BarChart>
+      </ChartContainer>
     </div>
   );
 }
