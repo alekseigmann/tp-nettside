@@ -150,6 +150,7 @@ export default function CompanyListingsTable({
           <div className="font-medium">{row.original.company_name}</div>
         ),
       },
+
       // Only show org_number column to admins
       ...(isAdmin
         ? [
@@ -160,8 +161,28 @@ export default function CompanyListingsTable({
               ),
               cell: ({ row }) => <div>{row.original.org_number}</div>,
             } as ColumnDef<Company>,
+
+            {
+              accessorKey: "responsible",
+              header: ({ column }) => (
+                <TableSortHeader column={column} title="Ansvarlig" />
+              ),
+              cell: ({ row }) => <div>{row.original.responsible}</div>,
+            } as ColumnDef<Company>,
+
+            {
+              accessorKey: "contact",
+              header: ({ column }) => (
+                <TableSortHeader column={column} title="Kontaktperson" />
+              ),
+              cell: ({ row }) => {
+                console.log("Kontaktperson i raden:", row.original.contact);
+                return <div>{row.original.contact || "Ingen kontakt"}</div>;
+              },
+            } as ColumnDef<Company>,
           ]
         : []),
+
       {
         accessorKey: "description",
         header: "Beskrivelse",
