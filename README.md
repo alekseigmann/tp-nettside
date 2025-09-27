@@ -12,6 +12,7 @@ git checkout feature && git rebase main
 Always run prettier to format code before pushing:
 
 ```
+pnpm build
 pnpm exec prettier . --write
 ```
 
