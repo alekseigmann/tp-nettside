@@ -26,22 +26,20 @@ export default function SignUp() {
   const successParam = searchParams.get("success");
   const [isLoading, setIsLoading] = useState(false);
 
-  // hint state
-  const [email, setEmail] = useState("");
-  const [showSuggestion, setShowSuggestion] = useState(false);
+  const [emailUsername, setEmailUsername] = useState("");
+  const [emailSuffix, setEmailSuffix] = useState("@stud.ntnu.no");
+  const [showCustomEmail, setShowCustomEmail] = useState(false);
+  const [customEmail, setCustomEmail] = useState("");
 
-  // State for the form
   const [selectedProgram, setSelectedProgram] = useState<number | null>(null);
   const [selectedSpecialization, setSelectedSpecialization] = useState<
     number | null
   >(null);
   const [hasSpecializations, setHasSpecializations] = useState(false);
 
-  // Fetch study programs
   const { getStudyPrograms, getSpecializations } = useGroups();
   const { data: studyPrograms, isLoading: programsLoading } =
     getStudyPrograms();
-
   // Fetch specializations when program is selected
   const { data: specializations, isLoading: specializationsLoading } =
     getSpecializations(selectedProgram || 0);
@@ -77,7 +75,6 @@ export default function SignUp() {
     setIsLoading(true);
 
     const formData = new FormData(event.currentTarget);
-    const emailValue = formData.get("email") as string;
 
     if (
       !emailValue.endsWith("@stud.ntnu.no") &&
@@ -120,7 +117,6 @@ export default function SignUp() {
       </div>
       <div>
         <form className="flex flex-col space-y-4" onSubmit={handleSubmit}>
-          {/* Personal Information */}
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
               <Label htmlFor="firstname">Fornavn</Label>
@@ -148,39 +144,33 @@ export default function SignUp() {
             </div>
           </div>
 
-          {/* Email with hint */}
-          <div className="space-y-2 relative">
+          <div className="space-y-2">
             <Label htmlFor="email">E-post</Label>
-            <Input
-              id="email"
-              name="email"
-              type="email"
-              placeholder="E-post"
-              className="border-2 border-tpBlue/50 focus:border-tpBlue focus:ring-2 focus:ring-tpBlue/20"
-              required
-              disabled={isLoading}
-              value={email}
-              onChange={(e) => {
-                setEmail(e.target.value);
-                setShowSuggestion(
-                  e.target.value.length > 0 && !e.target.value.includes("@")
-                );
-              }}
-            />
-            {showSuggestion && (
-              <div
-                className="absolute top-full mt-1 bg-white border border-gray-300 rounded shadow p-2 text-sm cursor-pointer hover:bg-gray-100"
-                onClick={() => {
-                  setEmail(email + "@ntnu.no");
-                  setShowSuggestion(false);
-                }}
+
+            <div className="flex">
+              <Input
+                id="email"
+                name="email"
+                type="text"
+                placeholder="brukernavn"
+                className="border-2 border-r-0 border-tpBlue/50 rounded-r-none focus:border-tpBlue focus:ring-2 focus:ring-tpBlue/20"
+                required
+                disabled={isLoading}
+                value={emailUsername}
+                onChange={(e) => setEmailUsername(e.target.value)}
+              />
+              <select
+                className="border-2 border-l-0 border-tpBlue/50 rounded-l-none px-2 focus:outline-none"
+                value={emailSuffix}
+                onChange={(e) => setEmailSuffix(e.target.value)}
+                disabled={isLoading}
               >
-                {email}@ntnu.no
-              </div>
-            )}
+                <option value="@stud.ntnu.no">@stud.ntnu.no</option>
+                <option value="custom">@teknologiporten.no</option>
+              </select>
+            </div>
           </div>
 
-          {/* Password */}
           <div className="space-y-2">
             <Label htmlFor="password">Passord</Label>
             <Input
@@ -194,7 +184,6 @@ export default function SignUp() {
             />
           </div>
 
-          {/* Year Level */}
           <div className="space-y-2">
             <Label htmlFor="year">Årstrinn</Label>
             <Select name="year" required disabled={isLoading}>
@@ -211,7 +200,6 @@ export default function SignUp() {
             </Select>
           </div>
 
-          {/* Study Program */}
           <div className="space-y-2">
             <Label htmlFor="programId">Studieprogram</Label>
             <Select
@@ -241,7 +229,6 @@ export default function SignUp() {
             </Select>
           </div>
 
-          {/* Specialization */}
           {hasSpecializations && (
             <div className="space-y-2">
               <Label htmlFor="specializationId">Spesialisering</Label>
@@ -272,7 +259,6 @@ export default function SignUp() {
             </div>
           )}
 
-          {/* Submit */}
           <Button
             type="submit"
             className="w-full bg-tpBlue hover:bg-tpBlue/90 text-white"

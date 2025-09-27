@@ -250,4 +250,26 @@ export const membershipsRouter = createTRPCRouter({
         });
       }
     }),
+
+  resetLastChangedByStudentId: protectedProcedure
+    .input(z.object({ studentId: z.string() }))
+    .mutation(async ({ ctx, input }) => {
+      const { studentId } = input;
+
+      // Update all memberships for this student, setting last_changed to null
+      const { error } = await ctx.supabase
+        .from("Membership")
+        .update({ last_changed: null })
+        .eq("student", studentId);
+
+      if (error) {
+        console.error("[TRPC] Error resetting last_changed fields:", error);
+        throw new TRPCError({
+          code: "INTERNAL_SERVER_ERROR",
+          message: "Failed to reset last_changed fields",
+        });
+      }
+
+      return { success: true };
+    }),
 });

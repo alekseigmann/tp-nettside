@@ -44,7 +44,7 @@ export default async function Home() {
   // Get upcoming events
   const upcomingEvents = events
     ?.filter((event) => {
-      if (!event.start_time) return false;
+      if (!event.start_time || !event.active) return false; // only active events
       const eventDate = new Date(event.start_time);
       const now = new Date();
       return eventDate > now;
@@ -61,11 +61,13 @@ export default async function Home() {
   const heroImages = [
     {
       name: "Hovedbygget",
-      picture: "/pagecontent/HovedbyggR.jpg",
+      picture:
+        "https://wbvqhlhkrjfsqradtgxa.supabase.co/storage/v1/object/public/images/background/Landingssidebilder/Hovedbygget-02-cropped2.jpg",
     },
     {
       name: "Teknologiporten",
-      picture: "/logo/tp_helmork.png",
+      picture:
+        "https://wbvqhlhkrjfsqradtgxa.supabase.co/storage/v1/object/public/images/company_logo/Tp_tekst.png",
     },
   ];
 
@@ -73,27 +75,27 @@ export default async function Home() {
   const partners = [
     {
       name: "Above IT",
-      logo: "../logoerKA/aboveit_black.png",
+      logo: "https://wbvqhlhkrjfsqradtgxa.supabase.co/storage/v1/object/public/images/company_logo/aboveit.png",
       url: "https://www.aboveit.no/",
     },
     {
       name: "EY",
-      logo: "../logoerKA/EY_logo_2.png",
+      logo: "https://wbvqhlhkrjfsqradtgxa.supabase.co/storage/v1/object/public/images/company_logo/EY.png",
       url: "https://www.ey.com/no_no",
     },
     {
       name: "BaneNOR",
-      logo: "../logoerKA/BaneNOR_logo_cropped.png",
+      logo: "https://wbvqhlhkrjfsqradtgxa.supabase.co/storage/v1/object/public/images/company_logo/bane_nor.png",
       url: "https://www.banenor.no/",
     },
     {
-      name: "Freyr",
-      logo: "../logoerKA/freyr_logo.png",
-      url: "https://t1energy.com/",
+      name: "Equinor",
+      logo: "https://wbvqhlhkrjfsqradtgxa.supabase.co/storage/v1/object/public/images/company_logo/equinor.png",
+      url: "https://www.equinor.com/no",
     },
     {
-      name: "Equinor",
-      logo: "../logoerKA/equinor_logo.png",
+      name: "Deloitte",
+      logo: "https://wbvqhlhkrjfsqradtgxa.supabase.co/storage/v1/object/public/images/company_logo/Deloitte.png",
       url: "https://www.equinor.com/no",
     },
   ];
@@ -101,43 +103,43 @@ export default async function Home() {
   const studies = [
     {
       name: "Smørekoppen",
-      logo: "../linjeforeninger/Smorekoppen.png",
-      url: "https://www.xn--smrekoppen-1cb.no/",
+      logo: "https://wbvqhlhkrjfsqradtgxa.supabase.co/storage/v1/object/public/images/linjeforeninger/Smorekoppen.png",
+      url: "https://www.smorekoppen.no/",
     },
     {
       name: "H.M. Aarhønen",
-      logo: "../linjeforeninger/Aarhonen.png",
+      logo: "https://wbvqhlhkrjfsqradtgxa.supabase.co/storage/v1/object/public/images/linjeforeninger/Aarhonen.png",
       url: "https://aarhonen.no/",
     },
     {
       name: "EMIL",
-      logo: "../linjeforeninger/Emil.png",
+      logo: "https://wbvqhlhkrjfsqradtgxa.supabase.co/storage/v1/object/public/images/linjeforeninger/EMIL.png",
       url: "https://www.emilweb.no/",
     },
     {
       name: "Mannhullet",
-      logo: "../linjeforeninger/Mannhullet.png",
+      logo: "https://wbvqhlhkrjfsqradtgxa.supabase.co/storage/v1/object/public/images/linjeforeninger/Mannhullet_logo.png",
       url: "https://www.mannhullet.no/",
     },
     {
       name: "Hybrida",
-      logo: "../linjeforeninger/Hybrida.png",
+      logo: "https://wbvqhlhkrjfsqradtgxa.supabase.co/storage/v1/object/public/images/linjeforeninger/Hybrida.png",
       url: "https://hybrida.no/",
     },
     {
       name: "Leonardo",
-      logo: "../linjeforeninger/Leonardo.png",
+      logo: "https://wbvqhlhkrjfsqradtgxa.supabase.co/storage/v1/object/public/images/linjeforeninger/Leonardo.png",
       url: "https://www.industrielldesign.no/",
     },
     {
       name: "Bergstuderendes Forening",
-      logo: "../linjeforeninger/Berg.png",
+      logo: "https://wbvqhlhkrjfsqradtgxa.supabase.co/storage/v1/object/public/images/linjeforeninger/Berg.png",
       url: "https://bergstud.no/",
     },
   ];
 
   return (
-    <div className="flex flex-col pb-20 bg-tpBg">
+    <div className="flex flex-col space-y-2 pb-20 bg-tpBg">
       {/*HeroSection */}
       <GlosSection heroImages={heroImages} />
 

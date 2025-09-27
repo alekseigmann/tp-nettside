@@ -29,9 +29,9 @@ export default async function JobAds() {
 
     return (
       <div className="flex flex-col min-h-screen max-w-screen">
-        <div className="relative">
+        <div className="relative overflow-hidden">
           <img
-            className="w-full h-[400px] object-cover"
+            className="w-full h-[400px] object-cover object-[50%_35%]"
             src="https://wbvqhlhkrjfsqradtgxa.supabase.co/storage/v1/object/public/images/background/Jobad.JPG"
             alt=""
           />
