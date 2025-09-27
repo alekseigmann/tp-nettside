@@ -19,28 +19,43 @@ const ApplyPage = () => {
           Søk Teknologiporten!
         </h1>
 
-<div style={{ display: "flex", flexDirection: "column", alignItems: "center", marginBottom: "2rem" }}>
-  {/* Video */}
-  <div style={{ position: "relative", width: "100%", maxWidth: "800px", aspectRatio: "16 / 9", borderRadius: "12px", overflow: "hidden" }}>
-    <iframe
-      src="https://www.youtube.com/embed/rBTC66zx_fU"
-      title="Opptaksvideo Teknologiporten 25/26"
-      style={{
-        position: "absolute",
-        top: 0,
-        left: 0,
-        width: "100%",
-        height: "100%",
-        border: 0,
-      }}
-      loading="lazy"
-      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-      referrerPolicy="strict-origin-when-cross-origin"
-      allowFullScreen
-    />
-  </div>
-      </div>
-
+        <div
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            marginBottom: "2rem",
+          }}
+        >
+          {/* Video */}
+          <div
+            style={{
+              position: "relative",
+              width: "100%",
+              maxWidth: "800px",
+              aspectRatio: "16 / 9",
+              borderRadius: "12px",
+              overflow: "hidden",
+            }}
+          >
+            <iframe
+              src="https://www.youtube.com/embed/rBTC66zx_fU"
+              title="Opptaksvideo Teknologiporten 25/26"
+              style={{
+                position: "absolute",
+                top: 0,
+                left: 0,
+                width: "100%",
+                height: "100%",
+                border: 0,
+              }}
+              loading="lazy"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              referrerPolicy="strict-origin-when-cross-origin"
+              allowFullScreen
+            />
+          </div>
+        </div>
       </section>
 
       {/* Infotekst */}
