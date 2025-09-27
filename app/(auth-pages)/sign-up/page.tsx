@@ -32,15 +32,19 @@ export default function SignUp() {
 
   // State for the form
   const [selectedProgram, setSelectedProgram] = useState<number | null>(null);
-  const [selectedSpecialization, setSelectedSpecialization] = useState<number | null>(null);
+  const [selectedSpecialization, setSelectedSpecialization] = useState<
+    number | null
+  >(null);
   const [hasSpecializations, setHasSpecializations] = useState(false);
 
   // Fetch study programs
   const { getStudyPrograms, getSpecializations } = useGroups();
-  const { data: studyPrograms, isLoading: programsLoading } = getStudyPrograms();
+  const { data: studyPrograms, isLoading: programsLoading } =
+    getStudyPrograms();
 
   // Fetch specializations when program is selected
-  const { data: specializations, isLoading: specializationsLoading } = getSpecializations(selectedProgram || 0);
+  const { data: specializations, isLoading: specializationsLoading } =
+    getSpecializations(selectedProgram || 0);
 
   useEffect(() => {
     if (specializations && specializations.length > 0) {
@@ -59,7 +63,8 @@ export default function SignUp() {
     }
     if (successParam) {
       toast.success(successParam, {
-        description: "Din konto vil bli aktivert når du bekrefter e-posten din.",
+        description:
+          "Din konto vil bli aktivert når du bekrefter e-posten din.",
         duration: 6000,
       });
       router.replace("/");
@@ -78,7 +83,9 @@ export default function SignUp() {
       !emailValue.endsWith("@stud.ntnu.no") &&
       !emailValue.endsWith("@ntnu.no")
     ) {
-      toast.error("Du må bruke en NTNU-e-post som slutter på @stud.ntnu.no eller @ntnu.no.");
+      toast.error(
+        "Du må bruke en NTNU-e-post som slutter på @stud.ntnu.no eller @ntnu.no."
+      );
       setIsLoading(false);
       return;
     }

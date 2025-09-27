@@ -48,7 +48,10 @@ const toDate = (value: unknown): Date | null => {
 
 /** Prøver flere feltnavn som kan eksistere i ulike event-kilder. */
 const getStartDate = (event: any): Date | null =>
-  toDate(event?.start_time) || toDate(event?.startDate) || toDate(event?.date) || null;
+  toDate(event?.start_time) ||
+  toDate(event?.startDate) ||
+  toDate(event?.date) ||
+  null;
 
 const getEndDate = (event: any, startFallback?: Date | null): Date | null =>
   toDate(event?.end_time) || toDate(event?.endDate) || startFallback || null;
@@ -152,12 +155,17 @@ export default function CalendarClientFixed({ events }: CalendarClientProps) {
                 checked={selectedStatuses.includes(status.id)}
                 onCheckedChange={(checked) => {
                   setSelectedStatuses((prev) =>
-                    checked ? [...prev, status.id] : prev.filter((id) => id !== status.id)
+                    checked
+                      ? [...prev, status.id]
+                      : prev.filter((id) => id !== status.id)
                   );
                 }}
               >
                 <div className="flex items-center gap-2">
-                  <div className="h-2 w-2 rounded-full" style={{ backgroundColor: status.color }} />
+                  <div
+                    className="h-2 w-2 rounded-full"
+                    style={{ backgroundColor: status.color }}
+                  />
                   <span>{status.name}</span>
                 </div>
               </DropdownMenuCheckboxItem>
@@ -209,7 +217,9 @@ export default function CalendarClientFixed({ events }: CalendarClientProps) {
             </h2>
 
             {filtered.length === 0 ? (
-              <div className="text-center p-2 text-muted-foreground text-sm">Ingen arrangementer funnet</div>
+              <div className="text-center p-2 text-muted-foreground text-sm">
+                Ingen arrangementer funnet
+              </div>
             ) : (
               <div className="space-y-2">
                 {filtered
@@ -228,22 +238,34 @@ export default function CalendarClientFixed({ events }: CalendarClientProps) {
                       />
                       <div className="flex-1 min-w-0">
                         <h3 className="font-medium truncate">{f.name}</h3>
-                        <p className="text-xs text-muted-foreground">{fmt(f.startAt)}</p>
+                        <p className="text-xs text-muted-foreground">
+                          {fmt(f.startAt)}
+                        </p>
                         <span
                           className="inline-block px-1.5 py-0.5 text-xs rounded-full mt-1"
-                          style={{ backgroundColor: `${f.status.color}20`, color: f.status.color }}
+                          style={{
+                            backgroundColor: `${f.status.color}20`,
+                            color: f.status.color,
+                          }}
                         >
                           {f.status.name}
                         </span>
                       </div>
-                      <span className="text-xs text-primary ml-1">Se detaljer</span>
+                      <span className="text-xs text-primary ml-1">
+                        Se detaljer
+                      </span>
                     </div>
                   ))}
               </div>
             )}
 
             <div className="mt-3 text-center sticky bottom-0 bg-card pt-2">
-              <Button className="px-3 py-1 text-sm h-8" onClick={() => router.push("/arrangementer")}>Se alle arrangementer</Button>
+              <Button
+                className="px-3 py-1 text-sm h-8"
+                onClick={() => router.push("/arrangementer")}
+              >
+                Se alle arrangementer
+              </Button>
             </div>
           </div>
         </div>
