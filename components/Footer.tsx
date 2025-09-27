@@ -6,6 +6,7 @@ import {
   MobileIcon,
 } from "@radix-ui/react-icons";
 import React from "react";
+import HallOfFame from "./HallOfFame";
 
 export const Footer = () => {
   return (
@@ -96,6 +97,11 @@ export const Footer = () => {
 
         <div className="mt-8 md:mt-10 pt-4 md:pt-6 border-t border-white/20 text-center text-xs md:text-sm text-gray-300">
           <p>Teknologiporten er en studentorganisasjon ved NTNU</p>
+        </div>
+
+        {/* Hall of Fame */}
+        <div className="order-3 md:order-4">
+          <HallOfFame />
         </div>
       </div>
     </footer>
