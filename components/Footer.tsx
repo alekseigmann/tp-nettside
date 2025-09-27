@@ -8,7 +8,6 @@ import {
 import React from "react";
 import HallOfFame from "./HallOfFame";
 
-
 export const Footer = () => {
   return (
     <footer className="bg-tpBlue text-white mt-8 md:mt-12 py-8 md:py-10 border-t-4 border-white">
@@ -100,10 +99,10 @@ export const Footer = () => {
           <p>Teknologiporten er en studentorganisasjon ved NTNU</p>
         </div>
 
-         {/* Hall of Fame */}
-      <div className="order-3 md:order-4">
-        <HallOfFame />
-      </div>
+        {/* Hall of Fame */}
+        <div className="order-3 md:order-4">
+          <HallOfFame />
+        </div>
       </div>
     </footer>
   );

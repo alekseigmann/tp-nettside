@@ -4,7 +4,6 @@ import { useState } from "react";
 import { ChevronDownIcon, ChevronUpIcon } from "@radix-ui/react-icons";
 
 const hallOfFameData = {
-    
   2025: [
     "Theodor Haugland Tangen",
     "Snorre Dragland",
@@ -14,7 +13,7 @@ const hallOfFameData = {
     "Birk Jonathan Ramstad",
     "Ron Felix Winther Nilsen",
   ],
-  
+
   2024: [
     "Oskar Voldsund",
     "Birk Jonathan Ramstad",
@@ -24,7 +23,6 @@ const hallOfFameData = {
     "Nikolai Andvik Areshev",
     "Ron Felix Winther Nilsen",
   ],
- 
 };
 
 export default function HallOfFame() {

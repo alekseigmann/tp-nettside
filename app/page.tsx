@@ -171,7 +171,6 @@ export default async function Home() {
           filteredCompanies={filteredCompanies}
         />
       )} */}
-      
     </div>
   );
 }
