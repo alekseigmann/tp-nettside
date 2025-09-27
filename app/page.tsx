@@ -61,11 +61,13 @@ export default async function Home() {
   const heroImages = [
     {
       name: "Hovedbygget",
-      picture: "https://wbvqhlhkrjfsqradtgxa.supabase.co/storage/v1/object/public/images/background/Landingssidebilder/Hovedbygget-02-cropped2.jpg",
+      picture:
+        "https://wbvqhlhkrjfsqradtgxa.supabase.co/storage/v1/object/public/images/background/Landingssidebilder/Hovedbygget-02-cropped2.jpg",
     },
     {
       name: "Teknologiporten",
-      picture: "https://wbvqhlhkrjfsqradtgxa.supabase.co/storage/v1/object/public/images/company_logo/Tp_tekst.png",
+      picture:
+        "https://wbvqhlhkrjfsqradtgxa.supabase.co/storage/v1/object/public/images/company_logo/Tp_tekst.png",
     },
   ];
 
@@ -91,11 +93,11 @@ export default async function Home() {
       logo: "https://wbvqhlhkrjfsqradtgxa.supabase.co/storage/v1/object/public/images/company_logo/equinor.png",
       url: "https://www.equinor.com/no",
     },
-        {
+    {
       name: "Deloitte",
       logo: "https://wbvqhlhkrjfsqradtgxa.supabase.co/storage/v1/object/public/images/company_logo/Deloitte.png",
       url: "https://www.equinor.com/no",
-    }
+    },
   ];
 
   const studies = [
