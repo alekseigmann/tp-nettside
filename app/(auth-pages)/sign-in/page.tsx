@@ -49,10 +49,19 @@ export default function SignIn() {
     event.preventDefault();
     setIsLoading(true);
 
-    const fullEmail = `${emailPrefix}${selectedSuffix}`;
-
     const formData = new FormData(event.currentTarget);
-    formData.set("email", fullEmail);
+    const emailValue = formData.get("email") as string;
+
+    if (
+      !emailValue.endsWith("@stud.ntnu.no") &&
+      !emailValue.endsWith("@ntnu.no")
+    ) {
+      toast.error(
+        "Du må bruke en NTNU-e-post som slutter på @stud.ntnu.no eller @ntnu.no."
+      );
+      setIsLoading(false);
+      return;
+    }
 
     await signInAction(formData);
   };
@@ -92,6 +101,42 @@ export default function SignIn() {
               onChange={(e) => setEmailPrefix(e.target.value)}
               className="rounded-none border-0 border-r border-tpBlue/30 focus-visible:ring-0"
               disabled={isLoading}
+              value={email}
+              onChange={(e) => {
+                setEmail(e.target.value);
+                setShowSuggestion(
+                  e.target.value.length > 0 && !e.target.value.includes("@")
+                );
+              }}
+            />
+            {showSuggestion && (
+              <div
+                className="absolute top-full mt-1 bg-white border border-gray-300 rounded shadow p-2 text-sm cursor-pointer hover:bg-gray-100"
+                onClick={() => {
+                  setEmail(email + "@stud.ntnu.no");
+                  setShowSuggestion(false);
+                }}
+              >
+                {email}@ntnu.no
+              </div>
+            )}
+          </div>
+          <div className="space-y-2">
+            <div className="flex justify-between items-center">
+              <Label htmlFor="password">Passord</Label>
+              <Link
+                className="text-xs text-tpBlue underline hover:text-tpPink"
+                href="/forgot-password"
+              >
+                Glemt passord?
+              </Link>
+            </div>
+            <Input
+              id="password"
+              name="password"
+              type="password"
+              placeholder="Passord"
+              className="border-2 border-tpBlue/50 focus:border-tpBlue focus:ring-2 focus:ring-tpBlue/20"
               required
             />
             <Select

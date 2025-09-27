@@ -1,4 +1,6 @@
-"use server";
+
+
+export const dynamic = "force-dynamic"
 
 import EventListingsTable from "@/components/user/EventListingsTable";
 import EventStatsHeader from "@/components/user/EventStatsHeader";

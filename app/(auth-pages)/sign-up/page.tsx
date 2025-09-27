@@ -40,6 +40,7 @@ export default function SignUp() {
   const { getStudyPrograms, getSpecializations } = useGroups();
   const { data: studyPrograms, isLoading: programsLoading } =
     getStudyPrograms();
+  // Fetch specializations when program is selected
   const { data: specializations, isLoading: specializationsLoading } =
     getSpecializations(selectedProgram || 0);
 
@@ -75,10 +76,16 @@ export default function SignUp() {
 
     const formData = new FormData(event.currentTarget);
 
-    const emailValue = showCustomEmail
-      ? customEmail
-      : `${emailUsername}${emailSuffix}`;
-    formData.set("email", emailValue);
+    if (
+      !emailValue.endsWith("@stud.ntnu.no") &&
+      !emailValue.endsWith("@ntnu.no")
+    ) {
+      toast.error(
+        "Du må bruke en NTNU-e-post som slutter på @stud.ntnu.no eller @ntnu.no."
+      );
+      setIsLoading(false);
+      return;
+    }
 
     await signUpAction(formData);
   };
