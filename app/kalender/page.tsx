@@ -1,4 +1,4 @@
-export const dynamic = "force-dynamic"
+export const dynamic = "force-dynamic";
 
 import { trpc } from "@/server/api/trpc/server";
 import CalendarClient from "./calendar-client";
