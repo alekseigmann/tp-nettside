@@ -18,3 +18,4 @@ type Company = DB["public"]["Tables"]["Company"]["Row"];
 type JobListing = DB["public"]["Tables"]["JobListing"]["Row"];
 type Registration = DB["public"]["Tables"]["Registration"]["Row"];
 type Group = DB["public"]["Tables"]["Group"]["Row"];
+type SupportMessage = DB["public"]["Tables"]["SupportMessage"]["Row"];

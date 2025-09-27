@@ -547,27 +547,30 @@ export type Database = {
           id: number;
           inquiry: string | null;
           last_response: string | null;
-          status: boolean | null;
+          resolved: boolean | null;
           student: string | null;
           type: string | null;
+          update: boolean | null;
         };
         Insert: {
           created_at?: string;
           id?: number;
           inquiry?: string | null;
           last_response?: string | null;
-          status?: boolean | null;
+          resolved?: boolean | null;
           student?: string | null;
           type?: string | null;
+          update?: boolean | null;
         };
         Update: {
           created_at?: string;
           id?: number;
           inquiry?: string | null;
           last_response?: string | null;
-          status?: boolean | null;
+          resolved?: boolean | null;
           student?: string | null;
           type?: string | null;
+          update?: boolean | null;
         };
         Relationships: [
           {
@@ -817,9 +820,6 @@ export type CompositeTypes<
     : never;
 
 export const Constants = {
-  graphql_public: {
-    Enums: {},
-  },
   public: {
     Enums: {
       internal_role: [

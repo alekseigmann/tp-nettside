@@ -16,14 +16,12 @@ export function EventSection2({ events, companies }: EventsSectionProps) {
           <h2 className="text-xl md:text-4xl font-bold text-tpBlue mb-4">
             Relevante arrangementer for deg
           </h2>
-          <p className="text-gray-700 text mx-12 md:mx-auto">
+          <p className="text-gray-700 text mx-4 md:mx-auto">
             Delta på våre arrangementer for å møte potensielle arbeidsgivere og
             utvide ditt nettverk.
           </p>
         </div>
-        <div className="flex flex-row ">
-          <EventCarousel events={events} companies={companies} />
-        </div>
+        <EventCarousel events={events} companies={companies} />
       </div>
     </section>
   );
