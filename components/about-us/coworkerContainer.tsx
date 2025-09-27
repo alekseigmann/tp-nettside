@@ -87,7 +87,7 @@ export default function CoworkerContainer({
       return (
         <article
           key={memberId}
-          className="flex flex-col items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-2 pb-3 pt-2.5 text-center shadow-sm transition hover:-translate-y-1 hover:shadow-md"
+          className="flex w-full max-w-[220px] flex-col items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-2 pb-3 pt-2.5 text-center shadow-sm transition hover:-translate-y-1 hover:shadow-md"
         >
           {!isImageLoaded && (
             <div className="h-40 w-32 animate-pulse rounded-lg bg-gray-200" />
@@ -107,8 +107,17 @@ export default function CoworkerContainer({
             }}
             loading="lazy"
           />
-          <div className="flex flex-col items-center gap-0.5 text-xs sm:text-sm leading-tight">
-            <h2 className="text-base font-semibold text-gray-900 sm:text-lg">
+          <div className="flex min-h-[120px] w-full flex-col items-center gap-1 text-xs leading-tight sm:text-sm">
+            <h2
+              className="flex h-[46px] w-full items-center justify-center px-1 text-center text-sm font-semibold text-gray-900 sm:text-base"
+              style={{
+                display: "-webkit-box",
+                WebkitLineClamp: 2,
+                WebkitBoxOrient: "vertical",
+                overflow: "hidden",
+              }}
+              title={fullName}
+            >
               {fullName}
             </h2>
             <p className="text-gray-600">{roleLabel}</p>
