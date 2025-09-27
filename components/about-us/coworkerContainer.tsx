@@ -79,7 +79,7 @@ export default function CoworkerContainer({
       const fullName = [member.firstname, member.surname]
         .filter(Boolean)
         .join(" ") || "Ukjent navn";
-      const email = member.email ?? "E-post mangler";
+      const email = member.email ?? null;
       const roleLabel = formatRoleLabel(member.role);
       const isImageLoaded = loadedImages.has(memberId);
 
@@ -109,12 +109,16 @@ export default function CoworkerContainer({
           <div className="flex flex-col items-center gap-1">
             <h2 className="text-lg font-semibold text-gray-900">{fullName}</h2>
             <p className="text-sm text-gray-600">{roleLabel}</p>
-            <a
-              href={`mailto:${email}`}
-              className="text-sm font-medium text-blue-600 underline"
-            >
-              {email}
-            </a>
+            {email ? (
+              <a
+                href={`mailto:${email}`}
+                className="text-sm font-medium text-blue-600 underline"
+              >
+                Epost
+              </a>
+            ) : (
+              <span className="text-sm text-gray-500">E-post mangler</span>
+            )}
           </div>
         </article>
       );
