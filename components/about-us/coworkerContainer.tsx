@@ -30,10 +30,10 @@ export default function CoworkerContainer({
       return placeholderKeys.map((key) => (
         <div
           key={key}
-          className="flex flex-col items-center gap-4 rounded-lg border border-gray-200 bg-white p-4 shadow-sm"
+          className="flex flex-col items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-2 pb-3 pt-2 shadow-sm"
         >
           <div className="h-40 w-32 animate-pulse rounded-lg bg-gray-200" />
-          <div className="h-4 w-24 animate-pulse rounded bg-gray-200" />
+          <div className="h-3.5 w-24 animate-pulse rounded bg-gray-200" />
           <div className="h-3 w-20 animate-pulse rounded bg-gray-200" />
           <div className="h-3 w-16 animate-pulse rounded bg-gray-200" />
         </div>
@@ -80,19 +80,20 @@ export default function CoworkerContainer({
         .filter(Boolean)
         .join(" ") || "Ukjent navn";
       const email = member.email ?? null;
+      const phone = member.phone ?? null;
       const roleLabel = formatRoleLabel(member.role);
       const isImageLoaded = loadedImages.has(memberId);
 
       return (
         <article
           key={memberId}
-          className="flex flex-col items-center gap-4 rounded-lg border border-gray-200 bg-white p-4 text-center shadow-sm transition hover:-translate-y-1 hover:shadow-md"
+          className="flex flex-col items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-2 pb-3 pt-2.5 text-center shadow-sm transition hover:-translate-y-1 hover:shadow-md"
         >
           {!isImageLoaded && (
             <div className="h-40 w-32 animate-pulse rounded-lg bg-gray-200" />
           )}
           <img
-            src={member.profileImageUrl ?? "/default-image.jpg"}
+            src={member.profileImageUrl ?? "/icons/USERicon.png"}
             alt={fullName}
             className={`h-40 w-32 rounded-lg object-cover transition-opacity duration-300 ${
               isImageLoaded ? "opacity-100" : "opacity-0"
@@ -106,18 +107,25 @@ export default function CoworkerContainer({
             }}
             loading="lazy"
           />
-          <div className="flex flex-col items-center gap-1">
-            <h2 className="text-lg font-semibold text-gray-900">{fullName}</h2>
-            <p className="text-sm text-gray-600">{roleLabel}</p>
+          <div className="flex flex-col items-center gap-0.5 text-xs sm:text-sm leading-tight">
+            <h2 className="text-base font-semibold text-gray-900 sm:text-lg">
+              {fullName}
+            </h2>
+            <p className="text-gray-600">{roleLabel}</p>
+            {phone ? (
+              <p className="text-gray-600">{phone}</p>
+            ) : (
+              <span className="text-[11px] text-gray-500">Telefon mangler</span>
+            )}
             {email ? (
               <a
                 href={`mailto:${email}`}
-                className="text-sm font-medium text-blue-600 underline"
+                className="text-xs font-medium text-blue-600 underline sm:text-sm"
               >
                 Epost
               </a>
             ) : (
-              <span className="text-sm text-gray-500">E-post mangler</span>
+              <span className="text-[11px] text-gray-500">E-post mangler</span>
             )}
           </div>
         </article>
@@ -143,7 +151,7 @@ export default function CoworkerContainer({
           />
         </div>
       )}
-      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+      <div className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         {cards}
       </div>
     </div>
