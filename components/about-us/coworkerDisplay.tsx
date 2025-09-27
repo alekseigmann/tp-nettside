@@ -51,6 +51,20 @@ const ROLE_GROUPS: Record<Exclude<FilterKey, "Alle" | "Styret">, string[]> = {
 
 const normalizeRole = (role: string | null) => role?.toLowerCase().trim() ?? "";
 
+const GLOBAL_ROLE_PRIORITY = [
+  "leder",
+  "nestleder",
+  "bedriftsjef",
+  "næringslivssjef",
+  "prosjektsjef",
+  "it-sjef",
+  "markedsføringssjef",
+  "økonomiansvarlig",
+  "hr-sjef",
+];
+
+const GLOBAL_LAST_ROLES = new Set(["mentor"]);
+
 const subgroupImageBase =
   "https://wbvqhlhkrjfsqradtgxa.supabase.co/storage/v1/object/public/images/subgroup/";
 
@@ -158,7 +172,27 @@ const CoworkerDisplay = () => {
     };
 
     if (selectedFilter === "Alle") {
-      return [...members].sort(compareByName);
+      const getGlobalRank = (member: InternalRoleMember) => {
+        const role = normalizeRole(member.role);
+        if (GLOBAL_LAST_ROLES.has(role)) {
+          return GLOBAL_ROLE_PRIORITY.length + GLOBAL_LAST_ROLES.size;
+        }
+
+        const index = GLOBAL_ROLE_PRIORITY.indexOf(role);
+        if (index !== -1) {
+          return index;
+        }
+
+        return GLOBAL_ROLE_PRIORITY.length;
+      };
+
+      return [...members].sort((a, b) => {
+        const rankDiff = getGlobalRank(a) - getGlobalRank(b);
+        if (rankDiff !== 0) {
+          return rankDiff;
+        }
+        return compareByName(a, b);
+      });
     }
 
     if (selectedFilter === "Styret") {
