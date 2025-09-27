@@ -48,7 +48,7 @@ export default function Partnere() {
             <a
               href="https://www.aboveit.no"
               className="underline text-blue-600"
-              target="_blank"
+              target="_blank" rel="noreferrer"
             >
               Aboveit
             </a>{" "}
@@ -62,7 +62,7 @@ export default function Partnere() {
             <a
               href="https://www.skyworker.no"
               className="underline text-blue-600"
-              target="_blank"
+              target="_blank" rel="noreferrer"
             >
               Skyworker
             </a>{" "}
@@ -80,7 +80,7 @@ export default function Partnere() {
             <a
               href="https://www.aboveit.no/jobb"
               className="underline text-blue-600"
-              target="_blank"
+              target="_blank" rel="noreferrer"
             >
               søke jobb
             </a>{" "}

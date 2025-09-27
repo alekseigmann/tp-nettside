@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { TPMember } from "@/app/global";
+import type { TPMember } from "@/app/global";
 
 type Props = {
   tpmembers?: TPMember[];

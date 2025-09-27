@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import Aboutusdisplay from "@/components/about-us/aboutusdDisplay";
 import { createClient } from "@/utils/supabase/client";
-import { TPMember } from "@/app/global";
+import type { TPMember } from "@/app/global";
 
 export default function About_us() {
   //Denne siden trenger ikke å være en client-side komponent, kan endres i senere tid når
