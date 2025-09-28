@@ -8,7 +8,10 @@ type CoworkerContainerProps = {
   groupName?: string;
 };
 
-const placeholderKeys = Array.from({ length: 8 }, (_, index) => `placeholder-${index}`);
+const placeholderKeys = Array.from(
+  { length: 8 },
+  (_, index) => `placeholder-${index}`
+);
 
 const GROUP_COPY: Record<string, { title: string; description?: string }> = {
   Alle: {
@@ -101,8 +104,8 @@ export default function CoworkerContainer({
       const overrides: Record<string, string> = {
         IT: "IT-medarbeider",
         "IT-sjef": "IT-sjef",
-        "Næringslivssjef": "Næringslivssjef",
-        "Bedriftsjef": "Bedriftssjef",
+        Næringslivssjef: "Næringslivssjef",
+        Bedriftsjef: "Bedriftssjef",
         Bedrift: "Bedriftskontakt",
         Planlegging: "Bedriftskontakt",
         Økonomi: "Økonomimedarbeider",
@@ -118,9 +121,9 @@ export default function CoworkerContainer({
 
     return members.map((member) => {
       const memberId = member.studentId;
-      const fullName = [member.firstname, member.surname]
-        .filter(Boolean)
-        .join(" ") || "Ukjent navn";
+      const fullName =
+        [member.firstname, member.surname].filter(Boolean).join(" ") ||
+        "Ukjent navn";
       const email = member.email ?? null;
       const phone = member.phone ?? null;
       const roleLabel = formatRoleLabel(member.role);

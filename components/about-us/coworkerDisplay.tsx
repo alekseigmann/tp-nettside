@@ -118,7 +118,7 @@ const CoworkerDisplay = () => {
         const formatted: InternalRoleMember[] = (data as InternalRoleRow[]).map(
           (entry) => {
             const student = Array.isArray(entry.Student)
-              ? entry.Student[0] ?? null
+              ? (entry.Student[0] ?? null)
               : entry.Student;
 
             return {
@@ -158,7 +158,8 @@ const CoworkerDisplay = () => {
       list: InternalRoleMember[],
       filter: FilterKey
     ) => {
-      const priorities = ROLE_PRIORITY[filter as Exclude<FilterKey, "Alle" | "Styret">];
+      const priorities =
+        ROLE_PRIORITY[filter as Exclude<FilterKey, "Alle" | "Styret">];
       if (!priorities || priorities.length === 0) {
         return [...list].sort(compareByName);
       }

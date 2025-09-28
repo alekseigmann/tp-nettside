@@ -35,24 +35,26 @@ export default function SignIn() {
     }
   }, [errorParam, successParam, router]);
 
-const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
-  event.preventDefault();
-  setIsLoading(true);
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setIsLoading(true);
 
-  const formData = new FormData(event.currentTarget);
-  const emailValue = formData.get("email") as string;
+    const formData = new FormData(event.currentTarget);
+    const emailValue = formData.get("email") as string;
 
-  if (
-    !emailValue.endsWith("@stud.ntnu.no") &&
-    !emailValue.endsWith("@ntnu.no")
-  ) {
-    toast.error("Du må bruke en NTNU-e-post som slutter på @stud.ntnu.no eller @ntnu.no.");
-    setIsLoading(false);
-    return;
-  }
+    if (
+      !emailValue.endsWith("@stud.ntnu.no") &&
+      !emailValue.endsWith("@ntnu.no")
+    ) {
+      toast.error(
+        "Du må bruke en NTNU-e-post som slutter på @stud.ntnu.no eller @ntnu.no."
+      );
+      setIsLoading(false);
+      return;
+    }
 
-  await signInAction(formData);
-};
+    await signInAction(formData);
+  };
 
   return (
     <div className="bg-tpBg p-6">
@@ -93,8 +95,7 @@ const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
               onChange={(e) => {
                 setEmail(e.target.value);
                 setShowSuggestion(
-                  e.target.value.length > 0 &&
-                  !e.target.value.includes("@")
+                  e.target.value.length > 0 && !e.target.value.includes("@")
                 );
               }}
             />
