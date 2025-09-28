@@ -42,8 +42,8 @@ const BUTTONS: FilterKey[] = [
 // Include both specialist and manager titles for each subgroup to cover naming variations.
 const ROLE_GROUPS: Record<Exclude<FilterKey, "Alle" | "Styret">, string[]> = {
   IT: ["IT", "IT-sjef"],
-  Næringsliv: ["Bedrift", "Bedriftsjef"],
-  Planlegging: ["Planlegging", "Næringslivssjef"],
+  Næringsliv: ["Bedrift", "Næringslivssjef"],
+  Planlegging: ["Bedrift", "Bedriftsjef"],
   Økonomi: ["Økonomi", "Økonomiansvarlig"],
   Prosjekt: ["Prosjekt", "Prosjektsjef"],
   Markedsføring: ["MF", "Markedsføringssjef"],
@@ -82,8 +82,8 @@ const ROLE_PRIORITY: Partial<
   Record<Exclude<FilterKey, "Alle" | "Styret">, string[]>
 > = {
   IT: ["IT-sjef", "IT"],
-  Næringsliv: ["Bedriftsjef", "Bedrift"],
-  Planlegging: ["Næringslivssjef", "Planlegging"],
+  Næringsliv: ["Næringslivssjef", "Bedrift"],
+  Planlegging: ["Bedriftsjef", "Bedrift"],
   Økonomi: ["Økonomiansvarlig", "Økonomi"],
   Prosjekt: ["Prosjektsjef", "Prosjekt"],
   Markedsføring: ["Markedsføringssjef", "MF"],

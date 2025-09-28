@@ -10,6 +10,47 @@ type CoworkerContainerProps = {
 
 const placeholderKeys = Array.from({ length: 8 }, (_, index) => `placeholder-${index}`);
 
+const GROUP_COPY: Record<string, { title: string; description?: string }> = {
+  Alle: {
+    title: "Teknologiportens medarbeidere",
+  },
+  Styret: {
+    title: "Styret",
+    description:
+      "I styret sitter Teknologiportens leder, nestleder og personalansvarlig, samt seks undergruppeledere. Hovedoppgaven til styret er å sørge for den daglige driften av organisasjonen.",
+  },
+  IT: {
+    title: "IT",
+    description:
+      "Som IT-utvikler jobber du kontinuerlig med drift og utvikling av Teknologiportens nettside, app og tekniske systemer. Stillingen er en ypperlig sjanse til å få praktisk erfaring med MVC-rammeverket Django, Python, JavaScript, og andre programmeringsspråk.",
+  },
+  Økonomi: {
+    title: "Økonomi",
+    description:
+      "Som økonomimedarbeider vil du lære hvordan økonomien i en ekte organisasjon går rundt. Hovedoppgavene innebærer fakturering, regnskapsføring og bokføring. Vi er også i løpende kontakt med resten av Teknologiporten for å svare på spørsmål som omhandler det økonomiske.",
+  },
+  Prosjekt: {
+    title: "Prosjekt",
+    description:
+      "Prosjektgruppen jobber med å utvikle og gjennomføre Teknologiportens større karrierearrangementer. Dersom bedrifter ønsker å gjennomføre et nytenkende og større arrangement, er det prosjektgruppens oppgave å levere de kreative ideene. I tillegg har prosjektgruppen som mål å fremme et samfunnsansvar blant studentene på NTNU og næringslivet.",
+  },
+  Næringsliv: {
+    title: "Salg",
+    description:
+      "Salgsgruppen sin hovedoppgave er å kontakte bedrifter for å selge inn bedriftspresentasjoner med Teknologiporten.",
+  },
+  Planlegging: {
+    title: "Planlegging",
+    description:
+      "Planleggingsgruppen har hovedansvar for planlegging og utførelse av bedriftspresentasjoner.",
+  },
+  Markedsføring: {
+    title: "Markedsføring",
+    description:
+      "Markedsføringsgruppen jobber med å synliggjøre Teknologiporten blant studentene på campus. Vi ønsker å fremheve vår grafiske profil, samt å fremme arrangementene våre til studentene ved NTNU. Dette gjør vi både på sosiale medier og på campus. Som markedsføringsmedarbeider har du stor kreativ frihet, slik at du kan gjennomføre prosjekter og stunt du brenner for.",
+  },
+};
+
 export default function CoworkerContainer({
   members,
   loading = false,
@@ -18,6 +59,7 @@ export default function CoworkerContainer({
 }: CoworkerContainerProps) {
   const [loadedImages, setLoadedImages] = useState<Set<string>>(new Set());
   const [groupImageLoaded, setGroupImageLoaded] = useState(false);
+  const copyKey = groupName ?? "Alle";
 
   useEffect(() => {
     if (groupImageUrl) {
@@ -59,9 +101,9 @@ export default function CoworkerContainer({
       const overrides: Record<string, string> = {
         IT: "IT-medarbeider",
         "IT-sjef": "IT-sjef",
-        "Bedriftsjef": "Bedriftskontakt",
+        "Næringslivssjef": "Næringslivssjef",
+        "Bedriftsjef": "Bedriftssjef",
         Bedrift: "Bedriftskontakt",
-        Næringslivssjef: "Bedriftskontakt",
         Planlegging: "Bedriftskontakt",
         Økonomi: "Økonomimedarbeider",
         Økonomiansvarlig: "Økonomiansvarlig",
@@ -144,6 +186,18 @@ export default function CoworkerContainer({
 
   return (
     <div className="flex flex-col gap-6">
+      {GROUP_COPY[copyKey] && (
+        <section className="space-y-1.5 text-left">
+          <h2 className="text-2xl font-bold text-gray-900 sm:text-3xl">
+            {GROUP_COPY[copyKey].title}
+          </h2>
+          {GROUP_COPY[copyKey].description ? (
+            <p className="max-w-3xl text-sm text-gray-800 sm:text-base">
+              {GROUP_COPY[copyKey].description}
+            </p>
+          ) : null}
+        </section>
+      )}
       {groupImageUrl && (
         <div className="relative h-[70vh] w-full overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
           {!groupImageLoaded && (
