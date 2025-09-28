@@ -15,19 +15,21 @@ type FilterKey =
   | "Prosjekt"
   | "Markedsføring";
 
+type StudentRelation = {
+  id: string;
+  firstname: string | null;
+  surname: string | null;
+  email: string | null;
+  profile_image_url: string | null;
+};
+
 type InternalRoleRow = {
   student_id: string;
   role: string | null;
   board: boolean | null;
   phone_number: string | null;
   tp_mail: string | null;
-  Student: {
-    id: string;
-    firstname: string | null;
-    surname: string | null;
-    email: string | null;
-    profile_image_url: string | null;
-  } | null;
+  Student: StudentRelation | StudentRelation[] | null;
 };
 
 const BUTTONS: FilterKey[] = [
@@ -114,16 +116,22 @@ const CoworkerDisplay = () => {
         }
 
         const formatted: InternalRoleMember[] = (data as InternalRoleRow[]).map(
-          (entry) => ({
-            studentId: entry.student_id,
-            role: entry.role as InternalRoleMember["role"],
-            board: entry.board ?? false,
-            firstname: entry.Student?.firstname ?? null,
-            surname: entry.Student?.surname ?? null,
-            email: entry.tp_mail ?? null,
-            profileImageUrl: entry.Student?.profile_image_url ?? null,
-            phone: entry.phone_number ?? null,
-          })
+          (entry) => {
+            const student = Array.isArray(entry.Student)
+              ? entry.Student[0] ?? null
+              : entry.Student;
+
+            return {
+              studentId: entry.student_id,
+              role: entry.role as InternalRoleMember["role"],
+              board: entry.board ?? false,
+              firstname: student?.firstname ?? null,
+              surname: student?.surname ?? null,
+              email: entry.tp_mail ?? null,
+              profileImageUrl: student?.profile_image_url ?? null,
+              phone: entry.phone_number ?? null,
+            } satisfies InternalRoleMember;
+          }
         );
 
         setMembers(formatted);
