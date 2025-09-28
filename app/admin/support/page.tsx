@@ -1,4 +1,4 @@
-"use server";
+export const dynamic = "force-dynamic";
 import SupportTable from "@/components/SupportTable";
 import { Button } from "@/components/ui/button";
 import { trpc } from "@/server/api/trpc/server";
