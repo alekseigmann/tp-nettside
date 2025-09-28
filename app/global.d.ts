@@ -30,4 +30,5 @@ type InternalRoleMember = {
   profileImageUrl: string | null;
   role: Enums["internal_role"] | null;
   board: boolean | null;
+  phone: string | null;
 };
