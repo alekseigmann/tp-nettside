@@ -87,7 +87,7 @@ export default function CoworkerContainer({
       return (
         <article
           key={memberId}
-          className="flex w-full max-w-[220px] flex-col items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-2 pb-3 pt-2.5 text-center shadow-sm transition hover:-translate-y-1 hover:shadow-md"
+          className="flex w-full max-w-[220px] flex-col items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-2 pb-3 pt-2.5 text-center shadow-sm"
         >
           {!isImageLoaded && (
             <div className="h-40 w-32 animate-pulse rounded-lg bg-gray-200" />
