@@ -20,6 +20,30 @@ body {
   }
 }
 
+@keyframes shake {
+  10%,
+  90% {
+    transform: translateX(-3px);
+  }
+  20%,
+  80% {
+    transform: translateX(6px);
+  }
+  30%,
+  50%,
+  70% {
+    transform: translateX(-6px);
+  }
+  40%,
+  60% {
+    transform: translateX(6px);
+  }
+}
+
+.animate-shake {
+  animation: shake 0.5s;
+}
+
 /* ✅ Quill Text Sizes */
 .ql-size-small {
   font-size: 12px !important;

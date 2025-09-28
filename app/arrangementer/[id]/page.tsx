@@ -28,6 +28,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { AttendanceBox } from "@/components/admin/AttendanceBox";
 
 export default async function EventPage({
   params,
@@ -425,6 +426,13 @@ export default async function EventPage({
                         <EventRegistration event={event} user={user} />
                       </div>
                     </div>
+                    {isAdmin && (
+                      <AttendanceBox
+                        eventId={Number(eventId)}
+                        eventTitle={event.title}
+                        companyName={company?.company_name}
+                      />
+                    )}
                   </div>
                 )}
               </div>
