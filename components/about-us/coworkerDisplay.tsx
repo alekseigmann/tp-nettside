@@ -20,6 +20,7 @@ type InternalRoleRow = {
   role: string | null;
   board: boolean | null;
   phone_number: string | null;
+  tp_mail: string | null;
   Student: {
     id: string;
     firstname: string | null;
@@ -105,7 +106,7 @@ const CoworkerDisplay = () => {
         const { data, error } = await supabase
           .from("internal_roles")
           .select(
-            "student_id, role, board, phone_number, Student:student_id ( id, firstname, surname, email, profile_image_url )"
+            "student_id, role, board, phone_number, tp_mail, Student:student_id ( id, firstname, surname, email, profile_image_url )"
           );
 
         if (error) {
@@ -119,7 +120,7 @@ const CoworkerDisplay = () => {
             board: entry.board ?? false,
             firstname: entry.Student?.firstname ?? null,
             surname: entry.Student?.surname ?? null,
-            email: entry.Student?.email ?? null,
+            email: entry.tp_mail ?? null,
             profileImageUrl: entry.Student?.profile_image_url ?? null,
             phone: entry.phone_number ?? null,
           })
