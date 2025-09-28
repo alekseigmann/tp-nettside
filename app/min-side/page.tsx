@@ -1,3 +1,4 @@
+export const dynamic = "force-dynamic";
 import { ProfileEditor } from "@/components/profile/ProfileEditor";
 import { UserPenalties } from "@/components/profile/UserPenalties";
 import { HydrateClient } from "@/server/api/trpc/server";

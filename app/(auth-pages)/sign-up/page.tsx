@@ -24,13 +24,15 @@ export default function SignUp() {
   const searchParams = useSearchParams();
   const errorParam = searchParams.get("error");
   const successParam = searchParams.get("success");
+
   const [isLoading, setIsLoading] = useState(false);
 
-  const [emailUsername, setEmailUsername] = useState("");
+  // Email state
+  const [emailPrefix, setEmailPrefix] = useState("");
   const [emailSuffix, setEmailSuffix] = useState("@stud.ntnu.no");
-  const [showCustomEmail, setShowCustomEmail] = useState(false);
-  const [customEmail, setCustomEmail] = useState("");
+  const suffixOptions = ["@stud.ntnu.no", "@teknologiporten.no"];
 
+  // Study program state
   const [selectedProgram, setSelectedProgram] = useState<number | null>(null);
   const [selectedSpecialization, setSelectedSpecialization] = useState<
     number | null
@@ -40,7 +42,6 @@ export default function SignUp() {
   const { getStudyPrograms, getSpecializations } = useGroups();
   const { data: studyPrograms, isLoading: programsLoading } =
     getStudyPrograms();
-  // Fetch specializations when program is selected
   const { data: specializations, isLoading: specializationsLoading } =
     getSpecializations(selectedProgram || 0);
 
@@ -74,7 +75,9 @@ export default function SignUp() {
     event.preventDefault();
     setIsLoading(true);
 
+    const emailValue = emailPrefix + emailSuffix;
     const formData = new FormData(event.currentTarget);
+    formData.set("email", emailValue);
 
     if (
       !emailValue.endsWith("@stud.ntnu.no") &&
@@ -115,166 +118,168 @@ export default function SignUp() {
           </Link>
         </p>
       </div>
-      <div>
-        <form className="flex flex-col space-y-4" onSubmit={handleSubmit}>
-          <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label htmlFor="firstname">Fornavn</Label>
-              <Input
-                id="firstname"
-                name="firstname"
-                type="text"
-                placeholder="Fornavn"
-                className="border-2 border-tpBlue/50 focus:border-tpBlue focus:ring-2 focus:ring-tpBlue/20"
-                required
-                disabled={isLoading}
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="surname">Etternavn</Label>
-              <Input
-                id="surname"
-                name="surname"
-                type="text"
-                placeholder="Etternavn"
-                className="border-2 border-tpBlue/50 focus:border-tpBlue focus:ring-2 focus:ring-tpBlue/20"
-                required
-                disabled={isLoading}
-              />
-            </div>
-          </div>
-
+      <form className="flex flex-col space-y-4" onSubmit={handleSubmit}>
+        <div className="grid grid-cols-2 gap-4">
           <div className="space-y-2">
-            <Label htmlFor="email">E-post</Label>
-
-            <div className="flex">
-              <Input
-                id="email"
-                name="email"
-                type="text"
-                placeholder="brukernavn"
-                className="border-2 border-r-0 border-tpBlue/50 rounded-r-none focus:border-tpBlue focus:ring-2 focus:ring-tpBlue/20"
-                required
-                disabled={isLoading}
-                value={emailUsername}
-                onChange={(e) => setEmailUsername(e.target.value)}
-              />
-              <select
-                className="border-2 border-l-0 border-tpBlue/50 rounded-l-none px-2 focus:outline-none"
-                value={emailSuffix}
-                onChange={(e) => setEmailSuffix(e.target.value)}
-                disabled={isLoading}
-              >
-                <option value="@stud.ntnu.no">@stud.ntnu.no</option>
-                <option value="custom">@teknologiporten.no</option>
-              </select>
-            </div>
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="password">Passord</Label>
+            <Label htmlFor="firstname">Fornavn</Label>
             <Input
-              id="password"
-              name="password"
-              type="password"
-              placeholder="Passord"
-              className="border-2 border-tpBlue/50 focus:border-tpBlue focus:ring-2 focus:ring-tpBlue/20"
+              id="firstname"
+              name="firstname"
+              type="text"
+              placeholder="Fornavn"
               required
               disabled={isLoading}
+              className="border-2 border-tpBlue/50 focus:border-tpBlue focus:ring-2 focus:ring-tpBlue/20"
             />
           </div>
-
           <div className="space-y-2">
-            <Label htmlFor="year">Årstrinn</Label>
-            <Select name="year" required disabled={isLoading}>
-              <SelectTrigger className="border-2 border-tpBlue/50 focus:border-tpBlue focus:ring-2 focus:ring-tpBlue/20">
-                <SelectValue placeholder="Velg årstrinn" />
+            <Label htmlFor="surname">Etternavn</Label>
+            <Input
+              id="surname"
+              name="surname"
+              type="text"
+              placeholder="Etternavn"
+              required
+              disabled={isLoading}
+              className="border-2 border-tpBlue/50 focus:border-tpBlue focus:ring-2 focus:ring-tpBlue/20"
+            />
+          </div>
+        </div>
+
+        <div className="space-y-2">
+          <Label htmlFor="email">E-post</Label>
+          <div className="flex w-full max-w-md border border-tpBlue/50 rounded-md overflow-hidden">
+            <Input
+              id="emailPrefix"
+              type="text"
+              placeholder="brukernavn"
+              value={emailPrefix}
+              onChange={(e) => setEmailPrefix(e.target.value)}
+              className="rounded-none border-0 border-r border-tpBlue/30 focus-visible:ring-0"
+              disabled={isLoading}
+            />
+            <Select
+              value={emailSuffix}
+              onValueChange={(e) => setEmailSuffix(e)}
+              disabled={isLoading}
+            >
+              <SelectTrigger className="rounded-none bg-white border-0 pl-2 pr-4 text-sm text-left focus:ring-0 focus:ring-offset-0">
+                <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                {[1, 2, 3, 4, 5].map((year) => (
-                  <SelectItem key={year} value={year.toString()}>
-                    {year}. år
+                {suffixOptions.map((suffix) => (
+                  <SelectItem key={suffix} value={suffix}>
+                    {suffix}
                   </SelectItem>
                 ))}
               </SelectContent>
             </Select>
           </div>
+        </div>
 
+        <div className="space-y-2">
+          <Label htmlFor="password">Passord</Label>
+          <Input
+            id="password"
+            name="password"
+            type="password"
+            placeholder="Passord"
+            required
+            disabled={isLoading}
+            className="border-2 border-tpBlue/50 focus:border-tpBlue focus:ring-2 focus:ring-tpBlue/20"
+          />
+        </div>
+
+        <div className="space-y-2">
+          <Label htmlFor="year">Årstrinn</Label>
+          <Select name="year" required disabled={isLoading}>
+            <SelectTrigger className="border-2 border-tpBlue/50 focus:border-tpBlue focus:ring-2 focus:ring-tpBlue/20">
+              <SelectValue placeholder="Velg årstrinn" />
+            </SelectTrigger>
+            <SelectContent>
+              {[1, 2, 3, 4, 5].map((year) => (
+                <SelectItem key={year} value={year.toString()}>
+                  {year}. år
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+
+        <div className="space-y-2">
+          <Label htmlFor="programId">Studieprogram</Label>
+          <Select
+            name="programId"
+            required
+            onValueChange={(value) =>
+              setSelectedProgram(Number.parseInt(value))
+            }
+            disabled={isLoading}
+          >
+            <SelectTrigger className="border-2 border-tpBlue/50 focus:border-tpBlue focus:ring-2 focus:ring-tpBlue/20">
+              <SelectValue placeholder="Velg studieprogram" />
+            </SelectTrigger>
+            <SelectContent>
+              {programsLoading ? (
+                <SelectItem value="loading" disabled>
+                  Laster studieprogrammer...
+                </SelectItem>
+              ) : (
+                studyPrograms?.map((program) => (
+                  <SelectItem key={program.id} value={program.id.toString()}>
+                    {program.name}
+                  </SelectItem>
+                ))
+              )}
+            </SelectContent>
+          </Select>
+        </div>
+
+        {hasSpecializations && (
           <div className="space-y-2">
-            <Label htmlFor="programId">Studieprogram</Label>
+            <Label htmlFor="specializationId">Spesialisering</Label>
             <Select
-              name="programId"
-              required
+              name="specializationId"
               onValueChange={(value) =>
-                setSelectedProgram(Number.parseInt(value))
+                setSelectedSpecialization(Number.parseInt(value))
               }
               disabled={isLoading}
             >
               <SelectTrigger className="border-2 border-tpBlue/50 focus:border-tpBlue focus:ring-2 focus:ring-tpBlue/20">
-                <SelectValue placeholder="Velg studieprogram" />
+                <SelectValue placeholder="Velg spesialisering (valgfritt)" />
               </SelectTrigger>
               <SelectContent>
-                {programsLoading ? (
+                {specializationsLoading ? (
                   <SelectItem value="loading" disabled>
-                    Laster studieprogrammer...
+                    Laster spesialiseringer...
                   </SelectItem>
                 ) : (
-                  studyPrograms?.map((program) => (
-                    <SelectItem key={program.id} value={program.id.toString()}>
-                      {program.name}
+                  specializations?.map((spec) => (
+                    <SelectItem key={spec.id} value={spec.id.toString()}>
+                      {spec.name}
                     </SelectItem>
                   ))
                 )}
               </SelectContent>
             </Select>
           </div>
+        )}
 
-          {hasSpecializations && (
-            <div className="space-y-2">
-              <Label htmlFor="specializationId">Spesialisering</Label>
-              <Select
-                name="specializationId"
-                onValueChange={(value) =>
-                  setSelectedSpecialization(Number.parseInt(value))
-                }
-                disabled={isLoading}
-              >
-                <SelectTrigger className="border-2 border-tpBlue/50 focus:border-tpBlue focus:ring-2 focus:ring-tpBlue/20">
-                  <SelectValue placeholder="Velg spesialisering (valgfritt)" />
-                </SelectTrigger>
-                <SelectContent>
-                  {specializationsLoading ? (
-                    <SelectItem value="loading" disabled>
-                      Laster spesialiseringer...
-                    </SelectItem>
-                  ) : (
-                    specializations?.map((spec) => (
-                      <SelectItem key={spec.id} value={spec.id.toString()}>
-                        {spec.name}
-                      </SelectItem>
-                    ))
-                  )}
-                </SelectContent>
-              </Select>
-            </div>
+        <Button
+          type="submit"
+          className="w-full bg-tpBlue hover:bg-tpBlue/90 text-white"
+          disabled={isLoading}
+        >
+          {isLoading ? (
+            <>
+              <ReloadIcon className="mr-2 h-4 w-4 animate-spin" />
+              Registrerer...
+            </>
+          ) : (
+            "Registrer deg"
           )}
-
-          <Button
-            type="submit"
-            className="w-full bg-tpBlue hover:bg-tpBlue/90 text-white"
-            disabled={isLoading}
-          >
-            {isLoading ? (
-              <>
-                <ReloadIcon className="mr-2 h-4 w-4 animate-spin" />
-                Registrerer...
-              </>
-            ) : (
-              "Registrer deg"
-            )}
-          </Button>
-        </form>
-      </div>
+        </Button>
+      </form>
     </div>
   );
 }

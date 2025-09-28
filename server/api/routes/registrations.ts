@@ -381,4 +381,29 @@ export const registrationsRouter = createTRPCRouter({
         registration: updated,
       };
     }),
+
+  // ✅ Ny: Promote from waitlist
+  promoteFromWaitlist: protectedProcedure
+    .input(
+      z.object({
+        registrationId: z.number(),
+        targetPoolId: z.string().nullable().optional(),
+      })
+    )
+    .mutation(async ({ ctx, input }) => {
+      const { registrationId, targetPoolId } = input;
+
+      const { data, error } = await ctx.supabase
+        .from("Registration")
+        .update({
+          status: "registered",
+          pool: targetPoolId ?? null,
+        })
+        .eq("id", registrationId)
+        .select()
+        .single();
+
+      if (error) handleSupabaseError(error);
+      return data;
+    }),
 });
