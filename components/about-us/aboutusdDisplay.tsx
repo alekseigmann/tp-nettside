@@ -1,7 +1,7 @@
 "use client";
 
-import { useState, ReactNode } from "react";
-import { TPMember } from "@/app/global";
+import { useState, type ReactNode } from "react";
+import type { TPMember } from "@/app/global";
 
 // Importer undermenyer
 import Prospective from "./prospectiveContainer";
@@ -30,7 +30,7 @@ function Aboutusdisplay({
     { label: "Generelt", content: <OmOss />, view: "OmOss" },
     {
       label: "Medarbeidere",
-      content: <CoworkerDisplay tpmembers={tpmembers} />,
+      content: <CoworkerDisplay />,
       view: "Medarbeidere",
     },
     { label: "Partnere", content: <Partnere />, view: "Partnere" },
