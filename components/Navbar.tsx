@@ -61,7 +61,7 @@ const Navbar = ({ student, user, isAdmin }: NavbarProps) => {
     },
     {
       title: "Support",
-      href: "/support",
+      href: "/admin/support",
       description: "Håndter supporthenvendelser",
     },
   ];

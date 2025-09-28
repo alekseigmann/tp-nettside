@@ -18,22 +18,43 @@ const ApplyPage = () => {
         <h1 style={{ fontSize: "2.5rem", fontWeight: 300, margin: "2rem" }}>
           Søk Teknologiporten!
         </h1>
+
         <div
           style={{
             display: "flex",
-            justifyContent: "center",
+            flexDirection: "column",
+            alignItems: "center",
             marginBottom: "2rem",
           }}
         >
-          <iframe
-            width="560"
-            height="315"
-            src="https://www.youtube.com/embed/YOUR_VIDEO_ID"
-            title="Teknologiporten Video"
-            frameBorder="0"
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-            allowFullScreen
-          />
+          {/* Video */}
+          <div
+            style={{
+              position: "relative",
+              width: "100%",
+              maxWidth: "800px",
+              aspectRatio: "16 / 9",
+              borderRadius: "12px",
+              overflow: "hidden",
+            }}
+          >
+            <iframe
+              src="https://www.youtube.com/embed/rBTC66zx_fU"
+              title="Opptaksvideo Teknologiporten 25/26"
+              style={{
+                position: "absolute",
+                top: 0,
+                left: 0,
+                width: "100%",
+                height: "100%",
+                border: 0,
+              }}
+              loading="lazy"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              referrerPolicy="strict-origin-when-cross-origin"
+              allowFullScreen
+            />
+          </div>
         </div>
       </section>
 
@@ -69,7 +90,7 @@ const ApplyPage = () => {
           mer. Dette er et to-årig verv der du vil få en bred kompetanse om det
           å knytte studenter til næringslivet. Hvis du kunne tenke deg å være en
           del av et av Gløshaugens råeste verv, synes vi du burde sende inn en
-          søknad før onsdag 28. august.
+          søknad før onsdag 27. august.
         </p>
         <p className="mb-4">
           <strong>NB!</strong> Teknologiporten er eid og drevet av 7

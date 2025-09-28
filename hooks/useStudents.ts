@@ -16,6 +16,17 @@ export default function useStudents() {
     );
   };
 
+  const getStudent = (userId: string) => {
+    return trpc.students.getProfile.useQuery(
+      { userId },
+      {
+        enabled: !!userId,
+        retry: 1,
+        staleTime: 1000 * 60 * 5, // 5 minutes
+      }
+    );
+  };
+
   // Create a student record
   const createStudentMutation = trpc.students.createStudent.useMutation({
     onSuccess: (data) => {
@@ -54,6 +65,7 @@ export default function useStudents() {
   return {
     checkStudentExists,
     createStudent,
+    getStudent,
     isCreatingStudent: createStudentMutation.isPending,
   };
 }

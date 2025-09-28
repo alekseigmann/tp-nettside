@@ -1,4 +1,4 @@
-"use server";
+export const dynamic = "force-dynamic";
 
 import { trpc } from "@/server/api/trpc/server";
 import { Skeleton } from "@/components/ui/skeleton";

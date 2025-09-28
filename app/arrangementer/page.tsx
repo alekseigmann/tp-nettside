@@ -1,4 +1,4 @@
-"use server";
+export const dynamic = "force-dynamic";
 
 import EventListingsTable from "@/components/user/EventListingsTable";
 import EventStatsHeader from "@/components/user/EventStatsHeader";
@@ -16,9 +16,6 @@ export default async function Arrangementer() {
 
     const { isAdmin } = await getUserData();
 
-    // Calculate stats for the header
-    const totalEvents = events?.length || 0;
-
     // Calculate the number of unique companies with events
     const uniqueCompanyIds = new Set(
       events?.map((event: { company: any }) => event.company).filter(Boolean) ||
@@ -32,7 +29,7 @@ export default async function Arrangementer() {
         <div className="relative">
           <img
             className="w-full h-[400px] object-cover"
-            src="https://wbvqhlhkrjfsqradtgxa.supabase.co/storage/v1/object/public/images/background/Jobad.png"
+            src="https://wbvqhlhkrjfsqradtgxa.supabase.co/storage/v1/object/public/images/background/arrangementforside.JPG"
             alt=""
           />
           <h1 className="absolute text-header top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 text-white font-bold">
