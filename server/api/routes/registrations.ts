@@ -321,7 +321,7 @@ export const registrationsRouter = createTRPCRouter({
       return data?.[0] || null;
     }),
 
-  // 🔥 Ny: Marker oppmøte basert på e-post
+  // Marker oppmøte basert på e-post
   markPresenceByEmail: protectedProcedure
     .input(
       z.object({
@@ -360,6 +360,14 @@ export const registrationsRouter = createTRPCRouter({
         });
       }
 
+      // Allerede registrert
+      if (registration.presence === "present") {
+        throw new TRPCError({
+          code: "BAD_REQUEST",
+          message: "Allerede registrert",
+        });
+      }
+
       const { data: updated, error: updateError } = await ctx.supabase
         .from("Registration")
         .update({ presence: "present" })
@@ -367,9 +375,7 @@ export const registrationsRouter = createTRPCRouter({
         .select()
         .single();
 
-      if (updateError) {
-        handleSupabaseError(updateError);
-      }
+      if (updateError) handleSupabaseError(updateError);
 
       return {
         success: true,

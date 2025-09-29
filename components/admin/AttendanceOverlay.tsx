@@ -3,43 +3,58 @@
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { trpc } from "@/server/api/trpc/client";
 
 interface AttendanceOverlayProps {
   onClose: () => void;
+  eventId: number;
   eventTitle: string;
   companyName?: string;
 }
 
 export function AttendanceOverlay({
   onClose,
+  eventId,
   eventTitle,
   companyName,
 }: AttendanceOverlayProps) {
   const [search, setSearch] = useState("");
   const [feedback, setFeedback] = useState<"success" | "error" | null>(null);
+  const [message, setMessage] = useState<string | null>(null);
+
+  const mutation = trpc.registrations.markPresenceByEmail.useMutation();
 
   const handleRegister = async () => {
     try {
-      // TODO: kall trpc.registrations.markPresenceByEmail her
-      const success = Math.random() > 0.5; // mock for demo
+      const result = await mutation.mutateAsync({
+        eventId,
+        email: search,
+      });
 
-      if (success) {
+      if (result) {
         setFeedback("success");
-        setSearch("");
-      } else {
-        setFeedback("error");
+        setMessage(`Du ble nå registrert for ${eventTitle}`);
         setSearch("");
       }
-
-      // fjern blink etter 700ms
-      setTimeout(() => setFeedback(null), 700);
-    } catch {
+    } catch (err: any) {
       setFeedback("error");
-      setTimeout(() => setFeedback(null), 700);
+
+      if (err.message?.includes("Allerede registrert")) {
+        setMessage(`Du er allerede registrert for ${eventTitle}`);
+      } else if (err.message?.includes("ikke påmeldt")) {
+        setMessage(`Denne mailen er ikke registrert for ${eventTitle}`);
+      } else if (err.message?.includes("Ingen student")) {
+        setMessage("Ingen student funnet med denne e-posten");
+      } else {
+        setMessage("Noe gikk galt, prøv igjen.");
+      }
+
+      setSearch("");
     }
+
+    setTimeout(() => setFeedback(null), 1500);
   };
 
-  // Hindre scroll
   useEffect(() => {
     document.body.style.overflow = "hidden";
     return () => {
@@ -49,7 +64,7 @@ export function AttendanceOverlay({
 
   return (
     <div
-      className={`fixed inset-0 z-[9999] flex flex-col h-screen w-screen text-white transition-colors duration-500 ${
+      className={`fixed inset-0 flex flex-col w-full h-screen text-white transition-colors duration-500 ${
         feedback === "success"
           ? "bg-green-600"
           : feedback === "error"
@@ -57,7 +72,6 @@ export function AttendanceOverlay({
             : "bg-tpBlue"
       }`}
     >
-      {/* Main content */}
       <div className="flex flex-1 flex-col items-center justify-center px-6 text-center">
         <h2 className="mb-4 text-3xl font-bold tracking-tight">
           Oppmøteregistrering
@@ -72,10 +86,16 @@ export function AttendanceOverlay({
         <h3 className="mb-8 text-center text-lg font-medium">
           Skann kort eller skriv inn mail
         </h3>
-        <div className="flex w-full max-w-xl gap-3">
+        <div className="flex w-full max-w-xl gap-3 mb-6">
           <Input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                e.preventDefault();
+                handleRegister();
+              }
+            }}
             placeholder="Kort-ID / mail"
             className="flex-1 h-14 text-lg bg-white text-gray-900 placeholder:text-gray-400"
           />
@@ -87,10 +107,20 @@ export function AttendanceOverlay({
             Registrer
           </Button>
         </div>
+
+        {/* Feedback message */}
+        {message && (
+          <p
+            className={`mt-2 text-lg ${
+              feedback === "success" ? "text-green-200" : "text-red-200"
+            }`}
+          >
+            {message}
+          </p>
+        )}
       </div>
 
-      {/* Footer */}
-      <div className="flex justify-between items-center border-t border-white/20 bg-tpBlue/95 p-4">
+      <div className="flex justify-between items-center border-t border-white/20 bg-tpBlue/95 p-4 mb-6">
         <Button
           variant="secondary"
           onClick={onClose}

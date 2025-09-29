@@ -76,6 +76,7 @@ const Attendees: React.FC<AttendeesProps> = ({
       {showOverlay && (
         <AttendanceOverlay
           onClose={() => setShowOverlay(false)}
+          eventId={Number(eventId)} // 👈 Viktig
           eventTitle={eventTitle}
           companyName={companyName}
         />
