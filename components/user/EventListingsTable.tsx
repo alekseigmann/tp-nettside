@@ -47,7 +47,12 @@ interface Event {
   food_location: string;
   company: number;
   active?: boolean;
-  type?: string; // Add type for filtering
+  type?: string;
+  Student?: {
+    id: string;
+    firstname: string | null;
+    surname: string | null;
+  } | null;
 }
 
 type EventListingsTableProps = {
@@ -255,7 +260,7 @@ export default function EventListingsTable({
   }, [eventPools]);
 
   const filteredEvents = useMemo(() => {
-    return events.filter((event) => {
+    return events.filter((event: any) => {
       const matchesSearchQuery = searchquery
         ? (event.title?.toLowerCase().includes(searchquery.toLowerCase()) ??
             false) ||
@@ -270,14 +275,14 @@ export default function EventListingsTable({
       const matchesLine = selectedLine
         ? selectedLine === "Alle"
           ? true
-          : selectedLine === event.type
+          : selectedLine === "Teknologiporten"
+            ? event.Student?.surname !== null // et faktisk navn → TP-arr
+            : event.Student?.firstname === selectedLine // linjeforening
         : true;
 
-      const matchesYear = selectedYear
-        ? new Date(event.start_time).getFullYear().toString() === selectedYear
-        : true;
+      // foreløpig deaktiver årstrinn-filteret
+      const matchesYear = true;
 
-      // Now actually use all of the matches!
       return matchesSearchQuery && matchesLine && matchesYear;
     });
   }, [events, searchquery, selectedLine, selectedYear]);
