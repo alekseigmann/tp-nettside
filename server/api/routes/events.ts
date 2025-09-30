@@ -27,8 +27,19 @@ export const eventsRouter = createTRPCRouter({
       const isAdmin = ctx.user?.isAdmin;
 
       const result = isAdmin
-        ? await ctx.supabase.from("Event").select(`*`)
-        : await ctx.supabase.from("Event").select(`*`).eq("active", true);
+        ? await ctx.supabase.from("Event").select(`
+          *,
+          Student:responsible (id, firstname)
+        `)
+        : await ctx.supabase
+            .from("Event")
+            .select(
+              `
+          *,
+          Student:responsible (id, firstname)
+        `
+            )
+            .eq("active", true);
 
       if (result.error) {
         handleSupabaseError(result.error);
@@ -43,6 +54,7 @@ export const eventsRouter = createTRPCRouter({
       });
     }
   }),
+
   getOne: baseProcedure.input(z.number()).query(async ({ ctx, input }) => {
     try {
       const eventResult = await ctx.supabase

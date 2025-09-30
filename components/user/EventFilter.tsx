@@ -1,7 +1,9 @@
 // components/EventFilter.tsx
+"use client";
+
 import { Input } from "@/components/ui/input";
 import { Search } from "lucide-react";
-import { Checkbox } from "@/components/ui/checkbox"; // Make sure you have this component
+import { Checkbox } from "@/components/ui/checkbox";
 
 interface EventFilterProps {
   searchQuery: string;
@@ -51,28 +53,40 @@ const EventFilter = ({
 
         {/* Linjeforeninger and other options */}
         <div className="mb-6">
-          <h3 className="font-medium mb-3">Stillingstype</h3>
+          <h3 className="font-medium mb-3">Ansvarlig linje</h3>
           <ul className="space-y-2">
-            {allOptions.map((option) => (
-              <li
-                key={option}
-                className="flex items-center space-x-2 hover:bg-gray-50 p-1 rounded cursor-pointer transition-colors"
-                onClick={() => setSelectedLine(option === null ? null : option)}
-              >
-                <Checkbox
-                  checked={selectedLine === option}
-                  onCheckedChange={() =>
-                    setSelectedLine(option === null ? null : option)
+            {allOptions.map((option) => {
+              const isAlle = option === "Alle";
+              return (
+                <li
+                  key={option}
+                  className="flex items-center space-x-2 hover:bg-gray-50 p-1 rounded cursor-pointer transition-colors"
+                  onClick={() =>
+                    isAlle ? setSelectedLine(null) : setSelectedLine(option)
                   }
-                  className="data-[state=checked]:bg-tpBlue data-[state=checked]:border-tpblue"
-                />
-                <span
-                  className={`${selectedLine === option ? "font-medium" : ""}`}
                 >
-                  {option}
-                </span>
-              </li>
-            ))}
+                  <Checkbox
+                    checked={
+                      isAlle ? selectedLine === null : selectedLine === option
+                    }
+                    onCheckedChange={() =>
+                      isAlle ? setSelectedLine(null) : setSelectedLine(option)
+                    }
+                    className="data-[state=checked]:bg-tpBlue data-[state=checked]:border-tpBlue"
+                  />
+                  <span
+                    className={`${
+                      (isAlle && selectedLine === null) ||
+                      (!isAlle && selectedLine === option)
+                        ? "font-medium"
+                        : ""
+                    }`}
+                  >
+                    {option}
+                  </span>
+                </li>
+              );
+            })}
           </ul>
         </div>
 
@@ -90,7 +104,7 @@ const EventFilter = ({
                   ${
                     selectedYear === year
                       ? "bg-tpBlue text-white border-tpBlue"
-                      : "border-tpBlue text-gray-700 hover:border-tpBLue"
+                      : "border-tpBlue text-gray-700 hover:border-tpBlue"
                   }`}
               >
                 {year}
