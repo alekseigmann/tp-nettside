@@ -107,13 +107,14 @@ export default function CoworkerContainer({
         Næringslivssjef: "Næringslivssjef",
         Bedriftsjef: "Bedriftssjef",
         Bedrift: "Bedriftskontakt",
-        Planlegging: "Bedriftskontakt",
+        Salg: "Bedriftskontakt",
         Økonomi: "Økonomimedarbeider",
         Økonomiansvarlig: "Økonomiansvarlig",
         Prosjekt: "Prosjekt-medarbeider",
         Prosjektsjef: "Prosjektsjef",
         MF: "Markedsføring",
         Markedsføringssjef: "Markedsføringssjef",
+        "HR-sjef": "HR-sjef",
       };
 
       return overrides[role] ?? role;
