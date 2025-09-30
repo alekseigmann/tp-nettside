@@ -28,16 +28,16 @@ export const eventsRouter = createTRPCRouter({
 
       const result = isAdmin
         ? await ctx.supabase.from("Event").select(`
-          *,
-          Student:responsible (id, firstname)
-        `)
+        *,
+        Student:responsible(*)
+      `)
         : await ctx.supabase
             .from("Event")
             .select(
               `
-          *,
-          Student:responsible (id, firstname)
-        `
+        *,
+        Student:responsible(*)
+      `
             )
             .eq("active", true);
 
