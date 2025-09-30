@@ -47,7 +47,7 @@ const BUTTONS: FilterKey[] = [
 const ROLE_GROUPS: Record<Exclude<FilterKey, "Alle" | "Styret">, string[]> = {
   IT: ["IT", "IT-sjef"],
   Næringsliv: ["Bedrift", "Næringslivssjef"],
-  Planlegging: ["Bedrift", "Bedriftsjef"],
+  Planlegging: ["Salg", "Bedriftsjef"],
   Økonomi: ["Økonomi", "Økonomiansvarlig"],
   Prosjekt: ["Prosjekt", "Prosjektsjef"],
   Markedsføring: ["MF", "Markedsføringssjef"],
@@ -87,7 +87,7 @@ const ROLE_PRIORITY: Partial<
 > = {
   IT: ["IT-sjef", "IT"],
   Næringsliv: ["Næringslivssjef", "Bedrift"],
-  Planlegging: ["Bedriftsjef", "Bedrift"],
+  Planlegging: ["Bedriftsjef", "Salg"],
   Økonomi: ["Økonomiansvarlig", "Økonomi"],
   Prosjekt: ["Prosjektsjef", "Prosjekt"],
   Markedsføring: ["Markedsføringssjef", "MF"],
