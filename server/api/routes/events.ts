@@ -120,12 +120,13 @@ export const eventsRouter = createTRPCRouter({
   getEventsWithPools: baseProcedure.query(async ({ ctx }) => {
     try {
       const result = await ctx.supabase.from("Pool").select(`
-          id,
-          event,
-          permission_group,
-          Event(*),
-          Group:permission_group(*)
-        `);
+      id,
+      event,
+      permission_group,
+      Event(*),
+      Group:permission_group(*),
+      PoolPermission(*, Group(*))
+    `);
 
       if (result.error) {
         handleSupabaseError(result.error);
@@ -140,6 +141,7 @@ export const eventsRouter = createTRPCRouter({
       });
     }
   }),
+
   // Add createEvent mutation
   createEvent: protectedProcedure
     .input(eventMutationSchema)

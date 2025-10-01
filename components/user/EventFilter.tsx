@@ -62,7 +62,9 @@ const EventFilter = ({
                   key={option}
                   className="flex items-center space-x-2 hover:bg-gray-50 p-1 rounded cursor-pointer transition-colors"
                   onClick={() =>
-                    isAlle ? setSelectedLine(null) : setSelectedLine(option)
+                    isAlle
+                      ? setSelectedLine(null)
+                      : setSelectedLine(selectedLine === option ? null : option)
                   }
                 >
                   <Checkbox
@@ -70,7 +72,11 @@ const EventFilter = ({
                       isAlle ? selectedLine === null : selectedLine === option
                     }
                     onCheckedChange={() =>
-                      isAlle ? setSelectedLine(null) : setSelectedLine(option)
+                      isAlle
+                        ? setSelectedLine(null)
+                        : setSelectedLine(
+                            selectedLine === option ? null : option
+                          )
                     }
                     className="data-[state=checked]:bg-tpBlue data-[state=checked]:border-tpBlue"
                   />

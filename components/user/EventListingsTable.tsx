@@ -280,12 +280,20 @@ export default function EventListingsTable({
             : event.Student?.firstname === selectedLine // linjeforening
         : true;
 
-      // foreløpig deaktiver årstrinn-filteret
-      const matchesYear = true;
+      const matchesYear = selectedYear
+        ? eventPools
+            .filter((pool) => pool.event === event.id)
+            .some((pool) =>
+              pool.PoolPermission?.some(
+                (perm: { year_restriction: number }) =>
+                  `${perm.year_restriction}.` === selectedYear
+              )
+            )
+        : true;
 
       return matchesSearchQuery && matchesLine && matchesYear;
     });
-  }, [events, searchquery, selectedLine, selectedYear]);
+  }, [events, searchquery, selectedLine, selectedYear, eventPools]);
 
   const handleRowClick = (event: Event) => {
     router.push(`/arrangementer/${event.id}`);
