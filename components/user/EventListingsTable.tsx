@@ -23,7 +23,6 @@ import { format } from "date-fns";
 import { nb } from "date-fns/locale";
 import {
   Calendar,
-  Clock,
   MapPin,
   MoreVertical,
   PencilIcon,
@@ -52,6 +51,7 @@ interface Event {
     id: string;
     firstname: string | null;
     surname: string | null;
+    profile_image_url?: string | null; // ny
   } | null;
 }
 
@@ -77,6 +77,12 @@ const EventCard = ({
   onDeleteClick?: (e: React.MouseEvent) => void;
   onEditClick?: (e: React.MouseEvent) => void;
 }) => {
+  // Velg ansvarlig-logo: linjeforening → profile_image_url, ellers TP-logo
+  const responsibleLogo =
+    event.Student?.surname === null && event.Student?.profile_image_url
+      ? event.Student.profile_image_url
+      : "/logo/teknologiporten_rod.png";
+
   return (
     <div
       className="bg-white rounded-lg p-6 mb-4 shadow-sm hover:shadow-md transition-shadow cursor-pointer"
@@ -87,8 +93,8 @@ const EventCard = ({
           <div className="flex items-center gap-4">
             <div className="w-8">
               <Image
-                src="/logo/teknologiporten_rod.png"
-                alt="Teknologiporten"
+                src={responsibleLogo}
+                alt="Ansvarlig"
                 width={32}
                 height={48}
                 className="object-contain"
@@ -189,7 +195,6 @@ const EventCard = ({
     </div>
   );
 };
-
 export default function EventListingsTable({
   events,
   companies,
