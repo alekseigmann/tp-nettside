@@ -6,6 +6,11 @@ export default function Partnere() {
       <h2 className="text-2xl font-bold">
         <strong>Hovedsponsorer</strong>
       </h2>
+      <img
+        src="https://wbvqhlhkrjfsqradtgxa.supabase.co/storage/v1/object/public/images/company_logo/dnv.png"
+        alt="DNV"
+        className="h-36 my-8"
+      />
       <p>
         DNVs mål er å sikre liv, verdier og miljøet. Drevet fram av dette målet
         gjør DNV det mulig for andre selskaper å forbedre sikkerheten og
