@@ -4,6 +4,17 @@ import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { trpc } from "@/server/api/trpc/client";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+
 
 interface AttendanceOverlayProps {
   onClose: () => void;
@@ -21,8 +32,13 @@ export function AttendanceOverlay({
   const [search, setSearch] = useState("");
   const [feedback, setFeedback] = useState<"success" | "error" | null>(null);
   const [message, setMessage] = useState<string | null>(null);
+  const [showPenaltyDialog, setShowPenaltyDialog] = useState(false);
 
   const mutation = trpc.registrations.markPresenceByEmail.useMutation();
+  const { data: registrations } = trpc.registrations.getByEvent.useQuery(eventId);
+
+  // 👇 Ny mutasjon for bulk prikker
+  const bulkPenaltyMutation = trpc.penalties.bulkAddPenalties.useMutation();
 
   const handleRegister = async () => {
     try {
@@ -62,14 +78,18 @@ export function AttendanceOverlay({
     };
   }, []);
 
+  // filtrer de som ikke møtte opp
+  const noShow =
+    registrations?.filter((r: any) => r.presence !== "present") || [];
+
   return (
     <div
       className={`fixed inset-0 flex flex-col w-full h-screen text-white transition-colors duration-500 ${
         feedback === "success"
           ? "bg-green-600"
           : feedback === "error"
-            ? "bg-red-600"
-            : "bg-tpBlue"
+          ? "bg-red-600"
+          : "bg-tpBlue"
       }`}
     >
       <div className="flex flex-1 flex-col items-center justify-center px-6 text-center">
@@ -108,7 +128,6 @@ export function AttendanceOverlay({
           </Button>
         </div>
 
-        {/* Feedback message */}
         {message && (
           <p
             className={`mt-2 text-lg ${
@@ -131,10 +150,59 @@ export function AttendanceOverlay({
         <Button
           variant="secondary"
           className="bg-white text-tpBlue hover:bg-white/20 px-6"
+          onClick={() => setShowPenaltyDialog(true)}
         >
           Registrer prikker
         </Button>
       </div>
+
+      {/* Popup dialog */}
+      <AlertDialog open={showPenaltyDialog} onOpenChange={setShowPenaltyDialog}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Det vil bli registrert prikker</AlertDialogTitle>
+            <AlertDialogDescription>
+              {registrations && (
+                <>
+                  {registrations.length - noShow.length}/
+                  {registrations.length} påmeldte har møtt opp.{" "}
+                  {noShow.length} vil få prikk.
+                  <div className="mt-4">
+                    <p className="font-semibold">Ikke møtt opp:</p>
+                    <ul className="list-disc pl-5">
+                      {noShow.map((r: any) => (
+                        <li key={r.id}>
+                          {r.Student?.firstname} {r.Student?.surname}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </>
+              )}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Lukk</AlertDialogCancel>
+            <AlertDialogAction
+              className="bg-red-600 hover:bg-red-700"
+              onClick={async () => {
+                const users = noShow.map((r: any) => r.Student?.id);
+                if (users.length > 0) {
+                  await bulkPenaltyMutation.mutateAsync({
+                    users,
+                    source_event: eventId,
+                    reason: "Ikke møtt opp",
+                    weight: 1,
+                  });
+                }
+                setShowPenaltyDialog(false);
+              }}
+            >
+              Send prikker
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

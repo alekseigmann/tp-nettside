@@ -77,7 +77,7 @@ export default async function EventPage({
       : 0;
 
     return (
-      <div className="min-h-screen bg-white">
+      <div className="min-h-screen">
         <div className="w-full px-4 pt-8 pb-8 sm:px-6 lg:px-8">
           <div className="max-w-7xl mx-auto">
             <div className="mb-6">
@@ -152,7 +152,7 @@ export default async function EventPage({
 
                 {/* Admin Registration Table */}
                 {isAdmin && (
-                  <div className="mt-12">
+                  <div className="mt-12 bg-white p-4 rounded-lg shadow-sm">
                     <h2 className="text-2xl font-bold mb-6 text-tpBlue">
                       Påmeldinger
                     </h2>
