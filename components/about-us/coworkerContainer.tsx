@@ -75,7 +75,7 @@ export default function CoworkerContainer({
       return placeholderKeys.map((key) => (
         <div
           key={key}
-          className="flex flex-col items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-2 pb-3 pt-2 shadow-sm"
+          className="flex flex-col items-center gap-1.5 rounded-lg border border-gray-200 bg-tpBg px-2 pb-3 pt-2 shadow-sm"
         >
           <div className="h-40 w-32 animate-pulse rounded-lg bg-gray-200" />
           <div className="h-3.5 w-24 animate-pulse rounded bg-gray-200" />
@@ -89,7 +89,7 @@ export default function CoworkerContainer({
       return [
         <div
           key="empty"
-          className="col-span-full flex flex-col items-center rounded-lg border border-dashed border-gray-300 bg-white p-12 text-center text-gray-600"
+          className="col-span-full flex flex-col items-center rounded-lg border border-dashed border-gray-300 bg-tpBg p-12 text-center text-gray-600"
         >
           Ingen medlemmer funnet for dette filteret.
         </div>,
@@ -133,7 +133,7 @@ export default function CoworkerContainer({
       return (
         <article
           key={memberId}
-          className="flex w-full max-w-[220px] flex-col items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-2 pb-3 pt-2.5 text-center shadow-sm"
+          className="flex w-full max-w-[220px] flex-col items-center gap-1.5 rounded-lg border border-gray-200 bg-tpBg px-2 pb-3 pt-2.5 text-center shadow-sm"
         >
           {!isImageLoaded && (
             <div className="h-40 w-32 animate-pulse rounded-lg bg-gray-200" />
