@@ -8,45 +8,50 @@ type MedarbeideredisplayProps = {
   tpmembers: TPMember[];
 };
 
-const coworkerDisplay = ({ tpmembers }: MedarbeideredisplayProps) => {
-  const [content, setContent] = useState<ReactNode>(
-    <CoworkerContainer tpMemers={tpmembers} type={"Medarbeidere"} />
-  );
+const CoworkerDisplay = ({ tpmembers }: MedarbeideredisplayProps) => {
   const [activeIndex, setActiveIndex] = useState<number>(0);
 
   const buttons = [
     {
       label: "Alle",
+      description: "Her finner du en oversikt over alle våre medarbeidere.",
       content: <CoworkerContainer tpMemers={tpmembers} type={"Medarbeidere"} />,
+      
     },
     {
       label: "Styret",
+      description: "Styret leder organisasjonen og setter den strategiske retningen.",
       content: <CoworkerContainer tpMemers={tpmembers} type={"styret.jpg"} />,
     },
     {
       label: "IT",
+      description: "IT-gruppen håndterer systemer, utvikling og drift.",
       content: <CoworkerContainer tpMemers={tpmembers} type={"it.jpg"} />,
+      
     },
     {
       label: "Næringsliv",
+      description: "Næringslivsgruppen jobber med samarbeid med bedrifter.",
       content: <CoworkerContainer tpMemers={tpmembers} type={"salg.jpg"} />,
     },
     {
       label: "Planlegging",
-      content: (
-        <CoworkerContainer tpMemers={tpmembers} type={"planlegging.jpg"} />
-      ),
+      description: "Planleggingsgruppen organiserer arrangementer og aktiviteter.",
+      content: <CoworkerContainer tpMemers={tpmembers} type={"planlegging.jpg"} />,
     },
     {
       label: "Økonomi",
+      description: "Økonomigruppen har ansvar for budsjett og regnskap.",
       content: <CoworkerContainer tpMemers={tpmembers} type={"okonomi.jpg"} />,
     },
     {
       label: "Prosjekt",
+      description: "Prosjektgruppen utvikler og driver ulike initiativ fremover.",
       content: <CoworkerContainer tpMemers={tpmembers} type={"prosjekt.jpg"} />,
     },
     {
       label: "Markedsføring",
+      description: "Markedsføringsgruppen sørger for profilering og kommunikasjon.",
       content: <CoworkerContainer tpMemers={tpmembers} type={"mf.jpg"} />,
     },
   ];
@@ -57,15 +62,14 @@ const coworkerDisplay = ({ tpmembers }: MedarbeideredisplayProps) => {
   return (
     <div className="flex flex-row w-full min-h-screen">
       {/* Knapper på venstre side */}
-      <div className="flex flex-col w-1/4 p-6">
+      <div className="flex flex-col w-1/4 p-6 space-y-4">
         {buttons.map((button, index) => (
           <button
             key={index}
-            className={`${buttonClass}`}
-            onClick={() => {
-              setContent(button.content);
-              setActiveIndex(index);
-            }}
+            className={`${buttonClass} ${
+              index === activeIndex ? "bg-tpBeige text-black" : ""
+            }`}
+            onClick={() => setActiveIndex(index)}
           >
             {button.label}
           </button>
@@ -73,9 +77,14 @@ const coworkerDisplay = ({ tpmembers }: MedarbeideredisplayProps) => {
       </div>
 
       {/* Innhold på høyre side */}
-      <div className="w-3/4 bg-Tp-bg p-6 overflow-y-auto">{content}</div>
+      <div className="w-3/4 bg-tpBg p-6 overflow-y-auto space-y-6">
+        <p className="text-lg text-gray-700">
+          {buttons[activeIndex].description}
+        </p>
+        <div>{buttons[activeIndex].content}</div>
+      </div>
     </div>
   );
 };
 
-export default coworkerDisplay;
+export default CoworkerDisplay;
