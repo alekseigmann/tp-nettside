@@ -1,6 +1,7 @@
 import { createClient } from "@/utils/supabase/server";
 import StudentCreationHandler from "@/components/StudentCreationHandler";
 import EmailConfirmationToast from "@/components/EmailConfirmationToast";
+import { LoginInfoPopup } from "@/components/LoginInfoPopup";
 import { trpc } from "@/server/api/trpc/server";
 import type { Event, Company, JobListing } from "@/app/global";
 import { getUserData, checkEmailConfirmation } from "@/utils/auth-helpers";
@@ -142,6 +143,9 @@ export default async function Home() {
     <div className="flex flex-col space-y-2 pb-20 bg-tpBg">
       {/*HeroSection */}
       <GlosSection heroImages={heroImages} />
+
+      {/* Show login info popup for non-authenticated users */}
+      {!isAuthenticated && <LoginInfoPopup />}
 
       {/* Show toast for email confirmation if applicable */}
       {isNewlyConfirmed && <EmailConfirmationToast />}
