@@ -29,32 +29,34 @@ export function AttendanceOverlay({
   companyName,
 }: AttendanceOverlayProps) {
   const [search, setSearch] = useState("");
-  const [feedback, setFeedback] = useState<"success" | "error" | "loading" | null>(null);
+  const [feedback, setFeedback] = useState<
+    "success" | "error" | "loading" | null
+  >(null);
   const [message, setMessage] = useState<string | null>(null);
   const [showPenaltyDialog, setShowPenaltyDialog] = useState(false);
+  const [showDropdown, setShowDropdown] = useState(true);
   const inputRef = useRef<HTMLInputElement>(null);
 
   const utils = trpc.useUtils();
 
-const mutation = trpc.registrations.markPresenceByEmail.useMutation({
-  onMutate: () => {
-    setFeedback("loading"); // Vis spinner før backend svarer
-    setMessage(null);
-  },
-  onSuccess: () => {
-    utils.registrations.getByEvent.invalidate(eventId);
-    setFeedback("success");
-    // Reset tilbake til blå etter 1.5s
-    setTimeout(() => setFeedback(null), 1500);
-  },
-  onError: (err) => {
-    setFeedback("error");
-    setMessage(err.message || "Noe gikk galt");
-    // Reset tilbake til blå etter 1.5s
-    setTimeout(() => setFeedback(null), 1500);
-  },
-});
-
+  const mutation = trpc.registrations.markPresenceByEmail.useMutation({
+    onMutate: () => {
+      setFeedback("loading"); // Vis spinner før backend svarer
+      setMessage(null);
+    },
+    onSuccess: () => {
+      utils.registrations.getByEvent.invalidate(eventId);
+      setFeedback("success");
+      // Reset tilbake til blå etter 1.5s
+      setTimeout(() => setFeedback(null), 1500);
+    },
+    onError: (err) => {
+      setFeedback("error");
+      setMessage(err.message || "Noe gikk galt");
+      // Reset tilbake til blå etter 1.5s
+      setTimeout(() => setFeedback(null), 1500);
+    },
+  });
 
   const { data: registrations } =
     trpc.registrations.getByEvent.useQuery(eventId);
@@ -73,6 +75,7 @@ const mutation = trpc.registrations.markPresenceByEmail.useMutation({
 
   const handleRegister = async () => {
     if (!search) return;
+    setShowDropdown(false); // Hide dropdown when registering
     try {
       await mutation.mutateAsync({
         eventId,
@@ -105,10 +108,10 @@ const mutation = trpc.registrations.markPresenceByEmail.useMutation({
         feedback === "success"
           ? "bg-green-600"
           : feedback === "error"
-          ? "bg-red-600"
-          : feedback === "loading"
-          ? "bg-tpBlue"
-          : "bg-tpBlue"
+            ? "bg-red-600"
+            : feedback === "loading"
+              ? "bg-tpBlue"
+              : "bg-tpBlue"
       }`}
     >
       <div className="flex flex-1 flex-col items-center justify-center px-6 text-center">
@@ -130,7 +133,10 @@ const mutation = trpc.registrations.markPresenceByEmail.useMutation({
             <Input
               ref={inputRef}
               value={search}
-              onChange={(e) => setSearch(e.target.value)}
+              onChange={(e) => {
+                setSearch(e.target.value);
+                setShowDropdown(true); // Show dropdown when typing
+              }}
               onKeyDown={(e) => {
                 if (e.key === "Enter") {
                   e.preventDefault();
@@ -150,22 +156,25 @@ const mutation = trpc.registrations.markPresenceByEmail.useMutation({
           </div>
 
           {/* Autocomplete-liste */}
-          {studentSearch.data && studentSearch.data.length > 0 && (
-            <ul className="absolute top-full mt-2 left-0 right-0 bg-white text-black rounded-md shadow-lg z-10 max-h-48 overflow-y-auto">
-              {studentSearch.data.map((student) => (
-                <li
-                  key={student.id}
-                  className="px-4 py-2 hover:bg-gray-100 cursor-pointer"
-                  onClick={() => {
-                    setSearch(student.email);
-                    inputRef.current?.focus(); // behold fokus i feltet
-                  }}
-                >
-                  {student.email}
-                </li>
-              ))}
-            </ul>
-          )}
+          {studentSearch.data &&
+            studentSearch.data.length > 0 &&
+            showDropdown && (
+              <ul className="absolute top-full mt-2 left-0 right-0 bg-white text-black rounded-md shadow-lg z-10 max-h-48 overflow-y-auto">
+                {studentSearch.data.map((student) => (
+                  <li
+                    key={student.id}
+                    className="px-4 py-2 hover:bg-gray-100 cursor-pointer"
+                    onClick={() => {
+                      setSearch(student.email);
+                      setShowDropdown(false); // Hide dropdown when selecting an option
+                      inputRef.current?.focus(); // behold fokus i feltet
+                    }}
+                  >
+                    {student.email}
+                  </li>
+                ))}
+              </ul>
+            )}
         </div>
 
         {message && (
@@ -174,8 +183,8 @@ const mutation = trpc.registrations.markPresenceByEmail.useMutation({
               feedback === "success"
                 ? "text-green-200"
                 : feedback === "error"
-                ? "text-red-200"
-                : "text-yellow-200"
+                  ? "text-red-200"
+                  : "text-yellow-200"
             }`}
           >
             {message}
@@ -208,9 +217,8 @@ const mutation = trpc.registrations.markPresenceByEmail.useMutation({
             <AlertDialogDescription>
               {registrations && (
                 <>
-                  {registrations.length - noShow.length}/
-                  {registrations.length} påmeldte har møtt opp.{" "}
-                  {noShow.length} vil få prikk.
+                  {registrations.length - noShow.length}/{registrations.length}{" "}
+                  påmeldte har møtt opp. {noShow.length} vil få prikk.
                   <div className="mt-4">
                     <p className="font-semibold">Ikke møtt opp:</p>
                     <ul className="list-disc pl-5">
