@@ -53,7 +53,6 @@ export const studentsRouter = createTRPCRouter({
       return data || [];
     }),
 
-
   getProfile: baseProcedure
     .input(z.object({ userId: z.string() }))
     .query(async ({ ctx, input }) => {
