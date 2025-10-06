@@ -45,7 +45,9 @@ export function LoginInfoPopup() {
             </h2>
           </div>
           <p className="text-gray-600 text-sm leading-relaxed">
-            Teknologiportens nye nettside krever ny registrering. Er du allerede registrert kan du se bort fra dette. Sjekk søppelpost om du ikke finner bekreftelsesmailen.
+            Teknologiportens nye nettside krever ny registrering. Er du allerede
+            registrert kan du se bort fra dette. Sjekk søppelpost om du ikke
+            finner bekreftelsesmailen.
           </p>
         </div>
 
@@ -61,10 +63,11 @@ export function LoginInfoPopup() {
                     Ny bruker?
                   </h3>
                   <p className="text-sm text-gray-700 mb-3">
-                    Registrer deg med din NTNU-e-post for å få tilgang til alle funksjoner.
+                    Registrer deg med din NTNU-e-post for å få tilgang til alle
+                    funksjoner.
                   </p>
                   <Link href="/sign-up">
-                    <Button 
+                    <Button
                       className="w-full bg-tpBlue hover:bg-tpBlue/90 text-white"
                       onClick={handleDismiss}
                     >
@@ -84,11 +87,12 @@ export function LoginInfoPopup() {
                     Har du allerede konto?
                   </h3>
                   <p className="text-sm text-gray-700 mb-3">
-                    Logg inn med din eksisterende konto for å fortsette der du slapp.
+                    Logg inn med din eksisterende konto for å fortsette der du
+                    slapp.
                   </p>
                   <Link href="/sign-in">
-                    <Button 
-                      variant="outline" 
+                    <Button
+                      variant="outline"
                       className="w-full border-green-600 text-green-600 hover:bg-green-50"
                       onClick={handleDismiss}
                     >
@@ -126,7 +130,8 @@ export function LoginInfoPopup() {
         {/* Footer */}
         <div className="px-6 py-4 bg-gray-50 rounded-b-lg">
           <p className="text-xs text-gray-500 text-center">
-            Du kan alltid finne disse lenkene i navigasjonsmenyen øverst på siden.
+            Du kan alltid finne disse lenkene i navigasjonsmenyen øverst på
+            siden.
           </p>
         </div>
       </div>
