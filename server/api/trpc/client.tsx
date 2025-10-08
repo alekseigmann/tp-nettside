@@ -48,7 +48,7 @@ export function TRPCProvider(
             return fetch(url, {
               ...options,
               credentials: "include",
-            });
+            } as RequestInit);
           },
         }),
       ],

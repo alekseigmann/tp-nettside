@@ -1,6 +1,5 @@
 ## Contribution
 
-
 This project uses {issue number}-{issue-name} for branch names.
 When contributing, first pull main and perform a rebase locally:
 
