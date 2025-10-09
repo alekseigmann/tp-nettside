@@ -695,18 +695,22 @@ export type Database = {
       internal_role:
         | "Leder"
         | "Nestleder"
-        | "IT sjef"
+        | "Mentor"
         | "IT"
-        | "Bedriftsjef"
+        | "IT-sjef"
         | "Bedrift"
-        | "Planleggingssjef"
+        | "Bedriftsjef"
+        | "Næringslivssjef"
+        | "Salg"
         | "Planlegging"
-        | "MF sjef"
-        | "MF"
-        | "Prosjektsjef"
+        | "Økonomi"
+        | "Økonomiansvarlig"
         | "Prosjekt"
+        | "Prosjektsjef"
+        | "MF"
+        | "Markedsføringssjef"
         | "HR"
-        | "Mentor";
+        | "HR-sjef";
     };
     CompositeTypes: {
       [_ in never]: never;
@@ -825,18 +829,22 @@ export const Constants = {
       internal_role: [
         "Leder",
         "Nestleder",
-        "IT sjef",
-        "IT",
-        "Bedriftsjef",
-        "Bedrift",
-        "Planleggingssjef",
-        "Planlegging",
-        "MF sjef",
-        "MF",
-        "Prosjektsjef",
-        "Prosjekt",
-        "HR",
         "Mentor",
+        "IT",
+        "IT-sjef",
+        "Bedrift",
+        "Bedriftsjef",
+        "Næringslivssjef",
+        "Salg",
+        "Planlegging",
+        "Økonomi",
+        "Økonomiansvarlig",
+        "Prosjekt",
+        "Prosjektsjef",
+        "MF",
+        "Markedsføringssjef",
+        "HR",
+        "HR-sjef",
       ],
     },
   },

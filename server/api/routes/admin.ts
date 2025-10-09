@@ -5,6 +5,7 @@ import {
   createTRPCRouter,
   protectedProcedure,
 } from "../trpc/init";
+import { INTERNAL_ROLE_VALUES } from "@/lib/internalRoles";
 
 // Type for user with role
 type UserWithRole = {
@@ -17,26 +18,7 @@ type UserWithRole = {
 };
 
 // Define the possible internal roles enum
-const InternalRoleEnum = z.enum([
-  "Leder",
-  "Nestleder",
-  "IT sjef",
-  "IT",
-  "Bedriftsjef",
-  "Bedrift",
-  "Salgsjef",
-  "Salg",
-  "Planleggingssjef",
-  "Planlegging",
-  "MF sjef",
-  "MF",
-  "Økonomisjef",
-  "Økonomi",
-  "Prosjektsjef",
-  "Prosjekt",
-  "HR",
-  "Mentor",
-]);
+const InternalRoleEnum = z.enum(INTERNAL_ROLE_VALUES);
 
 export type InternalRole = z.infer<typeof InternalRoleEnum>;
 
