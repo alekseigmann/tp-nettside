@@ -3,6 +3,7 @@
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts";
 import { useState } from "react";
 import { trpc } from "@/server/api/trpc/client";
+import { useEffect} from "react";
 
 import {
   ChartConfig,
@@ -92,13 +93,17 @@ export default function EventStatistics({
     return <div>Laster data...</div>;
   }
 
+  if (!pools || !registrations) {
+    console.warn("No pool or registrations yet", {pools, registrations})
+    return <div>Ingen data tilgjengelig</div>
+  }
+
   // Summer per linjeforening
 
-  console.log("Pools:", pools);
-  console.log("Registrations:", registrations);
+   
 
   const linjeForeningData =
-    pools?.reduce((acc: LinjeforeningData[], pool) => {
+    pools.reduce((acc: LinjeforeningData[], pool) => {
       const poolRegistrations =
         registrations?.filter(
           (r) => r.pool?.id === pool.id && r.status === "registered"
@@ -125,6 +130,15 @@ export default function EventStatistics({
       }
       return acc;
     }, [] as LinjeforeningData[]) || [];
+
+  
+    
+      
+  // useEffect(() => {
+  //   console.log("pools", pools);
+  //   console.log("Registrations", registrations);
+  // }, [pools, registrations]);
+
 
   return (
     <div className="flex flex-col items-center justify-center  p-10 w-full h-full ">
