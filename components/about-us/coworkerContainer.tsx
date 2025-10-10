@@ -75,7 +75,7 @@ export default function CoworkerContainer({
       return placeholderKeys.map((key) => (
         <div
           key={key}
-          className="flex flex-col items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-2 pb-3 pt-2 shadow-sm"
+          className="flex flex-col items-center gap-1.5 rounded-lg bg-tpBg px-2 pb-3 pt-2"
         >
           <div className="h-40 w-32 animate-pulse rounded-lg bg-gray-200" />
           <div className="h-3.5 w-24 animate-pulse rounded bg-gray-200" />
@@ -132,7 +132,7 @@ export default function CoworkerContainer({
       return (
         <article
           key={memberId}
-          className="flex w-full max-w-[220px] flex-col items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-2 pb-3 pt-2.5 text-center shadow-sm"
+          className="flex w-full max-w-[220px] flex-col items-center gap-1.5 rounded-lg bg-tpBg px-2 pb-3 pt-2.5 text-center"
         >
           {!isImageLoaded && (
             <div className="h-40 w-32 animate-pulse rounded-lg bg-gray-200" />
