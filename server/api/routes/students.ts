@@ -31,6 +31,28 @@ export const studentsRouter = createTRPCRouter({
       return { exists: !!data, error: null };
     }),
 
+  // New: search after students on email (autocomplete)
+  searchByEmail: baseProcedure
+    .input(z.object({ query: z.string() }))
+    .query(async ({ ctx, input }) => {
+      const { data, error } = await ctx.supabase
+        .from("Student")
+        .select("id, email")
+        .ilike("email", `%${input.query}%`) // case-insensitive søk
+        .limit(5);
+
+      if (error) {
+        console.error("[TRPC] Error searching students by email:", error);
+        throw new TRPCError({
+          code: "INTERNAL_SERVER_ERROR",
+          message: "Kunne ikke søke etter studenter",
+          cause: error,
+        });
+      }
+
+      return data || [];
+    }),
+
   getProfile: baseProcedure
     .input(z.object({ userId: z.string() }))
     .query(async ({ ctx, input }) => {
