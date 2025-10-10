@@ -1,4 +1,4 @@
-import { supabase } from "@/server/db";
+import { supabase, supabaseAdmin } from "@/server/db";
 import { createClient } from "@/utils/supabase/server";
 import { initTRPC, TRPCError } from "@trpc/server";
 import { cache } from "react";
@@ -61,6 +61,7 @@ export const createTRPCContext = cache(
 
       return {
         supabase: serverSupabase,
+        supabaseAdmin: supabaseAdmin ?? null,
         session,
         user: {
           ...user,
@@ -71,6 +72,7 @@ export const createTRPCContext = cache(
       console.error("Error in createTRPCContext:", error);
       return {
         supabase,
+        supabaseAdmin: supabaseAdmin ?? null,
         session: null,
         user: null,
       };
