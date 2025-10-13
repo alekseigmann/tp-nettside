@@ -223,6 +223,59 @@ export const penaltiesRouter = createTRPCRouter({
       }
     }),
 
+  // Bulk add penalties for multiple users at once
+  bulkAddPenalties: protectedProcedure
+    .input(
+      z.object({
+        users: z.array(z.string().uuid()),
+        source_event: z.number(),
+        reason: z.string().nullable().default("Ikke møtt opp"),
+        weight: z.number().int().positive().default(1),
+      })
+    )
+    .mutation(async ({ ctx, input }) => {
+      try {
+        // Check for admin role
+        const { data: currentUserRole, error: roleError } = await ctx.supabase
+          .from("user_roles")
+          .select("role")
+          .eq("id", ctx.user.id)
+          .single();
+
+        if (roleError || currentUserRole?.role !== "admin") {
+          throw new TRPCError({
+            code: "UNAUTHORIZED",
+            message: "Only admins can add penalties",
+          });
+        }
+
+        const { error } = await ctx.supabase.from("Penalty").insert(
+          input.users.map((user) => ({
+            user,
+            source_event: input.source_event,
+            reason: input.reason,
+            weight: input.weight,
+          }))
+        );
+
+        if (error) {
+          handleSupabaseError(error);
+        }
+
+        return { success: true, count: input.users.length };
+      } catch (error) {
+        if (error instanceof TRPCError) {
+          throw error;
+        }
+        console.error("Error adding penalties:", error);
+        throw new TRPCError({
+          code: "INTERNAL_SERVER_ERROR",
+          message: "Failed to add penalties",
+          cause: error,
+        });
+      }
+    }),
+
   // Get available events for penalty assignment (admin only)
   getEvents: protectedProcedure.query(async ({ ctx }) => {
     try {

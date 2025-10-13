@@ -19,9 +19,10 @@ export default function EditEventPage({ params }: { params: { id: string } }) {
   const { data: isAdmin, isLoading: isAdminLoading } =
     trpc.admin.isAdmin.useQuery();
 
-  // Fetch the event data
-  const { data: event, isLoading: eventLoading } =
-    trpc.events.getOne.useQuery(eventId);
+  // Fetch the event data, including its related pools and permissions
+  const { data: event, isLoading: eventLoading } = trpc.events.getOne.useQuery(
+    Number(eventId)
+  );
 
   // Fetch companies for the dropdown
   const { data: companies, isLoading: companiesLoading } =
@@ -39,13 +40,30 @@ export default function EditEventPage({ params }: { params: { id: string } }) {
   const { data: studyPrograms, isLoading: programsLoading } =
     trpc.groups.getStudyPrograms.useQuery();
 
+  // Fetch specializations for all study programs
+  const { data: allSpecializations, isLoading: specializationsLoading } =
+    trpc.groups.getAllSpecializations.useQuery();
+
   const isLoading =
     companiesLoading ||
     studentsLoading ||
     isAdminLoading ||
     groupsLoading ||
     programsLoading ||
+    specializationsLoading ||
     eventLoading;
+
+  // Transform data for the form
+  const transformedPrograms = studyPrograms?.map((program) => ({
+    ...program,
+    specializations:
+      allSpecializations
+        ?.filter((spec) => spec.parent_group === program.id)
+        .map((spec) => ({
+          id: spec.id,
+          name: spec.name,
+        })) || [],
+  }));
 
   // Set a timeout to hide the full-page loader after data is loaded or after 3 seconds
   useEffect(() => {
@@ -137,16 +155,6 @@ export default function EditEventPage({ params }: { params: { id: string } }) {
     );
   }
 
-  // Convert string dates to Date objects for the form
-  const formDefaultValues = {
-    ...event,
-    start_time: event.start_time ? new Date(event.start_time) : undefined,
-    end_time: event.end_time ? new Date(event.end_time) : undefined,
-    company_full_name: event.Company?.company_name,
-    responsible_full_name:
-      event.Student?.firstname + " " + event.Student?.surname,
-  };
-
   return (
     <div className="container mx-auto py-8 px-4">
       <div className="mb-6">
@@ -170,8 +178,8 @@ export default function EditEventPage({ params }: { params: { id: string } }) {
           companies={companies || []}
           responsibles={students || []}
           groups={groups || []}
-          studyPrograms={studyPrograms || []}
-          defaultValues={formDefaultValues}
+          studyPrograms={transformedPrograms || []}
+          defaultValues={event}
           isEditing={true}
         />
       </div>

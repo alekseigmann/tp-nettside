@@ -1,0 +1,6 @@
+ignoredBuiltDependencies:
+  - supabase
+
+onlyBuiltDependencies:
+  - "@biomejs/biome"
+  - esbuild

@@ -40,7 +40,7 @@ export default function DeleteJobButton({ jobId }: DeleteJobButtonProps) {
 
   const handleDelete = async () => {
     try {
-      await deleteJobMutation.mutateAsync(parseInt(jobId));
+      await deleteJobMutation.mutateAsync(Number.parseInt(jobId));
     } catch (error) {
       // Error is already handled in onError callback
       console.error("Error in handleDelete:", error);

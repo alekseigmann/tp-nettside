@@ -81,11 +81,14 @@ export const EventFormSchema = z
       required_error: "Sluttidspunkt er påkrevd",
       invalid_type_error: "Ugyldig dato",
     }),
-
     location: z
       .string()
       .min(1, "Sted er påkrevd")
       .max(100, "Sted kan ikke være lengre enn 100 tegn"),
+    restaurant: z
+      .string()
+      .min(1, "Restaurant er påkrevd")
+      .max(100, "Restaurantnavn kan ikke være lengre enn 100 tegn"),
     company: z.number({
       required_error: "Bedrift er påkrevd",
       invalid_type_error: "Velg en bedrift",
@@ -94,6 +97,24 @@ export const EventFormSchema = z
     responsible: z.string().optional(),
     responsible_full_name: z.string().optional(),
     active: z.boolean().default(false),
+    registration_type: z.enum(["pools", "open"]).default("pools"),
+    total_capacity: z.number().positive().nullable().optional(),
+    pools: z
+      .array(
+        z.object({
+          id: z.string().optional(),
+          name: z.string().nullable().optional(),
+          capacity: z.number().int().positive().nullable(),
+          activation_date: z.date().nullable(),
+          permissions: z.array(
+            z.object({
+              group_id: z.number(),
+              year_restriction: z.number().int().min(1).max(5),
+            })
+          ),
+        })
+      )
+      .default([]),
   })
   .refine(
     (data) => {
@@ -110,18 +131,162 @@ export const EventFormSchema = z
       message: "Sluttidspunkt må være etter starttidspunkt",
       path: ["end_time"],
     }
-  );
+  )
+  .superRefine((data, ctx) => {
+    if (data.registration_type === "open") {
+      if (!data.total_capacity || data.total_capacity <= 0) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: "Total kapasitet må være et positivt tall.",
+          path: ["total_capacity"],
+        });
+      }
+      if (data.pools.length > 0) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message:
+            "Pools må være tomme for arrangementer som er åpne for alle.",
+          path: ["pools"],
+        });
+      }
+    } else if (data.registration_type === "pools") {
+      if (data.pools.length === 0) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: "Du må opprette minst én påmeldingsgruppe.",
+          path: ["pools"],
+        });
+      }
+      if (data.total_capacity) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message:
+            "Total kapasitet skal ikke settes for pool-baserte arrangementer.",
+          path: ["total_capacity"],
+        });
+      }
+    }
+  });
 
 export type EventFormValues = z.infer<typeof EventFormSchema>;
+
+// Create a schema for event updates with all fields optional
+export const EventUpdateSchema = z
+  .object({
+    id: z.number(),
+    data: z
+      .object({
+        title: z.string().optional(),
+        description: z.string().optional(),
+        start_time: z.date().optional(),
+        end_time: z.date().optional(),
+        location: z.string().optional(),
+        company: z.number().optional(),
+        company_full_name: z.string().optional(),
+        responsible: z.string().optional(),
+        responsible_full_name: z.string().optional(),
+        active: z.boolean().optional(),
+        registration_type: z.enum(["pools", "open"]).optional(),
+        total_capacity: z.number().positive().nullable().optional(),
+        pools: z
+          .array(
+            z.object({
+              id: z.string().optional(),
+              name: z.string().nullable().optional(),
+              capacity: z.number().int().positive().nullable(),
+              activation_date: z.date().nullable(),
+              permissions: z.array(
+                z.object({
+                  group_id: z.number(),
+                  year_restriction: z.number().int().min(1).max(5),
+                })
+              ),
+            })
+          )
+          .optional(),
+      })
+      .refine(
+        (data) => {
+          if (
+            data.end_time &&
+            data.start_time &&
+            data.end_time <= data.start_time
+          ) {
+            return false;
+          }
+          return true;
+        },
+        {
+          message: "Sluttidspunkt må være etter starttidspunkt",
+          path: ["end_time"],
+        }
+      )
+      .superRefine((data, ctx) => {
+        if (data.registration_type === "open") {
+          if (data.total_capacity === undefined && data.pools) {
+            // Not necessarily an error if we are only updating other fields
+            return;
+          }
+
+          if (
+            data.total_capacity !== undefined &&
+            data.total_capacity === null
+          ) {
+            ctx.addIssue({
+              code: z.ZodIssueCode.custom,
+              message: "Total kapasitet kan ikke være null.",
+              path: ["total_capacity"],
+            });
+          }
+
+          if (data.pools && data.pools.length > 0) {
+            ctx.addIssue({
+              code: z.ZodIssueCode.custom,
+              message:
+                "Pools må være tomme for arrangementer som er åpne for alle.",
+              path: ["pools"],
+            });
+          }
+        } else if (data.registration_type === "pools") {
+          if (data.pools && data.pools.length === 0) {
+            ctx.addIssue({
+              code: z.ZodIssueCode.custom,
+              message: "Du må opprette minst én påmeldingsgruppe.",
+              path: ["pools"],
+            });
+          }
+          if (data.total_capacity) {
+            ctx.addIssue({
+              code: z.ZodIssueCode.custom,
+              message:
+                "Total kapasitet skal ikke settes for pool-baserte arrangementer.",
+              path: ["total_capacity"],
+            });
+          }
+        }
+      }),
+  })
+  .refine(
+    (data) => {
+      // Allow partial updates without requiring all fields
+      return true;
+    },
+    {
+      message: "Invalid update data",
+    }
+  );
+
+export type EventUpdateValues = z.infer<typeof EventUpdateSchema>;
 
 /**
  * Validation schema for pool forms
  */
 export const PoolFormSchema = z.object({
-  name: z.string().min(1, "Navn er påkrevd"),
+  name: z.string().optional(),
   capacity: z.number().int().positive().optional(),
   activation_date: z.date().optional(),
   permission_group: z.number().optional(),
+  year_restriction: z.number().int().min(1).max(5).optional(),
 });
 
 export type PoolFormValues = z.infer<typeof PoolFormSchema>;

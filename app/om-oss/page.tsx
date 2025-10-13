@@ -1,90 +1,75 @@
-import { trpc } from "@/server/api/trpc/server";
-import { createClient } from "@/utils/supabase/server";
-import { HeroSection } from "@/components/about-us/HeroSection";
-import { CoreValuesSection } from "@/components/about-us/CoreValuesSection";
-import { OrganizationSection } from "@/components/about-us/OrganizationSection";
-import { InfoAccordion } from "@/components/about-us/InfoAccordion";
-import { TeamSection } from "@/components/about-us/TeamSection";
-import { JoinUsSection } from "@/components/about-us/JoinUsSection";
+"use client";
 
-export default async function OmOss() {
-  // Fetch admin students using tRPC
-  const adminStudents = await trpc.students.getAdminStudents();
+import { useState, useEffect } from "react";
+import Aboutusdisplay from "@/components/about-us/aboutusdDisplay";
+import { createClient } from "@/utils/supabase/client";
+import type { TPMember } from "@/app/global";
 
-  // Fetch companies for stats
-  const companies = await trpc.companies.getAll();
+export default function About_us() {
+  //Denne siden trenger ikke å være en client-side komponent, kan endres i senere tid når
+  const [tpmembers, setTpmembers] = useState<TPMember[]>([]);
+  const [selectedView, setSelectedView] = useState("OmOss");
+  const [loading, setLoading] = useState(true);
 
-  // Get storage URL for subgroup images
-  const supabase = await createClient();
-  const { data: url } = await supabase.storage
-    .from("images")
-    .getPublicUrl("subgroup");
+  const imageMap: Record<string, string> = {
+    OmOss:
+      "https://wbvqhlhkrjfsqradtgxa.supabase.co/storage/v1/object/public/images/about_us/Generelt.png",
+    Medarbeidere:
+      "https://wbvqhlhkrjfsqradtgxa.supabase.co/storage/v1/object/public/images/about_us/Brukbart%20julekort%202.JPG",
+    Partnere:
+      "https://wbvqhlhkrjfsqradtgxa.supabase.co/storage/v1/object/public/images/about_us/Partnere.JPG",
+    Linjeforeninger:
+      "https://wbvqhlhkrjfsqradtgxa.supabase.co/storage/v1/object/public/images/about_us/Linjeforeninger.JPG",
+    Prospective:
+      "https://wbvqhlhkrjfsqradtgxa.supabase.co/storage/v1/object/public/images/about_us/Prospective.JPG",
+  };
 
-  if (!adminStudents) {
-    return (
-      <div className="container mx-auto py-10 mt-20">
-        <div className="flex items-center justify-center h-[50vh]">
-          <p className="text-muted-foreground">Kunne ikke laste studentdata</p>
-        </div>
-      </div>
-    );
-  }
+  const imageUrl = imageMap[selectedView] || imageMap["OmOss"];
 
-  // Map admin students to the format expected by the component
-  const mappedStudents = adminStudents.map((student) => {
-    // Use the internal_role from the student data, or default to "Admin"
-    const position = student.internal_role || "Admin";
+  // Definer crop-klasse for hvert bilde
+  const cropMap: Record<string, string> = {
+    OmOss: "object-[30%_40%]",
+    Medarbeidere: "object-[20%_5%]",
+    Partnere: "object-[50%30%]",
+    Linjeforeninger: "object-[50%_20%]",
+    Prospective: "object-[30%_50%]",
+  };
 
-    return {
-      id: student.id,
-      name: `${student.firstname || ""} ${student.surname || ""}`.trim(),
-      position: position, // Use the internal role
-      created_at: student.created_at || new Date().toISOString(),
-      phone: null,
-      picture_url: student.profile_image_url || null,
-      tp_mail: student.email || null,
+  // Hent crop-klass basert på selectedView
+  const cropClass = cropMap[selectedView] || "object-center"; // Fallback hvis noe går galt
+
+  useEffect(() => {
+    const fetchData = async () => {
+      const supabase = createClient();
+      const { data, error } = await supabase.from("TPMember").select("*");
+      if (data) {
+        setTpmembers(data);
+        setLoading(false);
+      } else if (error) console.error(error.message);
     };
-  });
-
-  // Calculate stats for the hero section
-  const stats = {
-    memberCount: adminStudents.length,
-    partnerCount: companies?.length || 0,
-    yearEstablished: 2002, // Hardcoded for now, could be stored in a config or database
-  };
+    fetchData();
+  }, []);
 
   return (
-    <div className="bg-white">
-      <AboutUsPage
-        members={mappedStudents}
-        imageUrl={url.publicUrl}
-        stats={stats}
-      />
+    <div className="w-full min-h-screen flex flex-col">
+      {/* Hero-bilde */}
+      <div className="relative w-full h-[75vh] -mt-16 overflow-hidden">
+        <img
+          src={imageUrl}
+          alt="Hero-bilde"
+          className={`w-full h-full object-cover ${cropClass} transition-all duration-500`}
+        />
+      </div>
+
+      {/* Innhold */}
+      <div className="flex flex-col p-6 space-y-6 bg-tpBg">
+        <Aboutusdisplay
+          tpmembers={tpmembers}
+          url={imageUrl}
+          currentView={selectedView}
+          setCurrentView={setSelectedView}
+        />
+      </div>
     </div>
-  );
-}
-
-function AboutUsPage({
-  members,
-  imageUrl,
-  stats,
-}: {
-  members: any[];
-  imageUrl: string;
-  stats: {
-    memberCount: number;
-    partnerCount: number;
-    yearEstablished: number;
-  };
-}) {
-  return (
-    <>
-      <HeroSection imageUrl={imageUrl} stats={stats} />
-      <CoreValuesSection />
-      <OrganizationSection />
-      <InfoAccordion />
-      <TeamSection members={members} />
-      <JoinUsSection />
-    </>
   );
 }

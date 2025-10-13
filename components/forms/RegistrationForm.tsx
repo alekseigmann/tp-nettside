@@ -19,27 +19,40 @@ import {
 } from "../ui/alert-dialog";
 
 interface RegistrationFormProps {
-  eventId: number;
+  event: any; // Using any to avoid importing full event type
   onRegistrationSuccess?: () => Promise<void>;
   onUnregistrationSuccess?: () => Promise<void>;
 }
 
 export function RegistrationForm({
-  eventId,
+  event,
   onRegistrationSuccess,
   onUnregistrationSuccess,
 }: RegistrationFormProps) {
   const [selectedPool, setSelectedPool] = useState<string>("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showUnregisterDialog, setShowUnregisterDialog] = useState(false);
+  const eventId = event.id;
 
-  // Get pools for this event
+  const isOpenEvent = event?.total_capacity !== null;
+
+  // Get pools for this event (only if it's not an open event)
   const { data: pools, isLoading: loadingPools } =
     trpc.pools.getByEvent.useQuery(eventId, {
+      enabled: !isOpenEvent,
       refetchOnMount: true,
       refetchOnWindowFocus: true,
       refetchOnReconnect: true,
       staleTime: 0, // Consider data always stale
+      retry: 3,
+    });
+
+  // Get registration count (only for open events)
+  const { data: registrationCount, isLoading: loadingCount } =
+    trpc.registrations.getRegistrationCountByEvent.useQuery(eventId, {
+      enabled: isOpenEvent,
+      refetchOnMount: true,
+      staleTime: 0,
       retry: 3,
     });
 
@@ -59,6 +72,15 @@ export function RegistrationForm({
   // Get the current user's groups
   const { data: userGroups, isLoading: loadingUserGroups } =
     trpc.memberships.getMyGroups.useQuery(undefined, {
+      refetchOnMount: true,
+      staleTime: 0,
+      retry: 2,
+    });
+
+  // Get the current user's student profile (for year)
+  const { data: studentProfile, isLoading: loadingStudentProfile } =
+    trpc.students.getMine.useQuery(undefined, {
+      enabled: !!userGroups, // Only run if user is logged in
       refetchOnMount: true,
       staleTime: 0,
       retry: 2,
@@ -88,7 +110,9 @@ export function RegistrationForm({
     loadingPools ||
     checkingRegistration ||
     loadingUserGroups ||
-    loadingAllGroups;
+    loadingStudentProfile ||
+    loadingAllGroups ||
+    loadingCount;
 
   useEffect(() => {
     // If still loading after 3 seconds, force loading state to false
@@ -184,15 +208,25 @@ export function RegistrationForm({
   };
 
   const handleRegister = () => {
-    // Get the best pool automatically
+    setIsSubmitting(true);
+
+    if (isOpenEvent) {
+      // For open events, no pool is needed
+      registerMutation.mutate({
+        event: eventId,
+      });
+      return;
+    }
+
+    // For pool-based events, get the best pool automatically
     const bestPool = getBestPool();
 
     if (!bestPool) {
       toast.error("Ingen tilgjengelige påmeldingspooler funnet");
+      setIsSubmitting(false);
       return;
     }
 
-    setIsSubmitting(true);
     registerMutation.mutate({
       event: eventId,
       pool: bestPool,
@@ -239,18 +273,19 @@ export function RegistrationForm({
   // Check if user is eligible for any pools
   const userEligiblePools =
     pools?.filter((pool) => {
-      // If no permission groups, everyone can register
-      if (pool.permission_group === null || !pool.permission_group) {
+      // If a pool has no permissions, it's open to everyone
+      if (!pool.PoolPermission || pool.PoolPermission.length === 0) {
         return true;
       }
+      const studentYear = studentProfile?.year;
+      const studentGroupIds = new Set(userGroups?.map((g) => g.id));
 
-      // Special case: If the pool or related group is named "Alle", everyone can register
-      if (pool.name === "Alle" || pool.Group?.name === "Alle") {
-        return true;
-      }
-
-      // Check if user is in the required permission group
-      return userGroups?.some((group) => group.id === pool.permission_group);
+      // Check if user meets ANY of the pool's permission criteria
+      return pool.PoolPermission.some((perm: any) => {
+        const yearMatch = perm.year_restriction === studentYear;
+        const groupMatch = studentGroupIds.has(perm.group_id);
+        return yearMatch && groupMatch;
+      });
     }) || [];
 
   const noEligiblePools = userEligiblePools.length === 0 && !hasNoPools;
@@ -273,7 +308,7 @@ export function RegistrationForm({
     return activationDate <= now;
   });
 
-  // If user is already registered
+  // If user is already registered, show unregister button (highest priority)
   if (userRegistration) {
     const registeredPool = pools?.find((p) => p.id === userRegistration.pool);
     const poolGroup = registeredPool?.permission_group
@@ -327,7 +362,68 @@ export function RegistrationForm({
     );
   }
 
-  // If no pools exist
+  // Logic for OPEN events
+  if (isOpenEvent) {
+    const isFull =
+      event.total_capacity !== null &&
+      registrationCount !== undefined &&
+      registrationCount >= event.total_capacity;
+
+    if (isFull) {
+      return (
+        <div className="text-center">
+          <p className="text-sm text-gray-600 mb-3">
+            Alle plasser er fylt opp, men du kan melde deg på for å komme på
+            venteliste.
+          </p>
+          <Button
+            size="default"
+            className="w-full bg-tpBlue text-white hover:bg-tpBlue/90"
+            onClick={handleRegister}
+            disabled={isSubmitting}
+          >
+            {isSubmitting ? <LoadingSpinner className="mr-2" /> : null}
+            Meld deg på venteliste
+          </Button>
+          <p className="text-xs text-gray-500 mt-2">
+            Ved å melde deg på arrangementet samtykker du til{" "}
+            <a href="#" className="text-tpBlue hover:underline">
+              arrangementsreglene
+            </a>
+          </p>
+        </div>
+      );
+    }
+
+    return (
+      <div className="text-center">
+        <Button
+          variant="outline"
+          size="default"
+          className="w-full bg-tpBlue text-white hover:bg-white hover:text-tpBlue border-tpBlue"
+          onClick={handleRegister}
+          disabled={isSubmitting}
+        >
+          {isSubmitting ? (
+            <LoadingSpinner
+              className="mr-2 bg-white text-tpBlue hover:bg-white hover:text-tpBlue"
+              size={20}
+            />
+          ) : null}
+          Meld deg på
+        </Button>
+        <p className="text-xs text-gray-500 mt-2">
+          Ved å melde deg på arrangementet samtykker du til{" "}
+          <a href="#" className="text-tpBlue hover:underline">
+            arrangementsreglene
+          </a>
+        </p>
+      </div>
+    );
+  }
+
+  // Logic for POOL-BASED events
+  // Check if any pools exist
   if (hasNoPools) {
     return (
       <div className="text-center">

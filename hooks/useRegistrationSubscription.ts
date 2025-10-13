@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { createClient } from "@/utils/supabase/client";
-import { RealtimePostgresChangesPayload } from "@supabase/supabase-js";
+import type { RealtimePostgresChangesPayload } from "@supabase/supabase-js";
 
 interface RegistrationRecord {
   student: string;

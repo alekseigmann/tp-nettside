@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { ColumnDef } from "@tanstack/react-table";
+import type { ColumnDef } from "@tanstack/react-table";
 import { DataTable } from "@/components/ui/data-table";
 import { TableSortHeader } from "@/components/ui/table-sort-header";
 import FilterToolbar from "@/components/user/FilterToolbar";

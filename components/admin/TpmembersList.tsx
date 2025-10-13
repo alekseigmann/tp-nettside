@@ -14,6 +14,7 @@ import { useEffect, useState } from "react";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
 import { Search, RotateCcw } from "lucide-react";
+import { INTERNAL_ROLE_VALUES } from "@/lib/internalRoles";
 
 type Tpmembersprops = {
   tpmembers: TPMember[];
@@ -32,21 +33,7 @@ const TpmembersList = ({ tpmembers, students, user }: Tpmembersprops) => {
   const [position, setPostion] = useState("");
   const [phone, setPhone] = useState("");
   const [tpmail, setTpmail] = useState("");
-  const positions = [
-    "Leder",
-    "Nestleder",
-    "IT sjef",
-    "IT",
-    "Bedriftsjef",
-    "Bedrift",
-    "Planleggingssjef",
-    "Planlegging",
-    "MF sjef",
-    "MF",
-    "Prosjektsjef",
-    "Prosjekt",
-    "HR",
-  ];
+  const positions = INTERNAL_ROLE_VALUES;
 
   const [searchTerm, setSearchTerm] = useState("");
 

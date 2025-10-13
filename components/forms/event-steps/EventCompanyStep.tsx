@@ -16,7 +16,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { type EventFormValues } from "@/schemas";
+import type { EventFormValues } from "@/schemas";
 import { useEffect } from "react";
 import { useFormContext } from "react-hook-form";
 import { toast } from "sonner";
@@ -68,9 +68,9 @@ export function EventCompanyStep({
             <FormLabel>Bedrift</FormLabel>
             <Select
               onValueChange={(value) => {
-                field.onChange(parseInt(value));
+                field.onChange(Number.parseInt(value));
                 const company = companies.find(
-                  (company) => company.id === parseInt(value)
+                  (company) => company.id === Number.parseInt(value)
                 );
 
                 setValue("company_full_name", company?.company_name ?? "");

@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { createClient } from "@/utils/supabase/client";
-import { User } from "@supabase/supabase-js";
+import type { User } from "@supabase/supabase-js";
 
 interface UseAuthReturn {
   user: User | null;
@@ -21,62 +21,42 @@ export function useAuth(): UseAuthReturn {
     try {
       setIsLoading(true);
 
-      // First, try to get the user from the current session
       const {
         data: { session },
         error: sessionError,
       } = await supabase.auth.getSession();
 
-      if (sessionError) {
-        throw sessionError;
-      }
+      if (sessionError) throw sessionError;
 
-      // If there's an active session, get the user details
-      if (session) {
-        const {
-          data: { user },
-          error: userError,
-        } = await supabase.auth.getUser();
-
-        if (userError) {
-          throw userError;
-        }
-
-        setUser(user);
+      if (session?.user) {
+        setUser(session.user);
       } else {
         setUser(null);
       }
-    } catch (error) {
-      console.error("Error getting auth session:", error);
-      setError(error as Error);
+    } catch (err) {
+      console.error("Error getting auth session:", err);
+      setError(err as Error);
       setUser(null);
     } finally {
       setIsLoading(false);
     }
   };
 
-  // Expose a function to explicitly refresh the auth state
-  const refreshAuth = async () => {
-    return getSession();
-  };
-
   useEffect(() => {
-    // Call getSession on mount
-    getSession();
+    getSession(); // Only run on mount
 
-    // Subscribe to auth changes
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange(async (event, session) => {
-      // When auth state changes, trigger a full refresh
-      await getSession();
+    } = supabase.auth.onAuthStateChange((event, session) => {
+      console.log("Auth state changed:", event, session);
+      setUser(session?.user ?? null);
+      setIsLoading(false); // ✅ don't get stuck loading
     });
 
-    // Cleanup subscription on unmount
     return () => {
       subscription.unsubscribe();
     };
   }, [supabase]);
 
-  return { user, isLoading, error, refreshAuth };
+  return { user, isLoading, error, refreshAuth: getSession };
 }

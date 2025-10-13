@@ -13,11 +13,22 @@ import {
   Clock,
   GraduationCap,
   MapPin,
+  Utensils,
   PencilIcon,
   User,
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { RegistrationTable } from "@/components/admin/RegistrationTable";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { AttendanceBox } from "@/components/admin/AttendanceBox";
 
 export default async function EventPage({
   params,
@@ -26,10 +37,10 @@ export default async function EventPage({
 }) {
   const eventId = params.id;
 
-  const { isAdmin } = await getUserData();
+  const { isAdmin, user } = await getUserData();
 
   try {
-    const event = await trpc.events.getOne(eventId);
+    const event = await trpc.events.getOne(Number(eventId));
 
     if (!event) {
       return (
@@ -57,15 +68,16 @@ export default async function EventPage({
     // Access the related data
     const company = event.Company;
     const responsible = event.Student;
+    const { pools } = event;
 
-    // Get pools for this event to display eligibility information
-    const pools = await trpc.pools.getByEvent(parseInt(eventId));
-
-    // Get all groups to display group names
-    const groups = await trpc.groups.getAll();
+    const isOpenEvent =
+      event.total_capacity !== null && event.total_capacity > 0;
+    const registrationCount = isOpenEvent
+      ? await trpc.registrations.getRegistrationCountByEvent(Number(eventId))
+      : 0;
 
     return (
-      <div className="min-h-screen bg-white">
+      <div className="min-h-screen">
         <div className="w-full px-4 pt-8 pb-8 sm:px-6 lg:px-8">
           <div className="max-w-7xl mx-auto">
             <div className="mb-6">
@@ -112,11 +124,13 @@ export default async function EventPage({
                   )}
 
                   {isAdmin && (
-                    <Button variant="tertiary">
-                      <PencilIcon className="w-4 h-4" />
-
-                      <Link href={`/arrangementer/${eventId}/rediger`}>
+                    <Button variant="tertiary" asChild>
+                      <Link
+                        href={`/arrangementer/${eventId}/rediger`}
+                        className="flex items-center gap-2"
+                      >
                         Rediger
+                        <PencilIcon className="w-4 h-4" />
                       </Link>
                     </Button>
                   )}
@@ -143,6 +157,16 @@ export default async function EventPage({
                     </p>
                   )}
                 </div>
+
+                {/* Admin Registration Table */}
+                {isAdmin && (
+                  <div className="mt-12 bg-white p-4 rounded-lg shadow-sm">
+                    <h2 className="text-2xl font-bold mb-6 text-tpBlue">
+                      Påmeldinger
+                    </h2>
+                    <RegistrationTable eventId={Number.parseInt(eventId)} />
+                  </div>
+                )}
               </div>
 
               <div className="space-y-6">
@@ -191,6 +215,16 @@ export default async function EventPage({
                       </div>
                     )}
 
+                    {event.restaurant && (
+                      <div className="flex items-start gap-3">
+                        <Utensils className="h-5 w-5 text-tpBlue mt-0.5" />
+                        <div>
+                          <p className="font-medium">Restaurant</p>
+                          <p className="text-gray-600">{event.restaurant}</p>
+                        </div>
+                      </div>
+                    )}
+
                     {company && (
                       <div className="flex items-start gap-3">
                         <Building className="h-5 w-5 text-tpBlue mt-0.5" />
@@ -218,109 +252,196 @@ export default async function EventPage({
                 </div>
 
                 {/* Registration Section */}
-                {pools && pools.length > 0 && (
-                  <>
+                {(isOpenEvent || (pools && pools.length > 0)) && (
+                  <div className="space-y-6">
                     {/* Eligibility information */}
-                    <div className="bg-white border rounded-lg shadow-sm mb-4">
-                      <div className="p-4 border-b">
-                        <div className="flex items-center gap-2">
-                          <GraduationCap className="h-4 w-4 text-tpBlue" />
-                          <h3 className="text-lg font-semibold">
-                            Hvem kan melde seg på?
-                          </h3>
+                    {isOpenEvent ? (
+                      <div className="bg-white border rounded-lg shadow-sm">
+                        <div className="p-4 border-b">
+                          <div className="flex items-center gap-2">
+                            <User className="h-4 w-4 text-tpBlue" />
+                            <h3 className="text-lg font-semibold">
+                              Åpent for alle
+                            </h3>
+                          </div>
+                        </div>
+                        <div className="p-4 space-y-2">
+                          <p className="font-medium">Kapasitet</p>
+                          <p className="text-gray-600">
+                            {registrationCount} / {event.total_capacity} plasser
+                          </p>
                         </div>
                       </div>
-                      <div className="p-4">
-                        <div className="flex flex-wrap gap-1 mb-2">
-                          {pools.some((pool) => !pool.permission_group) ? (
-                            <Badge
-                              variant="outline"
-                              className="bg-green-50 text-green-700 border-green-200 text-xs"
-                            >
-                              Alle{" "}
-                              <span className="ml-1 text-xs">
-                                (
-                                {pools.find((p) => !p.permission_group)
-                                  ?.capacity || "20"}
-                                )
-                              </span>
-                            </Badge>
-                          ) : (
-                            pools.map((pool) => {
-                              const group = groups?.find(
-                                (g) => g.id === pool.permission_group
-                              );
-                              return (
-                                <Badge
-                                  key={pool.id}
-                                  className="bg-blue-50 text-blue-700 border-blue-200 text-xs"
-                                >
-                                  {group?.name || "Ukjent gruppe"}
-                                  {pool.capacity && (
-                                    <span className="ml-1">
-                                      ({pool.capacity})
-                                    </span>
-                                  )}
-                                </Badge>
-                              );
-                            })
-                          )}
+                    ) : (
+                      <div className="bg-white border rounded-lg shadow-sm">
+                        <div className="p-4 border-b">
+                          <div className="flex items-center gap-2">
+                            <GraduationCap className="h-4 w-4 text-tpBlue" />
+                            <h3 className="text-lg font-semibold">
+                              Hvem kan melde seg på?
+                            </h3>
+                          </div>
                         </div>
-                      </div>
-                    </div>
+                        <div className="p-4">
+                          <Table>
+                            <TableHeader>
+                              <TableRow>
+                                <TableHead>Påmeldingsgruppe</TableHead>
 
-                    {/* Registration status */}
+                                <TableHead>Kvalifiserte grupper</TableHead>
+                                <TableHead className="text-right">
+                                  Plasser
+                                </TableHead>
+                              </TableRow>
+                            </TableHeader>
+                            <TableBody>
+                              {pools.map(
+                                (pool: {
+                                  id: string;
+                                  name: string | null;
+                                  capacity: number | null;
+                                  PoolPermission: {
+                                    Group: { name: string } | null;
+                                    year_restriction: number;
+                                  }[];
+                                }) => {
+                                  const permissionsByGroup =
+                                    pool.PoolPermission.reduce(
+                                      (
+                                        acc: Record<string, number[]>,
+                                        p: {
+                                          Group: { name: string } | null;
+                                          year_restriction: number;
+                                        }
+                                      ) => {
+                                        if (!p.Group) return acc;
+                                        const groupName = p.Group.name;
+                                        if (!acc[groupName]) {
+                                          acc[groupName] = [];
+                                        }
+                                        acc[groupName].push(p.year_restriction);
+                                        return acc;
+                                      },
+                                      {} as Record<string, number[]>
+                                    );
+
+                                  const permissionsText =
+                                    Object.entries(permissionsByGroup)
+                                      .map(([groupName, years]) => {
+                                        const yearText =
+                                          years.length > 0
+                                            ? `${years.sort().join(", ")}. år`
+                                            : "";
+                                        return `${groupName} (${yearText})`;
+                                      })
+                                      .join("; ") || "Alle";
+
+                                  return (
+                                    <TableRow key={pool.id}>
+                                      <TableCell className="font-medium">
+                                        {pool.name || "Standard"}
+                                      </TableCell>
+                                      <TableCell>{permissionsText}</TableCell>
+                                      <TableCell className="text-right">
+                                        {pool.capacity}
+                                      </TableCell>
+                                    </TableRow>
+                                  );
+                                }
+                              )}
+                            </TableBody>
+                          </Table>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Registration status and button */}
                     <div className="bg-white border rounded-lg shadow-sm">
                       <div className="p-4 border-b">
                         <h3 className="text-lg font-semibold">Påmelding</h3>
                       </div>
                       <div className="p-4">
                         <div className="flex flex-wrap gap-1 mb-4">
-                          {pools.some((pool) => !pool.activation_date) ? (
+                          {isOpenEvent ? (
                             <Badge
                               variant="outline"
                               className="bg-green-50 text-green-700 border-green-200 text-xs"
                             >
-                              Åpen: Påmelding er åpen
+                              Åpen for alle
+                            </Badge>
+                          ) : pools.some(
+                              (pool: { activation_date: string | null }) =>
+                                !pool.activation_date
+                            ) ? (
+                            <Badge
+                              variant="outline"
+                              className="bg-green-50 text-green-700 border-green-200 text-xs"
+                            >
+                              Påmelding er åpen
                             </Badge>
                           ) : (
                             pools
-                              .filter((pool) => pool.activation_date)
+                              .filter(
+                                (pool: { activation_date: string | null }) =>
+                                  pool.activation_date
+                              )
                               .sort(
-                                (a, b) =>
+                                (
+                                  a: { activation_date: string | null },
+                                  b: { activation_date: string | null }
+                                ) =>
                                   new Date(a.activation_date!).getTime() -
                                   new Date(b.activation_date!).getTime()
                               )
-                              .map((pool) => {
-                                const activationDate = new Date(
-                                  pool.activation_date!
-                                );
-                                const isActive = activationDate <= new Date();
-                                return (
-                                  <Badge
-                                    key={pool.id}
-                                    variant="outline"
-                                    className={
-                                      isActive
-                                        ? "bg-green-50 text-green-700 border-green-200 text-xs"
-                                        : "bg-amber-50 text-amber-700 border-amber-200 text-xs"
-                                    }
-                                  >
-                                    {isActive ? "Åpen for" : "Åpner snart for"}
-                                    {pool.name ? ` ${pool.name} ` : ": "}
-                                    {!isActive &&
-                                      format(activationDate, "d. MMM HH:mm", {
-                                        locale: nb,
-                                      })}
-                                  </Badge>
-                                );
-                              })
+                              .map(
+                                (pool: {
+                                  id: string;
+                                  activation_date: string | null;
+                                  name: string | null;
+                                }) => {
+                                  const activationDate = new Date(
+                                    pool.activation_date!
+                                  );
+                                  const isActive = activationDate <= new Date();
+                                  return (
+                                    <Badge
+                                      key={pool.id}
+                                      variant="outline"
+                                      className={
+                                        isActive
+                                          ? "bg-green-50 text-green-700 border-green-200 text-xs"
+                                          : "bg-amber-50 text-amber-700 border-amber-200 text-xs"
+                                      }
+                                    >
+                                      {isActive
+                                        ? "Åpen for"
+                                        : "Åpner snart for"}{" "}
+                                      {pool.name || "påmelding"}
+                                      {!isActive &&
+                                        ` (${format(
+                                          activationDate,
+                                          "d. MMM HH:mm",
+                                          {
+                                            locale: nb,
+                                          }
+                                        )})`}
+                                    </Badge>
+                                  );
+                                }
+                              )
                           )}
                         </div>
-                        <EventRegistration eventId={parseInt(eventId)} />
+                        <EventRegistration event={event} user={user} />
                       </div>
                     </div>
-                  </>
+                    {isAdmin && (
+                      <AttendanceBox
+                        eventId={Number(eventId)}
+                        eventTitle={event.title}
+                        companyName={company?.company_name}
+                      />
+                    )}
+                  </div>
                 )}
               </div>
             </div>

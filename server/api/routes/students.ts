@@ -1,4 +1,10 @@
-import { baseProcedure, createTRPCRouter } from "../trpc/init";
+import { handleSupabaseError } from "@/server/errorHandlers";
+import {
+  baseProcedure,
+  createTRPCRouter,
+  protectedProcedure,
+} from "../trpc/init";
+import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 
 export const studentsRouter = createTRPCRouter({
@@ -25,6 +31,28 @@ export const studentsRouter = createTRPCRouter({
       return { exists: !!data, error: null };
     }),
 
+  // New: search after students on email (autocomplete)
+  searchByEmail: baseProcedure
+    .input(z.object({ query: z.string() }))
+    .query(async ({ ctx, input }) => {
+      const { data, error } = await ctx.supabase
+        .from("Student")
+        .select("id, email")
+        .ilike("email", `%${input.query}%`) // case-insensitive søk
+        .limit(5);
+
+      if (error) {
+        console.error("[TRPC] Error searching students by email:", error);
+        throw new TRPCError({
+          code: "INTERNAL_SERVER_ERROR",
+          message: "Kunne ikke søke etter studenter",
+          cause: error,
+        });
+      }
+
+      return data || [];
+    }),
+
   getProfile: baseProcedure
     .input(z.object({ userId: z.string() }))
     .query(async ({ ctx, input }) => {
@@ -48,7 +76,6 @@ export const studentsRouter = createTRPCRouter({
         userId: z.string(),
         firstname: z.string().optional(),
         surname: z.string().optional(),
-        email: z.string().email().optional(),
         year: z.number().int().min(1).max(5).optional(),
         profilePictureUrl: z
           .string()
@@ -58,12 +85,50 @@ export const studentsRouter = createTRPCRouter({
       })
     )
     .mutation(async ({ ctx, input }) => {
+      // If year is being updated, check the last change date
+      if (input.year !== undefined) {
+        const { data: currentStudent, error: fetchError } = await ctx.supabase
+          .from("Student")
+          .select("year, last_year_change")
+          .eq("id", input.userId)
+          .single();
+
+        if (fetchError) {
+          console.error("[TRPC] Error fetching student data:", fetchError);
+          throw new Error(
+            `Failed to fetch student data: ${fetchError.message}`
+          );
+        }
+
+        if (currentStudent.last_year_change) {
+          const lastChanged = new Date(currentStudent.last_year_change);
+          const currentDate = new Date();
+          const currentMonth = currentDate.getMonth();
+          const lastChangedMonth = lastChanged.getMonth();
+
+          // Check if both dates are in same semester period (Jan-Jun or Jul-Dec)
+          const inSameSemester =
+            ((currentMonth <= 5 && lastChangedMonth <= 5) || // Jan-Jun semester
+              (currentMonth >= 6 && lastChangedMonth >= 6)) && // Jul-Dec semester
+            currentDate.getFullYear() === lastChanged.getFullYear();
+
+          if (inSameSemester) {
+            throw new TRPCError({
+              code: "BAD_REQUEST",
+              message: "Årstrinn kan kun endres en gang per semester",
+            });
+          }
+        }
+      }
+
       // Create an update object with only the fields that are provided
       const updateData: Record<string, any> = {};
       if (input.firstname !== undefined) updateData.firstname = input.firstname;
       if (input.surname !== undefined) updateData.surname = input.surname;
-      if (input.email !== undefined) updateData.email = input.email;
-      if (input.year !== undefined) updateData.year = input.year;
+      if (input.year !== undefined) {
+        updateData.year = input.year;
+        updateData.last_year_change = new Date().toISOString();
+      }
       if (
         input.profilePictureUrl !== undefined &&
         input.profilePictureUrl.length > 0
@@ -337,4 +402,54 @@ export const studentsRouter = createTRPCRouter({
       return { data: null, error: "Failed to fetch TPMember data" };
     }
   }),
+
+  getById: baseProcedure
+    .input(z.object({ id: z.string() }))
+    .query(async ({ ctx, input }) => {
+      const result = await ctx.supabase
+        .from("Student")
+        .select()
+        .eq("id", input.id)
+        .single();
+
+      if (result.error) {
+        handleSupabaseError(result.error);
+      }
+      return result.data;
+    }),
+
+  getMine: protectedProcedure.query(async ({ ctx }) => {
+    if (!ctx.user) {
+      throw new TRPCError({ code: "UNAUTHORIZED" });
+    }
+    const result = await ctx.supabase
+      .from("Student")
+      .select()
+      .eq("id", ctx.user.id)
+      .single();
+
+    if (result.error) {
+      if (result.error.code === "PGRST116") {
+        return null;
+      }
+      handleSupabaseError(result.error);
+    }
+    return result.data;
+  }),
+
+  resetLastYearChange: baseProcedure
+    .input(z.object({ id: z.string() }))
+    .mutation(async ({ ctx, input }) => {
+      const { error } = await ctx.supabase
+        .from("Student")
+        .update({ last_year_change: null })
+        .eq("id", input.id);
+
+      if (error) {
+        console.error("[TRPC] Error resetting last_year_change:", error);
+        throw new Error(`Failed to reset last_year_change: ${error.message}`);
+      }
+
+      return { success: true };
+    }),
 });

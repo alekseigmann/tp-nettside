@@ -17,7 +17,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Penalty } from "@/schemas";
+import type { Penalty } from "@/schemas";
 
 interface EditPenaltyDialogProps {
   isOpen: boolean;
@@ -77,7 +77,7 @@ export default function EditPenaltyDialog({
               onValueChange={(value) =>
                 setSelectedPenalty({
                   ...selectedPenalty,
-                  weight: parseInt(value),
+                  weight: Number.parseInt(value),
                 })
               }
             >

@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { ColumnDef } from "@tanstack/react-table";
+import type { ColumnDef } from "@tanstack/react-table";
 import { DataTable } from "@/components/ui/data-table";
 import { TableSortHeader } from "@/components/ui/table-sort-header";
 import FilterToolbar from "@/components/user/FilterToolbar";
@@ -19,24 +19,10 @@ import {
 } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
 import { MoreVertical, Trash2 } from "lucide-react";
+import { INTERNAL_ROLE_VALUES } from "@/lib/internalRoles";
 
-// Define the possible internal roles
-export const INTERNAL_ROLES = [
-  "Leder",
-  "Nestleder",
-  "IT sjef",
-  "IT",
-  "Bedriftsjef",
-  "Bedrift",
-  "Planleggingssjef",
-  "Planlegging",
-  "MF sjef",
-  "MF",
-  "Prosjektsjef",
-  "Prosjekt",
-  "HR",
-  "Mentor",
-] as const;
+// Re-export for existing imports
+export const INTERNAL_ROLES = INTERNAL_ROLE_VALUES;
 
 export type InternalRole = (typeof INTERNAL_ROLES)[number];
 

@@ -5,6 +5,7 @@ import {
   createTRPCRouter,
   protectedProcedure,
 } from "../trpc/init";
+import { INTERNAL_ROLE_VALUES } from "@/lib/internalRoles";
 
 // Type for user with role
 type UserWithRole = {
@@ -17,22 +18,7 @@ type UserWithRole = {
 };
 
 // Define the possible internal roles enum
-const InternalRoleEnum = z.enum([
-  "Leder",
-  "Nestleder",
-  "IT sjef",
-  "IT",
-  "Bedriftsjef",
-  "Bedrift",
-  "Planleggingssjef",
-  "Planlegging",
-  "MF sjef",
-  "MF",
-  "Prosjektsjef",
-  "Prosjekt",
-  "HR",
-  "Mentor",
-]);
+const InternalRoleEnum = z.enum(INTERNAL_ROLE_VALUES);
 
 export type InternalRole = z.infer<typeof InternalRoleEnum>;
 
@@ -239,6 +225,14 @@ export const adminRouter = createTRPCRouter({
         });
       }
 
+      const supabaseClient = ctx.supabaseAdmin ?? ctx.supabase;
+
+      if (!ctx.supabaseAdmin) {
+        console.warn(
+          "[TRPC] SUPABASE_SERVICE_ROLE_KEY missing - falling back to session client for internal role update"
+        );
+      }
+
       // Update the internal role directly - skipping the admin role check
       // since this is typically called right after promoting to admin
       try {
@@ -249,7 +243,7 @@ export const adminRouter = createTRPCRouter({
 
         // First check if the entry already exists
         const { data: existingRoleEntry, error: checkError } =
-          await ctx.supabase
+          await supabaseClient
             .from("internal_roles")
             .select("*")
             .eq("student_id", input.studentId)
@@ -263,21 +257,23 @@ export const adminRouter = createTRPCRouter({
 
         // If entry exists, update it
         if (existingRoleEntry) {
-          result = await ctx.supabase
+          const { data, error } = await supabaseClient
             .from("internal_roles")
             .update({ role: input.role })
             .eq("student_id", input.studentId)
             .select();
+          result = { data, error };
         }
         // Otherwise insert a new one
         else {
-          result = await ctx.supabase
+          const { data, error } = await supabaseClient
             .from("internal_roles")
             .insert({
               student_id: input.studentId,
               role: input.role,
             })
             .select();
+          result = { data, error };
         }
 
         if (result.error) {
@@ -287,7 +283,7 @@ export const adminRouter = createTRPCRouter({
           );
           throw new TRPCError({
             code: "INTERNAL_SERVER_ERROR",
-            message: "Failed to update internal role",
+            message: `Failed to update internal role: ${result.error.message}`,
             cause: result.error,
           });
         }
@@ -329,6 +325,14 @@ export const adminRouter = createTRPCRouter({
         });
       }
 
+      const supabaseClient = ctx.supabaseAdmin ?? ctx.supabase;
+
+      if (!ctx.supabaseAdmin) {
+        console.warn(
+          "[TRPC] SUPABASE_SERVICE_ROLE_KEY missing - falling back to session client for internal role removal"
+        );
+      }
+
       // Remove admin role
       const { error: adminError } = await ctx.supabase
         .from("user_roles")
@@ -345,7 +349,7 @@ export const adminRouter = createTRPCRouter({
       }
 
       // Also remove internal role
-      const { error: roleError2 } = await ctx.supabase
+      const { error: roleError2 } = await supabaseClient
         .from("internal_roles")
         .delete()
         .eq("student_id", input.studentId);

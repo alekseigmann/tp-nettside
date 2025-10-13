@@ -3,7 +3,7 @@
 import { trpc } from "@/server/api/trpc/client";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { FormProvider, useForm } from "react-hook-form";
 import { toast } from "sonner";
 
@@ -13,7 +13,12 @@ import {
   StepperContent,
   StepperNavigation,
 } from "@/components/ui/stepper";
-import { EventFormSchema, type EventFormValues } from "@/schemas";
+import {
+  EventFormSchema,
+  type EventFormValues,
+  EventUpdateSchema,
+  EventUpdateValues,
+} from "@/schemas";
 import { EventCompanyStep } from "./event-steps/EventCompanyStep";
 import { EventDetailsStep } from "./event-steps/EventDetailsStep";
 import { EventPoolsStep } from "./event-steps/EventPoolsStep";
@@ -24,8 +29,12 @@ interface EventStepperFormProps {
   companies: { id: number; company_name: string }[];
   responsibles: { id: string; firstname: string; surname: string }[];
   groups: { id: number; name: string }[];
-  studyPrograms: { id: number; name: string }[];
-  defaultValues?: EventFormValues & { id?: number };
+  studyPrograms: {
+    id: number;
+    name: string;
+    specializations: { id: number; name: string }[];
+  }[];
+  defaultValues?: any; // Loosen type to accept raw DB data
   isEditing?: boolean;
 }
 
@@ -43,11 +52,10 @@ export function EventStepperForm({
   const [createdEventId, setCreatedEventId] = useState<number | null>(
     defaultValues?.id || null
   );
-  const [createdPools, setCreatedPools] = useState<any[]>([]);
 
   // Define the steps
   const steps = [
-    { id: "details", label: "Detaljer", description: "Tittel og beskrivelse" },
+    { id: "details", label: "Detaljer", descriptix: "Tittel og beskrivelse" },
     { id: "time-location", label: "Tid og sted", description: "Når og hvor" },
     {
       id: "company",
@@ -57,7 +65,7 @@ export function EventStepperForm({
     {
       id: "pools",
       label: "Påmelding",
-      description: "Opprett påmeldingspooler",
+      description: "Opprett påmeldingsgrupper",
     },
     {
       id: "summary",
@@ -66,14 +74,71 @@ export function EventStepperForm({
     },
   ];
 
+  const transformedDefaultValues = useMemo(() => {
+    if (!defaultValues) {
+      return {
+        title: "",
+        description: "",
+        active: false,
+        registration_type: "pools",
+        total_capacity: null,
+        pools: [],
+      };
+    }
+
+    const { pools, total_capacity, ...eventData } = defaultValues;
+    const isPoolBased = total_capacity === null || total_capacity === undefined;
+
+    return {
+      ...eventData,
+      start_time: eventData.start_time ? new Date(eventData.start_time) : null,
+      end_time: eventData.end_time ? new Date(eventData.end_time) : null,
+      registration_type: isPoolBased ? "pools" : "open",
+      total_capacity: total_capacity,
+      company_full_name:
+        eventData.Company?.company_name || "Ukjent bedriftnavn",
+      responsible_full_name:
+        `${eventData.Student?.firstname} ${eventData.Student?.surname}`.trim() ||
+        "Ukjent ansvarlig",
+      pools: (pools || []).map((pool: any) => {
+        // Find the study program this pool belongs to.
+        // We can infer this from the first permission's group ID.
+        let studyProgramId = null;
+        if (pool.PoolPermission && pool.PoolPermission.length > 0) {
+          const firstPermission = pool.PoolPermission[0];
+          const program = studyPrograms.find(
+            (p) =>
+              p.id === firstPermission.group_id ||
+              p.specializations.some((s) => s.id === firstPermission.group_id)
+          );
+          if (program) {
+            studyProgramId = program.id;
+          }
+        }
+
+        return {
+          id: pool.id,
+          name: pool.name || "",
+          capacity: pool.capacity,
+          activation_date: pool.activation_date
+            ? new Date(pool.activation_date)
+            : null,
+          // The raw data from Supabase nests permissions under the table name
+          permissions: (pool.PoolPermission || []).map((p: any) => ({
+            group_id: p.group_id,
+            year_restriction: p.year_restriction,
+          })),
+          // Add the temporary UI field
+          studyProgramId: studyProgramId,
+        };
+      }),
+    };
+  }, [defaultValues, studyPrograms]);
+
   // Initialize the form with default values
   const methods = useForm<EventFormValues>({
     resolver: zodResolver(EventFormSchema),
-    defaultValues: defaultValues || {
-      title: "",
-      description: "",
-      active: false,
-    },
+    defaultValues: transformedDefaultValues,
     mode: "onChange",
   });
 
@@ -82,10 +147,20 @@ export function EventStepperForm({
     onSuccess: (data) => {
       if (data?.id) {
         setCreatedEventId(data.id);
-        setIsSubmitting(false);
-        toast.success("Arrangement opprettet!");
-        // Move to the pools step
-        setActiveStep(3);
+        const { pools, registration_type } = methods.getValues();
+
+        if (registration_type === "pools" && pools.length > 0) {
+          updatePoolsForEvent.mutate({
+            eventId: data.id,
+            pools: pools,
+          });
+        } else {
+          // For "open" events or events with no pools
+          setIsSubmitting(false);
+          toast.success("Arrangement opprettet!");
+          router.push("/arrangementer");
+          router.refresh();
+        }
       } else {
         toast.error("Noe gikk galt ved opprettelse av arrangement");
         setIsSubmitting(false);
@@ -97,16 +172,45 @@ export function EventStepperForm({
     },
   });
 
-  const updateEvent = trpc.events.updateEvent.useMutation({
-    onSuccess: (data) => {
-      if (data?.id) {
-        setIsSubmitting(false);
-        toast.success("Arrangement oppdatert!");
-        router.push("/arrangementer");
-        router.refresh();
+  const updatePoolsForEvent = trpc.pools.updateForEvent.useMutation({
+    onSuccess: () => {
+      toast.success("Arrangement og påmeldingsgrupper er oppdatert!");
+      if (isEditing) {
+        router.push(`/arrangementer/${defaultValues?.id}`);
       } else {
+        router.push(`/arrangementer`);
+      }
+      router.refresh();
+    },
+    onError: (error) => {
+      toast.error(
+        `En feil oppstod ved oppdatering av påmeldingsgrupper: ${error.message}`
+      );
+      setIsSubmitting(false);
+    },
+  });
+
+  const updateEvent = trpc.events.updateEvent.useMutation({
+    onSuccess: async (data) => {
+      if (!data?.id) {
         toast.error("Noe gikk galt ved oppdatering av arrangement");
         setIsSubmitting(false);
+        return;
+      }
+
+      const { pools, registration_type } = methods.getValues();
+
+      if (registration_type === "pools") {
+        updatePoolsForEvent.mutate({
+          eventId: data.id,
+          pools: pools,
+        });
+      } else {
+        // For "open" events, we might need to delete existing pools
+        updatePoolsForEvent.mutate({
+          eventId: data.id,
+          pools: [], // This will clear any existing pools
+        });
       }
     },
     onError: (error) => {
@@ -116,30 +220,40 @@ export function EventStepperForm({
   });
 
   // Handle form submission
-  const handleCreateEvent = (data: EventFormValues) => {
+  const handleCreateEvent = async (data: EventFormValues) => {
     setIsSubmitting(true);
+    const { pools, registration_type, ...eventData } = data;
 
-    // Convert dates to ISO strings for the API
-    const formattedData = {
-      ...data,
-      start_time: data.start_time ? data.start_time.toISOString() : undefined,
-      end_time: data.end_time ? data.end_time.toISOString() : undefined,
+    const formattedData: Omit<
+      EventFormValues,
+      "pools" | "start_time" | "end_time"
+    > & {
+      start_time: string;
+      end_time: string;
+      total_capacity?: number | null;
+    } = {
+      ...eventData,
+      start_time: eventData.start_time.toISOString(),
+      end_time: eventData.end_time.toISOString(),
+      registration_type: registration_type,
     };
 
+    if (registration_type === "open") {
+      formattedData.total_capacity = data.total_capacity;
+    } else {
+      formattedData.total_capacity = null;
+    }
+
     if (isEditing && defaultValues?.id) {
+      // For updates, we just trigger the updateEvent mutation.
       updateEvent.mutate({
-        data: formattedData,
         id: defaultValues.id,
+        data: formattedData,
       });
     } else {
+      // For creations, trigger the createEvent mutation.
       createEvent.mutate(formattedData);
     }
-  };
-
-  // Handle pool creation success
-  const handlePoolCreated = (pool: any) => {
-    setCreatedPools((prev) => [...prev, pool]);
-    toast.success("Pool lagt til!");
   };
 
   // Handle next step
@@ -147,8 +261,8 @@ export function EventStepperForm({
     const validStep = await isStepValid();
     if (!validStep) return;
 
-    if (activeStep === 2) {
-      // Validate and submit the form before moving to pools step
+    if (activeStep === steps.length - 1) {
+      // Final step - create event and redirect
       try {
         const isValid = await methods.trigger();
         if (isValid) {
@@ -158,10 +272,6 @@ export function EventStepperForm({
       } catch (error) {
         console.error("Form validation error:", error);
       }
-    } else if (activeStep === steps.length - 1) {
-      // Final step - redirect to events page
-      router.push("/arrangementer");
-      router.refresh();
     } else {
       // Just move to the next step
       setActiveStep((prev) => prev + 1);
@@ -170,45 +280,43 @@ export function EventStepperForm({
 
   // Handle previous step
   const handlePrevious = () => {
-    // If we're at the pools step and have created an event, we can't go back
-    if (activeStep === 3 && createdEventId) {
-      toast.info("Du kan ikke gå tilbake etter at arrangementet er opprettet");
-      return;
-    }
-
     setActiveStep((prev) => Math.max(0, prev - 1));
   };
 
-  // Check if the current step is valid
-  const isStepValid = async () => {
-    if (activeStep === 0) {
-      return await methods.trigger(["title", "description"]);
-    } else if (activeStep === 1) {
-      return await methods.trigger(["start_time", "end_time", "location"]);
-    } else if (activeStep === 2) {
-      return await methods.trigger(["company", "responsible"]);
+  // Handle step click
+  const handleStepClick = (stepIndex: number) => {
+    if (stepIndex < activeStep) {
+      setActiveStep(stepIndex);
     }
-    return true;
   };
 
-  // Handle step click
-  const handleStepClick = async (step: number) => {
-    // Don't allow clicking forward beyond the current step + 1
-    if (step > activeStep + 1) return;
+  // Check if current step is valid
+  const isStepValid = async () => {
+    const fields = getStepFields(activeStep);
+    if (!fields) return true;
 
-    // Don't allow going back from pools step if event is created
-    if (activeStep === 3 && createdEventId && step < 3) {
-      toast.info("Du kan ikke gå tilbake etter at arrangementet er opprettet");
-      return;
+    const result = await methods.trigger(fields);
+    return result;
+  };
+
+  // Get fields to validate for each step
+  const getStepFields = (
+    step: number
+  ): Array<keyof EventFormValues> | undefined => {
+    switch (step) {
+      case 0: // Details
+        return ["title", "description"];
+      case 1: // Time and location
+        return ["start_time", "end_time", "location"];
+      case 2: // Company
+        return ["company", "responsible"];
+      case 3: // Pools
+        return ["pools", "registration_type", "total_capacity"];
+      case 4: // Summary
+        return [];
+      default:
+        return undefined;
     }
-
-    // Validate current step before moving
-    if (step > activeStep) {
-      const valid = await isStepValid();
-      if (!valid) return;
-    }
-
-    setActiveStep(step);
   };
 
   return (
@@ -238,19 +346,13 @@ export function EventStepperForm({
           </StepperContent>
 
           <StepperContent step={3} activeStep={activeStep}>
-            <EventPoolsStep
-              eventId={createdEventId}
-              groups={groups}
-              studyPrograms={studyPrograms}
-              onPoolCreated={handlePoolCreated}
-              createdPools={createdPools}
-            />
+            <EventPoolsStep studyPrograms={studyPrograms} />
           </StepperContent>
 
           <StepperContent step={4} activeStep={activeStep}>
             <EventSummaryStep
               eventData={methods.getValues()}
-              createdPools={createdPools}
+              createdPools={methods.getValues("pools")}
             />
           </StepperContent>
 
@@ -260,12 +362,9 @@ export function EventStepperForm({
             onNext={handleNext}
             onPrevious={handlePrevious}
             isNextDisabled={
-              (activeStep < 3 && methods.formState.isSubmitting) ||
-              isSubmitting ||
-              (activeStep === 3 && createdEventId === null) ||
-              (activeStep === 3 && createdPools.length === 0)
+              (activeStep < 3 && methods.formState.isSubmitting) || isSubmitting
             }
-            isPreviousDisabled={activeStep === 3 && createdEventId !== null}
+            isPreviousDisabled={false}
             isLoading={
               isSubmitting || (activeStep < 3 && methods.formState.isSubmitting)
             }

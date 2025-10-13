@@ -24,7 +24,8 @@ import { Switch } from "@/components/ui/switch";
 import { createClient } from "@/utils/supabase/client";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Terminal, Search, Loader2 } from "lucide-react";
-import React, { useCallback, useState, useEffect } from "react";
+import type React from "react";
+import { useCallback, useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import FileUpload from "../FileUpload";
@@ -281,7 +282,7 @@ export function CompanyForm({ initialData }: CompanyFormProps) {
         updateCompanyMutation.mutate({
           id: initialData.id,
           company_name: values.company_name,
-          org_number: parseInt(values.org_number),
+          org_number: Number.parseInt(values.org_number),
           description: values.description,
           responsible: values.responsible,
           logo_url: logoUrl,
@@ -320,7 +321,7 @@ export function CompanyForm({ initialData }: CompanyFormProps) {
           // Create company using tRPC
           createCompanyMutation.mutate({
             company_name: values.company_name,
-            org_number: parseInt(values.org_number),
+            org_number: Number.parseInt(values.org_number),
             description: values.description,
             responsible: values.responsible,
             logo_url: publicURL.publicUrl,

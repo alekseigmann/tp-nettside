@@ -19,7 +19,7 @@ import {
 import { Calendar } from "@/components/ui/calendar";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { type EventFormValues } from "@/schemas";
+import type { EventFormValues } from "@/schemas";
 
 export function EventTimeLocationStep() {
   const { control } = useFormContext<EventFormValues>();
@@ -75,8 +75,8 @@ export function EventTimeLocationStep() {
                         const newDate = field.value
                           ? new Date(field.value)
                           : new Date();
-                        newDate.setHours(parseInt(hours, 10));
-                        newDate.setMinutes(parseInt(minutes, 10));
+                        newDate.setHours(Number.parseInt(hours, 10));
+                        newDate.setMinutes(Number.parseInt(minutes, 10));
                         field.onChange(newDate);
                       }}
                     />
@@ -129,8 +129,8 @@ export function EventTimeLocationStep() {
                         const newDate = field.value
                           ? new Date(field.value)
                           : new Date();
-                        newDate.setHours(parseInt(hours, 10));
-                        newDate.setMinutes(parseInt(minutes, 10));
+                        newDate.setHours(Number.parseInt(hours, 10));
+                        newDate.setMinutes(Number.parseInt(minutes, 10));
                         field.onChange(newDate);
                       }}
                     />
@@ -151,6 +151,19 @@ export function EventTimeLocationStep() {
             <FormLabel>Sted</FormLabel>
             <FormControl>
               <Input placeholder="Sted for arrangementet" {...field} />
+            </FormControl>
+            <FormMessage />
+          </FormItem>
+        )}
+      />
+      <FormField
+        control={control}
+        name="restaurant"
+        render={({ field }) => (
+          <FormItem>
+            <FormLabel>Sted</FormLabel>
+            <FormControl>
+              <Input placeholder="Restaurant for arrangementet" {...field} />
             </FormControl>
             <FormMessage />
           </FormItem>

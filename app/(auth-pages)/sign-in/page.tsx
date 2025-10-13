@@ -1,49 +1,72 @@
 "use client";
 
 import { signInAction } from "@/app/actions";
-import { FormMessage } from "@/components/ui/form-message";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import Link from "next/link";
 import { Label } from "@/components/ui/label";
-import Image from "next/image";
-import { useState } from "react";
-import { ReloadIcon } from "@radix-ui/react-icons";
-import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
-import { useEffect } from "react";
+import Link from "next/link";
+import Image from "next/image";
+import { ReloadIcon } from "@radix-ui/react-icons";
+import { useState, useEffect } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import {
+  Select,
+  SelectTrigger,
+  SelectValue,
+  SelectContent,
+  SelectItem,
+} from "@/components/ui/select";
 
 export default function SignIn() {
   const [isLoading, setIsLoading] = useState(false);
+  const [emailPrefix, setEmailPrefix] = useState("");
+  const [selectedSuffix, setSelectedSuffix] = useState("@stud.ntnu.no");
+
   const router = useRouter();
   const searchParams = useSearchParams();
   const errorParam = searchParams.get("error");
   const successParam = searchParams.get("success");
 
-  // Show toast notifications if there are error or success messages in URL params
+  const suffixOptions = ["@stud.ntnu.no", "@teknologiporten.no"];
+
   useEffect(() => {
     if (errorParam) {
       toast.error(errorParam);
-      router.replace("/sign-in"); // Remove the query params
-      setIsLoading(false); // Reset loading state if there was an error
+      router.replace("/sign-in");
+      setIsLoading(false);
     }
     if (successParam) {
       toast.success(successParam);
-      router.replace("/sign-in"); // Remove the query params
-      setIsLoading(false); // Reset loading state on success
+      router.replace("/sign-in");
+      setIsLoading(false);
     }
   }, [errorParam, successParam, router]);
 
-  // Custom form submission handler
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    setIsLoading(true); // Set loading state when form is submitted
+    setIsLoading(true);
+
+    const emailValue = emailPrefix + selectedSuffix;
     const formData = new FormData(event.currentTarget);
+    formData.set("email", emailValue);
+
+    if (
+      !emailValue.endsWith("@stud.ntnu.no") &&
+      !emailValue.endsWith("@ntnu.no")
+    ) {
+      toast.error(
+        "Du må bruke en NTNU-e-post som slutter på @stud.ntnu.no eller @ntnu.no."
+      );
+      setIsLoading(false);
+      return;
+    }
+
     await signInAction(formData);
   };
 
   return (
-    <div className="bg-white p-6">
+    <div className="bg-tpBg p-6">
       <div className="flex justify-center mb-6">
         <Image
           src="/logo/tp_helmork.png"
@@ -65,56 +88,74 @@ export default function SignIn() {
           </Link>
         </p>
       </div>
-      <div>
-        <form className="flex flex-col space-y-4" onSubmit={handleSubmit}>
-          <div className="space-y-2">
-            <Label htmlFor="email">E-post</Label>
+      <form className="flex flex-col space-y-4" onSubmit={handleSubmit}>
+        <div className="space-y-2">
+          <Label htmlFor="email">E-post</Label>
+          <div className="flex items-stretch w-full max-w-md border border-tpBlue/50 rounded-md overflow-hidden">
             <Input
-              id="email"
-              name="email"
-              type="email"
-              placeholder="E-post"
-              className="border-2 border-tpBlue/50 focus:border-tpBlue focus:ring-2 focus:ring-tpBlue/20"
-              required
+              id="emailPrefix"
+              type="text"
+              placeholder="brukernavn"
+              value={emailPrefix}
+              onChange={(e) => setEmailPrefix(e.target.value)}
+              className="rounded-none border-0 border-r border-tpBlue/30 focus-visible:ring-0"
               disabled={isLoading}
             />
-          </div>
-          <div className="space-y-2">
-            <div className="flex justify-between items-center">
-              <Label htmlFor="password">Passord</Label>
-              <Link
-                className="text-xs text-tpBlue underline hover:text-tpPink"
-                href="/forgot-password"
-              >
-                Glemt passord?
-              </Link>
-            </div>
-            <Input
-              id="password"
-              name="password"
-              type="password"
-              placeholder="Passord"
-              className="border-2 border-tpBlue/50 focus:border-tpBlue focus:ring-2 focus:ring-tpBlue/20"
-              required
+            <Select
+              value={selectedSuffix}
+              onValueChange={(e) => setSelectedSuffix(e)}
               disabled={isLoading}
-            />
+            >
+              <SelectTrigger className="rounded-none bg-white border-0 pl-2 pr-4 text-sm text-left focus:ring-0 focus:ring-offset-0">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {suffixOptions.map((suffix) => (
+                  <SelectItem key={suffix} value={suffix}>
+                    {suffix}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
-          <Button
-            type="submit"
-            className="w-full bg-tpBlue hover:bg-tpBlue/90 text-white"
+        </div>
+
+        <div className="space-y-2">
+          <div className="flex justify-between items-center">
+            <Label htmlFor="password">Passord</Label>
+            <Link
+              className="text-xs text-tpBlue underline hover:text-tpPink"
+              href="/forgot-password"
+            >
+              Glemt passord?
+            </Link>
+          </div>
+          <Input
+            id="password"
+            name="password"
+            type="password"
+            placeholder="Passord"
+            className="border-2 border-tpBlue/50 focus:border-tpBlue focus:ring-2 focus:ring-tpBlue/20"
+            required
             disabled={isLoading}
-          >
-            {isLoading ? (
-              <>
-                <ReloadIcon className="mr-2 h-4 w-4 animate-spin" />
-                Logger inn...
-              </>
-            ) : (
-              "Logg inn"
-            )}
-          </Button>
-        </form>
-      </div>
+          />
+        </div>
+
+        <Button
+          type="submit"
+          className="w-full bg-tpBlue hover:bg-tpBlue/90 text-white"
+          disabled={isLoading}
+        >
+          {isLoading ? (
+            <>
+              <ReloadIcon className="mr-2 h-4 w-4 animate-spin" />
+              Logger inn...
+            </>
+          ) : (
+            "Logg inn"
+          )}
+        </Button>
+      </form>
     </div>
   );
 }

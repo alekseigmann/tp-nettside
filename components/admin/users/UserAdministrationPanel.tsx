@@ -8,7 +8,7 @@ import { Shield, Users } from "lucide-react";
 import { StudentsDataTable } from "@/components/admin/users/StudentsDataTable";
 import {
   AdminsDataTable,
-  InternalRole,
+  type InternalRole,
   INTERNAL_ROLES,
 } from "@/components/admin/users/AdminsDataTable";
 import { AddAdminDialog } from "@/components/admin/users/AddAdminDialog";
