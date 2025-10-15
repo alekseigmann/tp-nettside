@@ -36,6 +36,8 @@ import { toast } from "sonner";
 import { Card } from "@/components/ui/card";
 import debounce from "lodash/debounce";
 
+const MAX_DESCRIPTION_LENGTH = 1000;
+
 // Create a schema for the form with optional logo for editing
 const formSchema = z.object({
   org_number: z
@@ -43,7 +45,7 @@ const formSchema = z.object({
     .length(9, { message: "Organisasjonsnummer må være nøyaktig 9 sifre" }) // Exactly 9 characters
     .regex(/^\d+$/, { message: "Organisasjonsnummer må bare inneholde tall" }), // Must be numeric
   company_name: z.string().nonempty({ message: "Firmanavn er påkrevd" }),
-  description: z.string().max(300),
+  description: z.string().max(MAX_DESCRIPTION_LENGTH),
   responsible: z.string(),
   logo: z
     .instanceof(File)
@@ -199,7 +201,10 @@ export function CompanyForm({ initialData }: CompanyFormProps) {
     // Set description if website is available
     if (company.hjemmeside) {
       const description = `${company.navn} - ${company.hjemmeside}`;
-      form.setValue("description", description.substring(0, 300));
+      form.setValue(
+        "description",
+        description.substring(0, MAX_DESCRIPTION_LENGTH)
+      );
     }
 
     setShowSearchResults(false);
@@ -217,7 +222,10 @@ export function CompanyForm({ initialData }: CompanyFormProps) {
             form.setValue("company_name", result.data.navn);
             if (result.data.hjemmeside) {
               const description = `${result.data.navn} - ${result.data.hjemmeside}`;
-              form.setValue("description", description.substring(0, 300));
+              form.setValue(
+                "description",
+                description.substring(0, MAX_DESCRIPTION_LENGTH)
+              );
             }
             toast.success(
               "Bedriftsinformasjon hentet fra Brønnøysundregistrene"
@@ -452,7 +460,11 @@ export function CompanyForm({ initialData }: CompanyFormProps) {
               <FormItem>
                 <FormLabel>Beskrivelse av selskapet</FormLabel>
                 <FormControl>
-                  <Textarea placeholder="" {...field} />
+                  <Textarea
+                    placeholder=""
+                    maxLength={MAX_DESCRIPTION_LENGTH}
+                    {...field}
+                  />
                 </FormControl>
                 <FormMessage />
               </FormItem>
