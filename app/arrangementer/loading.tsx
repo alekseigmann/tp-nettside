@@ -49,7 +49,7 @@ export default function ArrangementerLoading() {
           {Array(5)
             .fill(0)
             .map((_, index) => (
-              <div key={index} className="border-b p-4">
+              <div key={`skeleton-${index}`} className="border-b p-4">
                 <div className="grid grid-cols-3 sm:grid-cols-6 gap-4">
                   <Skeleton className="h-6 w-full bg-muted" />
                   <Skeleton className="h-6 w-full bg-muted hidden sm:block" />
