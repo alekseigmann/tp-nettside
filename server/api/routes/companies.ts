@@ -39,6 +39,20 @@ export const companiesRouter = createTRPCRouter({
     return result.data;
   }),
 
+  // Get companies by IDs (for performance optimization)
+  getByIds: baseProcedure
+    .input(z.array(z.number()))
+    .query(async ({ ctx, input }) => {
+      if (input.length === 0) return [];
+
+      const result = await ctx.supabase
+        .from("Company")
+        .select("*")
+        .in("id", input);
+
+      return result.data || [];
+    }),
+
   // Get a single company by ID
   getOne: baseProcedure.input(Number).query(async ({ ctx, input }) => {
     const result = await ctx.supabase

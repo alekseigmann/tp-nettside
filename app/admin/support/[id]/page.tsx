@@ -22,10 +22,10 @@ export default function SupportCasePage() {
   const [newComment, setNewComment] = useState("");
 
   const { data: supportCase } = trpc.supportcase.getWithStudent.useQuery(
-    parseInt(caseId)
+    Number.parseInt(caseId)
   );
   const { data: comments, refetch: refetchComments } =
-    trpc.supportmessage.getByCase.useQuery(parseInt(caseId));
+    trpc.supportmessage.getByCase.useQuery(Number.parseInt(caseId));
 
   const addCommentMutation = trpc.supportmessage.create.useMutation({
     onSuccess: () => {
@@ -73,7 +73,7 @@ export default function SupportCasePage() {
 
     addCommentMutation.mutate(
       {
-        support_case: parseInt(caseId),
+        support_case: Number.parseInt(caseId),
         is_admin: true,
         text: newComment.trim(),
       },

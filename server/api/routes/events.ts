@@ -55,6 +55,70 @@ export const eventsRouter = createTRPCRouter({
     }
   }),
 
+  // Paginated version for better performance
+  getPaginated: baseProcedure
+    .input(
+      z.object({
+        page: z.number().min(1).default(1),
+        limit: z.number().min(1).max(50).default(20),
+      })
+    )
+    .query(async ({ ctx, input }) => {
+      try {
+        const isAdmin = ctx.user?.isAdmin;
+        const { page, limit } = input;
+        const offset = (page - 1) * limit;
+
+        const query = isAdmin
+          ? ctx.supabase.from("Event").select(`
+            *,
+            Student:responsible(*)
+          `)
+          : ctx.supabase
+              .from("Event")
+              .select(
+                `
+            *,
+            Student:responsible(*)
+          `
+              )
+              .eq("active", true);
+
+        const result = await query
+          .order("start_time", { ascending: false })
+          .range(offset, offset + limit - 1);
+
+        if (result.error) {
+          handleSupabaseError(result.error);
+        }
+
+        // Get total count for pagination
+        const countQuery = isAdmin
+          ? ctx.supabase
+              .from("Event")
+              .select("*", { count: "exact", head: true })
+          : ctx.supabase
+              .from("Event")
+              .select("*", { count: "exact", head: true })
+              .eq("active", true);
+
+        const { count } = await countQuery;
+
+        return {
+          events: result.data || [],
+          totalCount: count || 0,
+          totalPages: Math.ceil((count || 0) / limit),
+          currentPage: page,
+        };
+      } catch (error) {
+        console.error("Error fetching paginated events:", error);
+        throw new TRPCError({
+          code: "INTERNAL_SERVER_ERROR",
+          message: "Failed to fetch paginated events",
+        });
+      }
+    }),
+
   getOne: baseProcedure.input(z.number()).query(async ({ ctx, input }) => {
     try {
       const eventResult = await ctx.supabase
@@ -119,14 +183,18 @@ export const eventsRouter = createTRPCRouter({
   // Get events with their pools and permission groups
   getEventsWithPools: baseProcedure.query(async ({ ctx }) => {
     try {
-      const result = await ctx.supabase.from("Pool").select(`
-      id,
-      event,
-      permission_group,
-      Event(*),
-      Group:permission_group(*),
-      PoolPermission(*, Group(*))
-    `);
+      // Lightweight mapping: only ids needed for filtrering (studieprogram/år)
+      const result = await ctx.supabase.from("Pool").select(
+        `
+          id,
+          event,
+          permission_group,
+          PoolPermission(
+            year_restriction,
+            group_id:permission_group
+          )
+        `
+      );
 
       if (result.error) {
         handleSupabaseError(result.error);

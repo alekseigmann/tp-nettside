@@ -83,7 +83,7 @@ export const signUpAction = async (formData: FormData) => {
     });
 
     if (authError) {
-      console.error(authError.code + " " + authError.message);
+      console.error(`${authError.code} ${authError.message}`);
       return encodedRedirect("error", "/sign-up", authError.message);
     }
 
@@ -107,7 +107,7 @@ export const signUpAction = async (formData: FormData) => {
       return encodedRedirect(
         "error",
         "/sign-up",
-        "Ugyldig skjemadata: " + error.message
+        `Ugyldig skjemadata: ${error.message}`
       );
     }
     return encodedRedirect(
