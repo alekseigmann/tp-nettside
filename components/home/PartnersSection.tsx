@@ -43,7 +43,7 @@ export function PartnersSection({ partners }: PartnersSectionProps) {
         </div>
 
         <div className="text-center text-lg md:text-xl mb-6">
-          <p className="text-gray-700 max-w-2xl mx-auto">Samarbeidspartner</p>
+          <p className="text-gray-700 max-w-2xl mx-auto">Samarbeidspartnere</p>
         </div>
         <PartnerCarousel partners={partners} />
       </div>
