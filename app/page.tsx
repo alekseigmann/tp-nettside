@@ -139,8 +139,13 @@ export default async function Home() {
     },
   ];
 
+  const hasUpcomingEvents = Boolean(upcomingEvents && upcomingEvents.length > 0);
+  const studiesOffsetClass = hasUpcomingEvents
+    ? "-mt-12 sm:-mt-16 md:-mt-20 lg:-mt-24"
+    : "";
+
   return (
-    <div className="flex flex-col space-y-2 pb-20 bg-tpBg">
+    <div className="flex flex-col pb-20 bg-tpBg">
       {/*HeroSection */}
       <GlosSection heroImages={heroImages} />
 
@@ -160,12 +165,14 @@ export default async function Home() {
       {/* Featured events */}
 
       {/* EventSection */}
-      {upcomingEvents && upcomingEvents.length > 0 && (
+      {hasUpcomingEvents && (
         <EventSection2 events={upcomingEvents} companies={filteredCompanies} />
       )}
 
       {/* Represented studies */}
-      <StudiesSection studies={studies} />
+      <div className={studiesOffsetClass}>
+        <StudiesSection studies={studies} />
+      </div>
 
       {/* Featured partners */}
       <PartnersSection partners={partners} />
