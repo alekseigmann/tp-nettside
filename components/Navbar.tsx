@@ -60,6 +60,11 @@ const Navbar = ({ student, user, isAdmin }: NavbarProps) => {
       description: "Administrer brukere og roller",
     },
     {
+      title: "Prikkoversikt",
+      href: "/admin/prikker",
+      description: "Se en oversikt over registrerte prikker",
+    },
+    {
       title: "Support",
       href: "/admin/support",
       description: "Håndter supporthenvendelser",

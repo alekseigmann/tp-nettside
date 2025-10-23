@@ -15,6 +15,33 @@ const penaltySchema = z.object({
   weight: z.number().int().positive().default(1).nullable(),
 });
 
+const penaltyEventSchema = z
+  .object({
+    id: z.number().optional(),
+    title: z.string().nullable().optional(),
+    start_time: z.string().nullable().optional(),
+  })
+  .nullable()
+  .optional();
+
+const penaltyStudentSchema = z
+  .object({
+    id: z.string().uuid(),
+    firstname: z.string().nullable().optional(),
+    surname: z.string().nullable().optional(),
+    email: z.string().nullable().optional(),
+    year: z.number().nullable().optional(),
+  })
+  .nullable()
+  .optional();
+
+const penaltyWithRelationsSchema = penaltySchema.extend({
+  Event: penaltyEventSchema,
+  Student: penaltyStudentSchema,
+});
+
+export type PenaltyWithRelations = z.infer<typeof penaltyWithRelationsSchema>;
+
 // Schema for creating a new penalty
 const createPenaltySchema = z.object({
   user: z.string().uuid(),
@@ -32,6 +59,76 @@ const updatePenaltySchema = z.object({
 });
 
 export const penaltiesRouter = createTRPCRouter({
+  // Get all penalties across users (admin only)
+  getAllPenalties: protectedProcedure.query(async ({ ctx }) => {
+    try {
+      // Check for admin role
+      const { data: currentUserRole, error: roleError } = await ctx.supabase
+        .from("user_roles")
+        .select("role")
+        .eq("id", ctx.user.id)
+        .single();
+
+      if (roleError || currentUserRole?.role !== "admin") {
+        throw new TRPCError({
+          code: "UNAUTHORIZED",
+          message: "Only admins can view all penalties",
+        });
+      }
+
+      const { data, error } = await ctx.supabase
+        .from("Penalty")
+        .select(
+          `
+          user,
+          source_event,
+          reason,
+          weight,
+          Event:source_event (
+            id,
+            title,
+            start_time
+          ),
+          Student:user (
+            id,
+            firstname,
+            surname,
+            email,
+            year
+          )
+        `
+        )
+        .order("user", { ascending: true })
+        .order("source_event", { ascending: false });
+
+      if (error) {
+        handleSupabaseError(error);
+      }
+
+      const normalized = (data || []).map((penalty) => ({
+        ...penalty,
+        Event: Array.isArray(penalty.Event)
+          ? penalty.Event[0] ?? null
+          : penalty.Event ?? null,
+        Student: Array.isArray(penalty.Student)
+          ? penalty.Student[0] ?? null
+          : penalty.Student ?? null,
+      }));
+
+      return penaltyWithRelationsSchema.array().parse(normalized);
+    } catch (error) {
+      if (error instanceof TRPCError) {
+        throw error;
+      }
+      console.error("Error fetching all penalties:", error);
+      throw new TRPCError({
+        code: "INTERNAL_SERVER_ERROR",
+        message: "Failed to fetch penalties",
+        cause: error,
+      });
+    }
+  }),
+
   // Get all penalties for a user
   getUserPenalties: protectedProcedure
     .input(z.string().uuid())
